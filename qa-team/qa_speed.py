@@ -45,7 +45,8 @@ async def main():
             await pg.fill("#pin", PIN)
             await pg.click("#loginBtn")
             await pg.wait_for_selector("#app:not([hidden])")
-            await pg.wait_for_timeout(1000)
+            await pg.wait_for_selector(".card", timeout=10000)  # 콜드 스타트 대비
+            await pg.wait_for_timeout(400)
             base_calls = list_calls["n"]
             total = await pg.locator(".card").count()
 
@@ -78,14 +79,16 @@ async def main():
 
             # 4) 낙관적 상태 변경 — 서버 응답 1.5초 지연
             async def slow(route):
+                if route.request.method != "PATCH":   # 상세 조회(GET)는 그대로 통과
+                    await route.continue_(); return
                 await pg.wait_for_timeout(1500)
                 await route.continue_()
-            await pg.route("**/api/crm?p=leads/*", slow)
+            await pg.route("**/api/crm?*", slow)
             await pg.fill("#q", "속도테스트")
             await pg.wait_for_timeout(120)
             await pg.click(".card")
             await pg.wait_for_selector("#sheet.open")
-            await pg.wait_for_timeout(500)
+            await pg.wait_for_timeout(1200)   # 상세(로그) 먼저 받아 두고
             start = await pg.evaluate("()=>performance.now()")
             await pg.click('#statusBtns [data-st="상담예약"]')
             # 응답 전(즉시) 상태 확인
@@ -97,7 +100,7 @@ async def main():
             after = api(f"leads/{lead_id}", token=tok)["lead"]["status"]
             print(f"· 서버 최종 상태 = {after}")
             await pg.screenshot(path=f"{OUT}/s1-optimistic.png")
-            await pg.unroute("**/api/crm?p=leads/*")
+            await pg.unroute("**/api/crm?*")
 
             # 5) CSS: 탭 지연 제거·눌림 피드백
             css = await pg.evaluate("""() => {
