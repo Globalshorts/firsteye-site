@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>첫눈 영업 DB</title>
+<title>Access</title>
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="theme-color" content="#1E305E">
@@ -36,17 +36,16 @@ h1,h2,h3,h4{margin:0;font-weight:700}
 a{color:var(--navy)}
 [hidden]{display:none !important}
 
-/* ---------- 로그인 ---------- */
-.login{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto}
-.login .mark{display:flex;align-items:center;gap:10px;margin-bottom:22px}
-.login .mark img{width:38px;height:38px}
-.login .mark .t1{display:block;font-size:10px;letter-spacing:.26em;color:var(--gold);font-weight:700}
-.login .mark .t2{display:block;font-family:var(--serif);font-size:21px;color:var(--navy);line-height:1.1}
-.login h1{font-family:var(--serif);font-size:26px;color:var(--navy);margin:6px 0 6px}
-.login p{color:var(--gray);font-size:14px;margin:0 0 20px}
-.names{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.name-pick{padding:11px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;font-weight:600;color:var(--navy)}
-.name-pick[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--ivory)}
+/* ---------- 로그인(Access) — 브랜드·용도 없이 코드만 */
+.login{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:#fff}
+.access{width:100%;max-width:320px;display:flex;flex-direction:column;gap:12px}
+.access h1{font-size:14px;font-weight:600;color:#3c4453;letter-spacing:.06em;text-transform:uppercase;margin:0 0 2px}
+.access .code{width:100%;padding:15px 14px;border:1px solid #d9dce2;border-radius:10px;background:#fff;font-size:18px;letter-spacing:.32em;text-align:center;font-weight:600;color:#182033}
+.access .code::placeholder{letter-spacing:.06em;font-size:15px;font-weight:400;color:#9aa0ad}
+.access .code:focus{outline:none;border-color:#1E305E}
+.access .go{width:100%;padding:14px;border-radius:10px;background:#1E305E;color:#fff;font-weight:600;font-size:15px}
+.access .go:disabled{opacity:.55}
+.access .err{background:#fbeeec;color:#9a3b34;border-radius:8px;padding:9px 11px;font-size:13px}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:12.5px;font-weight:700;color:var(--gray);margin-bottom:6px;letter-spacing:.02em}
 .input{width:100%;padding:14px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px}
@@ -153,25 +152,15 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 </head>
 <body>
 
-<!-- ===================== 로그인 ===================== -->
+<!-- ===================== 로그인(Access) ===================== -->
 <section id="login" class="login" hidden>
-  <div class="mark">
-    <img src="/team/icon-192.png" alt="">
-    <div><span class="t1">FIRSTEYE</span><span class="t2">첫눈 영업 DB</span></div>
-  </div>
-  <h1>누가 접촉했는지 남기는 곳</h1>
-  <p>이름을 고르고 내 PIN 을 넣어 주세요. 처음이면 관리자(최승호)에게 PIN 을 받으세요.</p>
-  <div class="err" id="loginErr" hidden></div>
-  <div class="field">
-    <label>내 이름</label>
-    <div class="names" id="names"></div>
-  </div>
-  <div class="field">
-    <label for="pin">PIN (숫자)</label>
-    <input id="pin" class="input" type="tel" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">
-  </div>
-  <button class="btn" id="loginBtn">들어가기</button>
-  <div class="hint">홈 화면에 추가하면 앱처럼 열립니다 · 아이폰 Safari <b>공유 → 홈 화면에 추가</b></div>
+  <form class="access" id="loginForm" autocomplete="off">
+    <h1>Access</h1>
+    <div class="err" id="loginErr" hidden></div>
+    <input id="pin" class="code" type="password" inputmode="numeric" maxlength="8"
+           placeholder="Access Code" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Access Code">
+    <button class="go" id="loginBtn" type="submit">Enter</button>
+  </form>
 </section>
 
 <!-- ===================== 앱 ===================== -->
@@ -245,7 +234,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 <script>
 (function(){
   'use strict';
-  var LS_TOKEN='firsteye_team_token', LS_NAME='firsteye_team_name';
+  var LS_TOKEN='firsteye_team_token';
   var S={token:'',me:null,statuses:['미접촉','진단전달','상담예약','계약','거절'],actions:['전화','문자','카톡','방문','메일','기타'],
          members:[],leads:[],q:'',status:'',owner:'',openLeadId:null};
 
@@ -275,39 +264,24 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       });});
   }
 
-  // ---------------- 로그인
-  function loadNames(){
-    fetch('/api/crm?p=login-options').then(function(r){return r.json();}).then(function(d){
-      var box=$('names'); box.innerHTML='';
-      (d.members||[]).forEach(function(m,i){
-        var b=document.createElement('button'); b.type='button'; b.className='name-pick'; b.textContent=m.name;
-        b.setAttribute('aria-pressed', i===0?'true':'false'); b.dataset.name=m.name;
-        b.onclick=function(){[].forEach.call(box.children,function(c){c.setAttribute('aria-pressed','false');}); b.setAttribute('aria-pressed','true');};
-        box.appendChild(b);
-      });
-      var saved=localStorage.getItem(LS_NAME);
-      if(saved){[].forEach.call(box.children,function(c){c.setAttribute('aria-pressed', c.dataset.name===saved?'true':'false');});}
-    }).catch(function(){});
-  }
-  function doLogin(){
-    var pick=document.querySelector('.name-pick[aria-pressed="true"]');
-    var name=pick?pick.dataset.name:'';
+  // ---------------- 로그인(Access Code 하나로 누구인지 판별)
+  function doLogin(ev){
+    if(ev) ev.preventDefault();
     var pin=$('pin').value.trim();
     var err=$('loginErr'); err.hidden=true;
-    if(!name){err.textContent='내 이름을 골라 주세요'; err.hidden=false; return;}
-    if(!pin){err.textContent='PIN 을 넣어 주세요'; err.hidden=false; return;}
+    if(!pin){err.textContent='Enter your access code'; err.hidden=false; return;}
     $('loginBtn').disabled=true;
-    api('login',{method:'POST',body:{name:name,pin:pin}}).then(function(d){
+    api('login',{method:'POST',body:{pin:pin}}).then(function(d){
       S.token=d.token; S.me=d.member;
-      localStorage.setItem(LS_TOKEN,d.token); localStorage.setItem(LS_NAME,d.member.name);
+      localStorage.setItem(LS_TOKEN,d.token);
       $('pin').value=''; boot();
     }).catch(function(e){
-      err.textContent=(e.data&&e.data.error)?e.data.error:'들어가지 못했습니다'; err.hidden=false;
+      err.textContent=(e.data&&e.data.error)?e.data.error:'Could not sign in'; err.hidden=false;
     }).then(function(){$('loginBtn').disabled=false;});
   }
   function signOut(msg){
     S.token=''; S.me=null; localStorage.removeItem(LS_TOKEN);
-    $('app').hidden=true; $('login').hidden=false; loadNames();
+    $('app').hidden=true; $('login').hidden=false; $('pin').focus();
     if(msg){$('loginErr').textContent=msg; $('loginErr').hidden=false;}
   }
 
@@ -551,8 +525,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
   // ---------------- 이벤트
   var qTimer=null;
   function wire(){
-    $('loginBtn').onclick=doLogin;
-    $('pin').addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
+    $('loginForm').addEventListener('submit',doLogin);
     $('logoutBtn').onclick=function(){
       if(S.token) api('logout',{method:'POST'}).catch(function(){});
       signOut();
@@ -579,7 +552,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     api('me').then(function(d){ S.me=d.member; boot(); })
       .catch(function(){ signOut(); });
   }else{
-    $('login').hidden=false; loadNames();
+    $('login').hidden=false; $('pin').focus();
   }
 })();
 </script>

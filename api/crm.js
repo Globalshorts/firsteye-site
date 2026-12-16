@@ -6,7 +6,7 @@
 //   3. 사람 인증(팀원별 PIN → 세션 토큰)은 서버가 한다. 이 함수는 토큰을 그대로 넘기기만 한다.
 //
 // 환경변수: AEO_COLLECT_URL(예: http://158.247.226.251:8787/aeo/collect), AEO_TRACK_SECRET
-const SUB = /^(login|logout|me|meta|health|login-options|leads|members)(\/\d+(?:\/logs)?)?$/;
+const SUB = /^(login|logout|me|meta|health|leads|members)(\/\d+(?:\/logs)?)?$/;
 const MAX_BODY = 64 * 1024;
 const RATE = { windowMs: 60_000, max: 150 };
 const hits = new Map(); // 인스턴스 메모리 기준(정확한 전역 제한은 아님 — 폭주 완화용)
