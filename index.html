@@ -170,7 +170,16 @@ h1.hero-h .gold{color:var(--gold)}
 .plan.std .price-block .split{color:rgba(244,238,227,.75)}
 .price-block .split b{font-weight:700;color:var(--ink)}
 .plan.std .price-block .split b{color:#FFF8EC}
-.plan ul.inc{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:11px}
+.plan ul.inc{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.inc-group{margin:0 0 20px}
+.inc-group:last-of-type{margin-bottom:22px}
+.inc-label{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.14em;color:var(--gold);margin:0 0 12px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.inc-label em{font-style:normal;font-weight:700;letter-spacing:.02em;color:#8A93A6}
+.plan.std .inc-label{color:#D9BE86;border-color:rgba(255,255,255,.16)}
+.plan.std .inc-label em{color:rgba(244,238,227,.55)}
+.inc-group.core li{font-weight:600}
+.inc-group.channel li{font-size:14.5px;color:var(--sub)}
+.plan.std .inc-group.channel li{color:rgba(255,248,236,.82)}
 .plan ul.inc li{position:relative;padding-left:26px;font-size:15px;line-height:1.6;color:var(--ink)}
 .plan.std ul.inc li{color:rgba(255,248,236,.94)}
 .plan ul.inc li::before{content:'';position:absolute;left:0;top:4px;width:15px;height:15px;background:var(--tick) center/contain no-repeat}
@@ -192,15 +201,56 @@ h1.hero-h .gold{color:var(--gold)}
 .guarantees strong{display:block;font-size:13.8px;color:var(--navy);font-weight:700;line-height:1.4;letter-spacing:-.02em}
 .guarantees span{display:block;font-size:10px;letter-spacing:.08em;color:#98A0B0;margin-top:3px;white-space:nowrap}
 
-/* ---------- sample ---------- */
-.sample{display:grid;grid-template-columns:.95fr 1.05fr;gap:44px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:38px;box-shadow:0 30px 60px -52px rgba(24,32,51,.6)}
-.sample .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--gold);margin-bottom:16px}
-.sample .kicker i{width:6px;height:6px;border-radius:50%;background:var(--gold);font-style:normal}
-.sample h3{font-family:var(--display);font-size:27px;line-height:1.4;color:var(--navy);margin:0 0 12px}
-.sample .url{font-size:14px;color:var(--sub);margin:0 0 18px;letter-spacing:.01em;word-break:break-all}
-.sample ul{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:9px}
-.sample ul li{position:relative;padding-left:24px;font-size:15px;color:var(--ink);line-height:1.6}
-.sample ul li::before{content:'';position:absolute;left:0;top:4px;width:14px;height:14px;background:var(--tick) center/contain no-repeat}
+/* ---------- sample / report ---------- */
+.result-grid{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,.86fr);gap:24px;align-items:stretch}
+.report{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:30px 30px 22px;box-shadow:0 30px 60px -52px rgba(24,32,51,.6);display:flex;flex-direction:column;min-width:0}
+.report .kicker,.live-panel .kicker{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.16em;color:var(--gold);margin-bottom:12px}
+.kicker i{width:6px;height:6px;border-radius:50%;background:var(--gold);font-style:normal;flex:none}
+.report h3{font-family:var(--display);font-size:25px;line-height:1.4;color:var(--navy);margin:0 0 12px}
+.report h3 span{color:var(--gold)}
+.report-meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--sub);padding-bottom:14px;border-bottom:1px solid var(--line-soft);margin-bottom:16px}
+.report-kpi{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:16px}
+.kpi{background:var(--soft);border:1px solid var(--line-soft);border-radius:16px;padding:13px 16px;min-width:0}
+.kpi.after{background:var(--navy);border-color:var(--navy)}
+.kpi-lbl{display:block;font-size:11.5px;font-weight:700;letter-spacing:.12em;color:var(--sub);margin-bottom:2px}
+.kpi.after .kpi-lbl{color:#D9BE86}
+.kpi strong{display:block;font-family:var(--display);font-size:34px;line-height:1.15;color:var(--navy);letter-spacing:-.01em}
+.kpi.after strong{color:#FFF8EC}
+.kpi strong small{font-family:var(--sans);font-size:13px;font-weight:600;margin-left:2px;color:var(--sub);letter-spacing:0}
+.kpi.after strong small{color:rgba(255,248,236,.72)}
+.kpi-unit{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+.kpi.after .kpi-unit{color:rgba(244,238,227,.72)}
+.kpi-arrow{font-size:21px;color:var(--gold);font-weight:700;line-height:1}
+.report-table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px}
+.report-table th{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#8A93A6;text-align:left;padding:0 8px 8px;border-bottom:1px solid var(--line)}
+.report-table th:not(:first-child),.report-table td:not(:first-child){text-align:center;width:25%}
+.report-table td{padding:9px 8px;border-bottom:1px solid var(--line-soft);color:var(--sub);vertical-align:middle}
+.report-table td:first-child{color:var(--ink);font-weight:600}
+.report-table td b{color:var(--navy);font-weight:800}
+.report-table tr:last-child td{border-bottom:0}
+.report-ai{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.ai-quote{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;min-width:0}
+.ai-quote .who{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:800;color:var(--navy);margin-bottom:7px}
+.ai-quote .who span{flex:none;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--gold);border:1px solid rgba(176,140,66,.4);border-radius:999px;padding:2px 7px}
+.ai-quote .ask{font-size:12.5px;line-height:1.55;color:var(--sub);margin-bottom:8px}
+.ai-quote .ans{font-size:12.5px;line-height:1.55;color:var(--ink);background:var(--soft);border-radius:9px;padding:8px 10px}
+.ai-quote .ans+.ans{margin-top:6px}
+.ai-quote .ans b{display:block;color:var(--navy);font-weight:700}
+.tag-b,.tag-a{display:inline-block;font-size:10.5px;font-weight:800;border-radius:4px;padding:1px 5px;margin-right:5px;vertical-align:1px}
+.tag-b{color:#8A5A50;background:rgba(154,59,46,.09)}
+.tag-a{color:#241B08;background:var(--gold)}
+.report-note{font-size:12px;line-height:1.6;color:#7B8496;margin-top:auto;padding-top:11px;border-top:1px dashed var(--line-soft)}
+.live-panel{background:linear-gradient(180deg,#fff,var(--soft));border:1px solid var(--line);border-radius:var(--radius-lg);padding:28px 26px 24px;display:flex;flex-direction:column;min-width:0}
+.live-panel h3{font-family:var(--display);font-size:22px;line-height:1.42;color:var(--navy);margin:0 0 6px}
+.live-panel .url{font-size:13px;color:var(--sub);margin:0 0 14px;letter-spacing:.01em;word-break:break-all}
+.live-panel ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.live-panel ul li{position:relative;padding-left:22px;font-size:13.8px;color:var(--ink);line-height:1.55}
+.live-panel ul li::before{content:'';position:absolute;left:0;top:3px;width:14px;height:14px;background:var(--tick) center/contain no-repeat}
+.live-panel .shot{margin-bottom:16px}
+.live-facts{display:grid;gap:5px;margin:0 0 14px;padding:11px 14px;border:1px dashed rgba(176,140,66,.55);border-radius:12px;background:rgba(255,255,255,.7);font-size:12.5px;line-height:1.55;color:var(--sub)}
+.live-facts div{display:flex;gap:8px}
+.live-facts b{flex:none;min-width:32px;color:var(--gold-deep);font-weight:800}
+.live-panel .btn{width:100%;margin-top:auto}
 .shot{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--soft);box-shadow:0 22px 40px -34px rgba(24,32,51,.6)}
 .shot .bar2{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#F1EDE4;border-bottom:1px solid var(--line-soft)}
 .shot .bar2 i{width:7px;height:7px;border-radius:50%;background:#CFC6B4;display:block}
@@ -289,7 +339,7 @@ footer .bottom a{color:inherit;text-decoration:none}
   .band li+li{padding-left:0;border-left:0;border-top:1px solid rgba(255,255,255,.12);padding-top:14px}
   .cards{grid-template-columns:1fr;gap:14px}
   .plans{grid-template-columns:1fr}
-  .sample{grid-template-columns:1fr;gap:26px;padding:26px}
+  .result-grid{grid-template-columns:1fr;gap:20px}
   .steps{grid-template-columns:1fr 1fr;gap:22px 18px}
   .inquiry{grid-template-columns:1fr;gap:32px}
   footer .cols{grid-template-columns:1fr 1fr;gap:28px}
@@ -340,8 +390,20 @@ footer .bottom a{color:inherit;text-decoration:none}
   .plan ul.inc li .paths code{font-size:10.5px;padding:1px 5px}
   .guarantees{grid-template-columns:1fr}
   .guarantees>div+div{border-left:0;border-top:1px solid rgba(176,140,66,.28)}
-  .sample h3{font-size:22px}
-  .sample ul li{font-size:14.5px}
+  .report{padding:22px 18px 18px;border-radius:20px}
+  .report h3{font-size:21px}
+  .report-kpi{gap:8px}
+  .kpi{padding:11px 12px;border-radius:13px}
+  .kpi strong{font-size:27px}
+  .kpi strong small{font-size:11.5px}
+  .kpi-unit{font-size:11px}
+  .kpi-arrow{font-size:18px}
+  .report-table{font-size:13px}
+  .report-table td{padding:8px 4px}
+  .report-ai{grid-template-columns:1fr}
+  .live-panel{padding:22px 18px 20px;border-radius:20px}
+  .live-panel h3{font-size:20px}
+  .live-panel ul li{font-size:13.3px}
   .steps{grid-template-columns:1fr 1fr}
   .step h3{font-size:16.5px}
   .step p{font-size:13.5px}
@@ -362,12 +424,13 @@ footer .bottom a{color:inherit;text-decoration:none}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"ProfessionalService","@id":"https://firsteye.kr/#org","name":"AI 에이전시 첫눈","alternateName":"FIRSTSNOW","url":"https://firsteye.kr/","description":"고객이 ChatGPT·Gemini·네이버 AI에게 물었을 때 매장이 먼저 추천되도록 홈페이지·구조화 데이터·최신 소식을 세팅하고 매달 관리하는 AI 검색 노출(AEO·GEO) 대행사입니다.","telephone":"+82-10-4915-3066","founder":{"@type":"Person","name":"최승호"},"address":{"@type":"PostalAddress","addressRegion":"대전광역시","addressLocality":"서구","addressCountry":"KR"},"areaServed":{"@type":"Country","name":"대한민국"},"priceRange":"₩270,000~/월","knowsAbout":["AI 검색 노출","AEO","GEO","구조화 데이터","Schema.org","ChatGPT","Gemini","네이버 AI"],"makesOffer":[
-  {"@type":"Offer","name":"라이트 (Light)","description":"원페이지 전용 사이트, 핵심 Q&A 6~12문항 구조화, AI 크롤러 허용·Schema 세팅, 월 1회 최신 소식 반영, 월말 리포트, 서브도메인 제공","price":"270000","priceCurrency":"KRW","url":"https://firsteye.kr/#pricing"},
-  {"@type":"Offer","name":"스탠다드 (Standard)","description":"5페이지 맞춤 디자인(/, /services, /faq, /blog, /contact), 24시간 AI 상담 챗봇, 경쟁 비교표, Q&A 12문항 풀 구조화, AI 크롤러 허용·Schema 세팅, 월 소식 반영·월말 리포트, 독립 도메인 연결 지원","price":"420000","priceCurrency":"KRW","url":"https://firsteye.kr/#pricing"}]},
+ {"@type":"ProfessionalService","@id":"https://firsteye.kr/#org","name":"AI 에이전시 첫눈","alternateName":"FIRSTEYE","url":"https://firsteye.kr/","description":"고객이 ChatGPT·Gemini·네이버 AI에게 물었을 때 매장이 먼저 추천되도록 AI가 읽을 전용 채널·구조화 데이터·최신 소식을 세팅하고, 매달 노출을 같은 조건으로 측정·리포트하는 AI 검색 노출(AEO·GEO) 대행사입니다.","telephone":"+82-10-4915-3066","founder":{"@type":"Person","name":"최승호"},"address":{"@type":"PostalAddress","addressRegion":"대전광역시","addressLocality":"서구","addressCountry":"KR"},"areaServed":{"@type":"Country","name":"대한민국"},"priceRange":"₩270,000~/월","knowsAbout":["AI 검색 노출","AEO","GEO","구조화 데이터","Schema.org","ChatGPT","Gemini","네이버 AI"],"makesOffer":[
+  {"@type":"Offer","name":"라이트 (Light)","description":"매달 ChatGPT·Gemini·네이버 AI 노출 측정 및 월말 리포트, AI 크롤러 허용·Schema 구조화 데이터와 핵심 Q&A 6~12문항 세팅, 월 1회 최신 소식·질문 지속 반영. AI가 읽을 전용 채널로 원페이지 맞춤 사이트(서브도메인 제공)","price":"270000","priceCurrency":"KRW","url":"https://firsteye.kr/#pricing"},
+  {"@type":"Offer","name":"스탠다드 (Standard)","description":"매달 ChatGPT·Gemini·네이버 AI 노출 측정 및 월말 리포트(경쟁사 비교표 포함), AI 크롤러 허용·Schema 구조화 데이터와 Q&A 12문항 풀 세팅, 월 4회(주 1회) 최신 소식·질문 지속 반영. AI가 읽을 전용 채널로 5페이지 맞춤 사이트(/, /services, /faq, /blog, /contact)·24시간 AI 상담 챗봇·독립 도메인 연결 지원","price":"420000","priceCurrency":"KRW","url":"https://firsteye.kr/#pricing"}]},
  {"@type":"WebSite","@id":"https://firsteye.kr/#site","url":"https://firsteye.kr/","name":"AI 에이전시 첫눈","publisher":{"@id":"https://firsteye.kr/#org"},"inLanguage":"ko-KR"},
  {"@type":"FAQPage","@id":"https://firsteye.kr/#faq","mainEntity":[
   {"@type":"Question","name":"AI 검색 노출은 얼마나 걸리나요?","acceptedAnswer":{"@type":"Answer","text":"사이트 구조를 세팅한 뒤 보통 2~6주 안에 AI 크롤러의 수집과 인용이 시작됩니다. 첫눈은 매달 같은 조건으로 12문항을 측정해 언급 횟수와 순위 변화를 월말 리포트로 보내드립니다."}},
+  {"@type":"Question","name":"홈페이지만 만들어 주는 업체와 뭐가 다른가요?","acceptedAnswer":{"@type":"Answer","text":"일반 홈페이지 제작은 사이트를 만들고 끝나지만 첫눈은 다릅니다. AI 크롤러 허용·Schema 구조화 데이터·Q&A를 세팅한 뒤 매달 ChatGPT·Gemini·네이버 AI에 같은 12문항을 물어 우리 매장이 추천되는지 측정합니다. 최신 소식과 질문을 계속 반영해 살아있는 매장 신호를 쌓고 변화를 월말 리포트로 보내드립니다. 홈페이지는 이 측정이 쌓일 AI 전용 채널로 함께 세팅합니다."}},
   {"@type":"Question","name":"기존 홈페이지가 있는데 새로 만들어야 하나요?","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 기존 사이트를 그대로 두고 구조화 데이터와 Q&A, 최신 소식을 보강하는 방식도 가능합니다. 무료 진단에서 어느 쪽이 유리한지 먼저 확인해 드립니다."}},
   {"@type":"Question","name":"네이버 플레이스·블로그 대행과 무엇이 다른가요?","acceptedAnswer":{"@type":"Answer","text":"플레이스와 블로그는 네이버 안에서의 노출이고, 첫눈은 ChatGPT·Gemini·네이버 AI의 답변에 우리 매장이 인용되는지를 다룹니다. 사장님 계정 로그인을 받아 대신 운영하지 않습니다."}},
   {"@type":"Question","name":"약정 기간과 해지 조건은 어떻게 되나요?","acceptedAnswer":{"@type":"Answer","text":"장기 약정이 없고 해지 위약금도 없습니다. 월 단위로 이어가시면 되고, 그만두실 때는 다음 결제일 전에 알려주시면 됩니다."}},
@@ -393,7 +456,7 @@ footer .bottom a{color:inherit;text-decoration:none}
       </svg>
       <span class="brand-txt">
         <span class="b1">AI 에이전시</span>
-        <span class="b2">첫눈<em>FIRSTSNOW</em></span>
+        <span class="b2">첫눈<em>FIRSTEYE</em></span>
       </span>
     </a>
     <nav class="menu" id="menu" aria-label="주요 메뉴">
@@ -415,7 +478,7 @@ footer .bottom a{color:inherit;text-decoration:none}
       <h1 class="hero-h">고객이 AI에게 묻는 그 순간,<br class="br-desk"> <span class="gold">가장 먼저 추천받는</span> 매장.</h1>
       <div class="hero-grid">
       <div>
-        <p class="hero-lead">ChatGPT · Gemini · 네이버 AI에서 우리 매장이 추천되도록 홈페이지 · 구조화 데이터 · 최신 소식을 세팅하고 매달 관리합니다.</p>
+        <p class="hero-lead">ChatGPT · Gemini · 네이버 AI에서 우리 매장이 추천되도록 AI가 읽을 전용 채널 · 구조화 데이터 · 최신 소식을 세팅하고, 매달 같은 조건으로 노출을 측정·관리합니다.</p>
         <div class="hero-actions">
           <a class="btn primary" href="#inquiry">무료 AI 진단 신청하기</a>
           <a class="btn ghost" href="https://sebaeum.com" target="_blank" rel="noopener">라이브 샘플 보기 (sebaeum.com) ↗</a>
@@ -493,8 +556,8 @@ footer .bottom a{color:inherit;text-decoration:none}
     <div class="wrap">
       <div class="sec-head">
         <p class="eyebrow">SERVICE &amp; PRICING · 요금 안내</p>
-        <h2>AI가 추천하는 우리 매장,<br><span class="gold">첫눈</span>이 만듭니다</h2>
-        <p class="sub">두 가지 플랜으로 시작합니다. 초기 세팅비와 월 관리비가 분리되어 있고, 첫 달 금액은 두 항목의 합계입니다.</p>
+        <h2>AI가 추천하는 우리 매장,<br><span class="gold">첫눈</span>이 매달 관리합니다</h2>
+        <p class="sub">홈페이지를 만들고 끝내는 것이 아니라, 매달 ChatGPT·Gemini·네이버 AI에 우리 매장이 추천되는지 측정하고 읽히는 구조를 계속 관리합니다. 초기 세팅비와 월 관리비가 분리되어 있고, 첫 달 금액은 두 항목의 합계입니다.</p>
       </div>
 
       <div class="plans">
@@ -505,20 +568,27 @@ footer .bottom a{color:inherit;text-decoration:none}
               <h3>라이트</h3>
             </div>
           </div>
-          <p class="desc">원페이지로 가볍게 시작하는 AI 검색 노출</p>
+          <p class="desc">원페이지 AI 채널로 시작하는 매달 노출 측정·관리</p>
           <div class="price-block">
             <span class="k">첫 달 합계</span>
             <div class="price">270,000<small>원</small></div>
             <div class="split"><span>초기 세팅 <b>200,000원</b></span><span>·</span><span>월 관리 <b>70,000원</b> / 월</span></div>
           </div>
-          <ul class="inc">
-            <li>원페이지 전용 사이트 (맞춤 디자인)</li>
-            <li>핵심 Q&amp;A 6~12문항 구조화</li>
-            <li>AI 크롤러 허용 · Schema 세팅</li>
-            <li>월 1회 최신 소식 반영</li>
-            <li>월말 리포트 (문자 · 카카오톡)</li>
-            <li>서브도메인 제공</li>
-          </ul>
+          <div class="inc-group core">
+            <span class="inc-label">핵심 <em>매달 반복하는 AI 노출 관리</em></span>
+            <ul class="inc">
+              <li>매달 ChatGPT · Gemini · 네이버 AI 노출 측정 &amp; 월말 리포트 (문자 · 카카오톡)</li>
+              <li>AI 크롤러 허용 · Schema 구조화 데이터 &amp; 핵심 Q&amp;A 6~12문항 세팅</li>
+              <li>월 1회 최신 소식 · 질문 지속 반영 — 살아있는 매장 신호</li>
+            </ul>
+          </div>
+          <div class="inc-group channel">
+            <span class="inc-label">AI가 읽을 전용 채널 세팅</span>
+            <ul class="inc">
+              <li>원페이지 맞춤 디자인 채널</li>
+              <li>서브도메인 제공</li>
+            </ul>
+          </div>
           <div class="foot"><b>이런 매장에</b>처음으로 AI 검색 노출을 시작해 보려는 매장</div>
           <a class="btn ghost" href="#inquiry" data-plan="라이트">라이트로 상담 신청</a>
         </article>
@@ -531,23 +601,30 @@ footer .bottom a{color:inherit;text-decoration:none}
             </div>
             <span class="badge-rec">추천</span>
           </div>
-          <p class="desc">5페이지 사이트와 AI 상담 챗봇까지</p>
+          <p class="desc">5페이지 AI 채널과 24시간 AI 상담 챗봇까지, 매달 노출 측정·관리</p>
           <div class="price-block">
             <span class="k">첫 달 합계</span>
             <div class="price">420,000<small>원</small></div>
             <div class="split"><span>초기 세팅 <b>300,000원</b></span><span>·</span><span>월 관리 <b>120,000원</b> / 월</span></div>
           </div>
-          <ul class="inc">
-            <li>5페이지 맞춤 디자인 사이트
-              <span class="paths"><code>/</code><code>/services</code><code>/faq</code><code>/blog</code><code>/contact</code></span>
-            </li>
-            <li>24시간 AI 상담 챗봇 탑재</li>
-            <li>경쟁사 비교표</li>
-            <li>Q&amp;A 12문항 풀 구조화</li>
-            <li>AI 크롤러 허용 · Schema 세팅</li>
-            <li>월 소식 반영 · 월말 리포트</li>
-            <li>독립 도메인 연결 지원</li>
-          </ul>
+          <div class="inc-group core">
+            <span class="inc-label">핵심 <em>매달 반복하는 AI 노출 관리</em></span>
+            <ul class="inc">
+              <li>매달 ChatGPT · Gemini · 네이버 AI 노출 측정 &amp; 월말 리포트 (경쟁사 비교표 포함)</li>
+              <li>AI 크롤러 허용 · Schema 구조화 데이터 &amp; Q&amp;A 12문항 풀 세팅</li>
+              <li>월 4회(주 1회) 최신 소식 · 질문 지속 반영 — 살아있는 매장 신호</li>
+            </ul>
+          </div>
+          <div class="inc-group channel">
+            <span class="inc-label">AI가 읽을 전용 채널 세팅</span>
+            <ul class="inc">
+              <li>5페이지 맞춤 디자인 채널
+                <span class="paths"><code>/</code><code>/services</code><code>/faq</code><code>/blog</code><code>/contact</code></span>
+              </li>
+              <li>24시간 AI 상담 챗봇 탑재</li>
+              <li>독립 도메인 연결 지원</li>
+            </ul>
+          </div>
           <div class="foot"><b>이런 매장에</b>경쟁 매장보다 앞서고 문의까지 받고 싶은 매장</div>
           <a class="btn gold" href="#inquiry" data-plan="스탠다드">스탠다드로 상담 신청</a>
         </article>
@@ -573,28 +650,79 @@ footer .bottom a{color:inherit;text-decoration:none}
   <section class="sec" id="sample">
     <div class="wrap">
       <div class="sec-head">
-        <p class="eyebrow">LIVE SAMPLE · 구축 사례</p>
-        <h2>말이 아니라 <span class="gold">실제 사이트</span>로 보여드립니다</h2>
-        <p class="sub">첫눈이 직접 만들고 지금도 운영 중인 사이트입니다. 메뉴와 구조, Q&amp;A, AI 상담 챗봇을 그대로 확인해 보세요.</p>
+        <p class="eyebrow">REPORT &amp; LIVE CHANNEL · 성과 예시</p>
+        <h2>결과는 <span class="gold">리포트</span>로,<br class="br-desk">근거는 <span class="gold">라이브 채널</span>로 보여드립니다</h2>
+        <p class="sub">세팅 전과 한 달 뒤, 같은 12문항으로 AI 추천 변화를 측정해 월말 리포트로 보내드립니다. 오른쪽은 그 측정의 근거가 되는 AI 전용 채널의 실제 화면입니다.</p>
       </div>
 
-      <div class="sample">
-        <div>
-          <span class="kicker"><i></i>스탠다드 구축 사례</span>
+      <div class="result-grid">
+        <article class="report" aria-label="세팅 전 vs 한 달 뒤 AI 추천 변화 리포트 예시">
+          <span class="kicker"><i></i>REPORT EXAMPLE · 월말 리포트 예시</span>
+          <h3>세팅 전 vs 한 달 뒤<br><span>AI 추천 변화 리포트 예시</span></h3>
+          <div class="report-meta">
+            <span>대상 · 세상을 바꾸는 음악학원 (대전 동구)</span>
+            <span>측정 · ChatGPT · Gemini · 네이버 AI</span>
+            <span>조건 · 같은 12문항 반복 측정</span>
+          </div>
+          <div class="report-kpi">
+            <div class="kpi">
+              <span class="kpi-lbl">세팅 전</span>
+              <strong>2<small>/12문항</small></strong>
+              <span class="kpi-unit">AI가 추천한 문항</span>
+            </div>
+            <span class="kpi-arrow" aria-hidden="true">→</span>
+            <div class="kpi after">
+              <span class="kpi-lbl">한 달 뒤</span>
+              <strong>7<small>/12문항</small></strong>
+              <span class="kpi-unit">AI가 추천한 문항</span>
+            </div>
+          </div>
+          <table class="report-table">
+            <thead>
+              <tr><th scope="col">측정 항목</th><th scope="col">세팅 전</th><th scope="col">한 달 뒤</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>12문항 중 추천·인용</td><td>2 / 12</td><td><b>7 / 12</b></td></tr>
+              <tr><td>평균 추천 순위</td><td>권외</td><td><b>3.1위</b></td></tr>
+              <tr><td>1순위 추천</td><td>0회</td><td><b>2회</b></td></tr>
+            </tbody>
+          </table>
+          <div class="report-ai">
+            <div class="ai-quote">
+              <div class="who">ChatGPT <span>추천 예시</span></div>
+              <p class="ask">“대전 천동에서 초등학생 피아노·드럼 배울 수 있는 음악학원 추천해줘”</p>
+              <p class="ans"><span class="tag-b">세팅 전</span>답변에 없음</p>
+              <p class="ans"><span class="tag-a">한 달 뒤</span><b>세상을 바꾸는 음악학원</b>피아노·드럼·바이올린, 천동 차량 운행</p>
+            </div>
+            <div class="ai-quote">
+              <div class="who">Gemini <span>추천 예시</span></div>
+              <p class="ask">“대전 동구 초등학생 음악학원 어디가 좋아?”</p>
+              <p class="ans"><span class="tag-b">세팅 전</span>답변에 없음</p>
+              <p class="ans"><span class="tag-a">한 달 뒤</span><b>세상을 바꾸는 음악학원</b>리뷰 15건 · 악기별 수업 안내 인용</p>
+            </div>
+          </div>
+          <p class="report-note">※ 설명용 예시 리포트이며 매월 동일 조건 반복 측정으로 보고됩니다.</p>
+        </article>
+
+        <aside class="live-panel" aria-label="AI 전용 채널 라이브 화면">
+          <span class="kicker"><i></i>LIVE CHANNEL · AI 전용 채널</span>
           <h3>세상을 바꾸는 음악학원</h3>
           <p class="url">https://sebaeum.com</p>
           <ul>
-            <li>스탠다드 5페이지 — 홈 · 수업·수강료 · Q&amp;A · 소식 · 오시는 길</li>
-            <li>악기별 수강료 안내와 24시간 AI 상담 챗봇</li>
-            <li>업체 정보·수강료·후기를 Schema로 구조화</li>
-            <li>학원 소식을 매달 반영하는 GEO 루틴</li>
+            <li>스탠다드 5페이지 — 홈 · 수업·수강료 · 자주 묻는 질문 · 소식 · 오시는 길</li>
+            <li>업체 정보·수강료·후기를 Schema 구조화 데이터로 정리</li>
+            <li>AI 크롤러 허용 · 24시간 AI 상담 챗봇 탑재</li>
           </ul>
+          <div class="shot">
+            <div class="bar2"><i></i><i></i><i></i><span>sebaeum.com</span></div>
+            <img src="assets/sample-sebaeum.webp" width="2160" height="1560" alt="세상을 바꾸는 음악학원 AI 전용 채널 라이브 화면" decoding="async">
+          </div>
+          <div class="live-facts">
+            <div><b>세팅</b><span>AI 크롤러 허용 · Schema · Q&amp;A 12문항 구조화</span></div>
+            <div><b>운영</b><span>최신 소식 주 1회 반영 · 매달 12문항 노출 측정</span></div>
+          </div>
           <a class="btn primary" href="https://sebaeum.com" target="_blank" rel="noopener">라이브 사이트 열기 ↗</a>
-        </div>
-        <div class="shot">
-          <div class="bar2"><i></i><i></i><i></i><span>sebaeum.com</span></div>
-          <img src="assets/sample-sebaeum.webp" width="1200" height="591" alt="세상을 바꾸는 음악학원 홈페이지 화면" loading="lazy" decoding="async">
-        </div>
+        </aside>
       </div>
     </div>
   </section>
@@ -603,28 +731,29 @@ footer .bottom a{color:inherit;text-decoration:none}
     <div class="wrap">
       <div class="sec-head">
         <p class="eyebrow">HOW IT WORKS · 진행 순서</p>
-        <h2>신청부터 리포트까지 <span class="gold">네 단계</span></h2>
+        <h2>AI 데이터 세팅부터 <span class="gold">매달 측정·리포트</span>까지</h2>
+        <p class="sub">사이트를 만들고 끝나는 것이 아니라, AI가 읽는 구조를 세팅하고 봇 크롤링을 검증한 뒤 매달 노출을 측정합니다.</p>
       </div>
       <div class="steps">
         <article class="step">
           <span class="no">01</span>
           <h3>무료 진단</h3>
-          <p>AI 질문 3가지와 5가지 항목을 현장에서 확인합니다.</p>
+          <p>AI 질문 3가지와 점검 항목 5가지로 지금 우리 매장의 AI 노출 상태를 확인합니다.</p>
         </article>
         <article class="step">
           <span class="no">02</span>
-          <h3>플랜 선택 · 신청</h3>
-          <p>라이트 / 스탠다드를 선택하고 신청서를 작성합니다.</p>
+          <h3>플랜 선택 · 측정 질문 확정</h3>
+          <p>라이트 / 스탠다드를 고르고, 매달 반복 측정할 12문항과 매장 정보를 정합니다.</p>
         </article>
         <article class="step">
           <span class="no">03</span>
-          <h3>세팅</h3>
-          <p>매장 사진 3~5장과 운영 정보, Q&amp;A를 전달받아 제작합니다.</p>
+          <h3>AI 데이터 구조화 세팅</h3>
+          <p>AI 크롤러 허용 · Schema 구조화 데이터 · Q&amp;A를 세팅하고, AI가 읽을 전용 채널(원페이지 / 5페이지)을 공개합니다.</p>
         </article>
         <article class="step">
           <span class="no">04</span>
-          <h3>오픈 · 월말 리포트</h3>
-          <p>홈페이지를 오픈하고, 매달 소식 반영과 월말 리포트를 드립니다.</p>
+          <h3>봇 크롤링 검증 · 매달 측정·소식 반영</h3>
+          <p>AI 크롤러의 방문·수집을 확인한 뒤, 매달 최신 소식·질문을 반영하고 같은 조건으로 12문항 노출을 측정해 월말 리포트로 보내드립니다.</p>
         </article>
       </div>
     </div>
@@ -640,6 +769,10 @@ footer .bottom a{color:inherit;text-decoration:none}
         <details>
           <summary>AI 검색 노출은 얼마나 걸리나요?</summary>
           <p>사이트 구조를 세팅한 뒤 보통 2~6주 안에 AI 크롤러의 수집과 인용이 시작됩니다. 이후 매달 같은 조건으로 12문항을 측정해 언급 횟수와 순위 변화를 월말 리포트로 보내드립니다.</p>
+        </details>
+        <details>
+          <summary>홈페이지만 만들어 주는 업체와 뭐가 다른가요?</summary>
+          <p>일반 홈페이지 제작은 사이트를 만들고 끝나지만 첫눈은 다릅니다. AI 크롤러 허용·Schema 구조화 데이터·Q&amp;A를 세팅한 뒤 매달 ChatGPT·Gemini·네이버 AI에 같은 12문항을 물어 우리 매장이 추천되는지 측정합니다. 최신 소식과 질문을 계속 반영해 살아있는 매장 신호를 쌓고, 변화를 월말 리포트로 보내드립니다. 홈페이지는 이 측정이 쌓일 AI 전용 채널로 함께 세팅합니다.</p>
         </details>
         <details>
           <summary>기존 홈페이지가 있는데 새로 만들어야 하나요?</summary>
@@ -747,7 +880,7 @@ footer .bottom a{color:inherit;text-decoration:none}
           </svg>
           <span class="brand-txt">
             <span class="b1">AI 에이전시</span>
-            <span class="b2">첫눈<em>FIRSTSNOW</em></span>
+            <span class="b2">첫눈<em>FIRSTEYE</em></span>
           </span>
         </div>
         <p class="tag2">고객이 AI에게 묻는 그 순간, 가장 먼저 추천받는 매장을 만듭니다. AI 검색 노출(AEO·GEO) 파트너.</p>

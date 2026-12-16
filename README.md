@@ -21,7 +21,7 @@ vercel.json
 
 - 딥 네이비 `#1E305E`, 웜 아이보리 `#FFFCF8`, 골드 `#B08C42`, 본문 다크 `#182033`, 서브 그레이 `#5B6476`
 - 폰트: Pretendard(본문) + Noto Serif KR(제목)
-- 로고: 브로셔의 눈결정 SVG 심볼 + `AI 에이전시 첫눈 · FIRSTSNOW`
+- 로고: 브로셔의 눈결정 SVG 심볼 + `AI 에이전시 첫눈 · FIRSTEYE`
 
 ## 무료 진단 폼 접수
 
