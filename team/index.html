@@ -127,6 +127,10 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 90px}
 .owner-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .owner-row select{flex:1;min-width:150px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .call-big{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;border-radius:12px;background:var(--navy);color:var(--ivory);text-decoration:none;font-weight:700;font-size:15px;width:100%}
+.phone-edit{display:flex;gap:8px;align-items:center;margin-top:10px}
+.phone-edit input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px}
+.phone-edit input:focus{outline:none;border-color:var(--gold)}
+.phone-edit .btn{width:auto;flex:0 0 auto}
 .right{margin-left:auto}
 textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .tag-line{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
@@ -439,7 +443,13 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       Object.keys(before).forEach(function(k){ lead[k]=before[k]; });
       applyFilters();
       if(S.open && S.open.lead && String(S.open.lead.id)===String(id)){ S.open.lead=lead; renderSheet(); }
-      if(e.message!=='login') toast((e.data&&e.data.error)||e.message,true);
+      if(e.message==='login') return;
+      if(e.status===409 && e.data && e.data.lead){
+        var d=e.data.lead;
+        toast('이미 등록된 업체입니다 — '+d.name+' (담당 '+(d.owner||'없음')+' · '+d.status+')',true);
+      }else{
+        toast((e.data&&e.data.error)||e.message,true);
+      }
     });
   }
 
@@ -497,6 +507,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       '<div class="head"><h2>'+esc(lead.name)+'</h2><button class="iconbtn" id="sheetClose" type="button">✕</button></div>'+
       '<div class="sub">'+esc([lead.category,lead.region].filter(Boolean).join(' · ')||'업종·지역 미입력')+' · 등록 '+esc(when(lead.created_at))+'</div>'+
       '<div class="sect"><a class="call-big" href="tel:'+esc((lead.phone||'').replace(/[^0-9+]/g,''))+'">📞 '+esc(lead.phone||'번호 없음')+'</a>'+
+        (editable?'<div class="phone-edit"><input id="phoneInput" class="input" type="tel" inputmode="tel" maxlength="20" value="'+esc(lead.phone||'')+'" placeholder="전화번호 (예: 042-000-0000)" aria-label="전화번호"><button class="btn small" id="phoneSave" type="button">저장</button></div>':'')+
         (lead.note?'<div style="font-size:13.5px;color:#5B6476;margin-top:10px">'+esc(lead.note)+'</div>':'')+'</div>'+
       '<div class="sect"><h4>상태</h4><div class="tag-line" id="statusBtns">'+statusBtns+'</div>'+
         (!editable?'<div style="font-size:12.5px;color:#8a6a1f;background:#fbf3e2;border-radius:8px;padding:7px 9px;margin-top:6px">내 담당 업체만 상태를 바꿀 수 있습니다</div>':'')+
@@ -525,6 +536,17 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     if(c) c.addEventListener('input',function(){draft.content=c.value;});
     if(r) r.addEventListener('input',function(){draft.reject=r.value;});
     if(n) n.addEventListener('change',function(){draft.next=n.value;});
+    if($('phoneSave')){
+      var pi=$('phoneInput');
+      var savePhone=function(){
+        var v=pi.value.trim();
+        if(v===(lead.phone||'')) return;
+        patchLead(lead.id,{phone:v},'전화번호를 바꿨습니다');
+      };
+      $('phoneSave').onclick=savePhone;
+      pi.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); pi.blur(); }});
+      pi.addEventListener('blur',savePhone);
+    }
     if($('logSave')) $('logSave').onclick=saveLog;
     if($('delBtn')) $('delBtn').onclick=function(){ deleteLead(lead); };
   }
