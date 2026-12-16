@@ -4,3 +4,5 @@ node_modules/
 qa/
 qa-shots.py
 qa-slices.py
+qa-live.py
+assets/sample-sebaeum.jpg
