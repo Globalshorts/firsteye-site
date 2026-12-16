@@ -130,6 +130,7 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 90px}
 .phone-edit input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px}
 .phone-edit input:focus{outline:none;border-color:var(--gold)}
 .phone-edit .btn{width:auto;flex:0 0 auto}
+.edit-hint{font-size:11.5px;color:var(--gray);font-weight:700;margin:11px 0 4px;letter-spacing:.02em}
 .note-edit{display:flex;gap:8px;align-items:flex-start;margin-top:8px}
 .note-edit textarea{flex:1;min-width:0;min-height:52px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14.5px;line-height:1.5;resize:vertical}
 .note-edit textarea:focus{outline:none;border-color:var(--gold)}
@@ -548,8 +549,8 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       '<div class="head"><h2>'+esc(lead.name)+'</h2><button class="iconbtn" id="sheetClose" type="button">✕</button></div>'+
       '<div class="sub">'+esc([lead.category,lead.region].filter(Boolean).join(' · ')||'업종·지역 미입력')+' · 등록 '+esc(when(lead.created_at))+'</div>'+
       '<div class="sect"><a class="call-big" href="tel:'+esc((lead.phone||'').replace(/[^0-9+]/g,''))+'">📞 '+esc(lead.phone||'번호 없음')+'</a>'+
-        (editable?'<div class="phone-edit"><input id="phoneInput" class="input" type="tel" inputmode="tel" maxlength="20" value="'+esc(lead.phone||'')+'" placeholder="전화번호 (예: 042-000-0000)" aria-label="전화번호"><button class="btn small" id="phoneSave" type="button">저장</button></div>':'')+
-        (editable?'<div class="note-edit"><textarea id="noteInput" class="input" placeholder="업체 기본 메모 (예: 원장님 성향, 방문하기 좋은 시간대)" aria-label="업체 메모">'+esc(draft.note||'')+'</textarea><button class="btn small" id="noteSave" type="button">저장</button></div>':'')+
+        (editable?'<div class="edit-hint">전화번호</div><div class="phone-edit"><input id="phoneInput" class="input" type="tel" inputmode="tel" maxlength="20" value="'+esc(lead.phone||'')+'" placeholder="전화번호 (예: 042-000-0000)" aria-label="전화번호"><button class="btn small" id="phoneSave" type="button">저장</button></div>':'')+
+        (editable?'<div class="edit-hint">업체 메모</div><div class="note-edit"><textarea id="noteInput" class="input" placeholder="업체 기본 메모 (예: 원장님 성향, 방문하기 좋은 시간대)" aria-label="업체 메모">'+esc(draft.note||'')+'</textarea><button class="btn small" id="noteSave" type="button">저장</button></div>':'')+
         (!editable && lead.note?'<div style="font-size:13.5px;color:#5B6476;margin-top:10px">'+esc(lead.note)+'</div>':'')+'</div>'+
       '<div class="sect"><h4>상태</h4><div class="tag-line" id="statusBtns">'+statusBtns+'</div>'+
         (!editable?'<div style="font-size:12.5px;color:#8a6a1f;background:#fbf3e2;border-radius:8px;padding:7px 9px;margin-top:6px">내 담당 업체만 상태를 바꿀 수 있습니다</div>':'')+
