@@ -1,38 +1,51 @@
 User-agent: *
 Allow: /
+Disallow: /team
+Disallow: /api/
 
-# AI 검색 크롤러 허용 (AEO)
+# AI 검색 크롤러 허용 (AEO) — 사내 영업 DB(/team)는 제외
 User-agent: GPTBot
 Allow: /
+Disallow: /team
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /team
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /team
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /team
 
 User-agent: Claude-User
 Allow: /
+Disallow: /team
 
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /team
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /team
 
 User-agent: Perplexity-User
 Allow: /
+Disallow: /team
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /team
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /team
 
 User-agent: Yeti
 Allow: /
+Disallow: /team
 
 Sitemap: https://firsteye.kr/sitemap.xml

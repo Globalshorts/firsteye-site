@@ -1,0 +1,89 @@
+// 첫눈 팀 미니 CRM 프록시 — 브라우저와 서울 라임 서버(158.247.226.251:8787) 사이.
+//
+// 하는 일
+//   1. 화면이 부르는 `/api/crm?p=leads/12/logs` 를 서버의 `/aeo/crm/leads/12/logs` 로 옮긴다.
+//   2. 서버-서버 비밀키(AEO_TRACK_SECRET)는 여기(Vercel 환경변수)에만 있고 브라우저로 나가지 않는다.
+//   3. 사람 인증(팀원별 PIN → 세션 토큰)은 서버가 한다. 이 함수는 토큰을 그대로 넘기기만 한다.
+//
+// 환경변수: AEO_COLLECT_URL(예: http://158.247.226.251:8787/aeo/collect), AEO_TRACK_SECRET
+const SUB = /^(login|logout|me|meta|health|login-options|leads|members)(\/\d+(?:\/logs)?)?$/;
+const MAX_BODY = 64 * 1024;
+const RATE = { windowMs: 60_000, max: 150 };
+const hits = new Map(); // 인스턴스 메모리 기준(정확한 전역 제한은 아님 — 폭주 완화용)
+
+function limited(ip) {
+  const now = Date.now();
+  const row = hits.get(ip) || { start: now, n: 0 };
+  if (now - row.start> RATE.windowMs) { row.start = now; row.n = 0; }
+  row.n += 1;
+  hits.set(ip, row);
+  if (hits.size > 5000) hits.clear();
+  return row.n> RATE.max;
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.setHeader('Cache-Control', 'no-store');
+  const url = new URL(req.url, 'http://local');
+  const sub = String(url.searchParams.get('p') || 'leads').replace(/^\/+|\/+$/g, '');
+
+  if (url.searchParams.get('diag') === '1') {
+    res.status(200).json({
+      ok: true,
+      collect: Boolean(process.env.AEO_COLLECT_URL),
+      secret: Boolean(process.env.AEO_TRACK_SECRET),
+    });
+    return;
+  }
+  if (!SUB.test(sub)) {
+    res.status(404).json({ ok: false, error: 'not found' });
+    return;
+  }
+  const collect = process.env.AEO_COLLECT_URL;
+  const secret = process.env.AEO_TRACK_SECRET;
+  if (!collect || !secret) {
+    res.status(503).json({ ok: false, error: '프록시 설정이 없습니다(관리자에게 알려 주세요)' });
+    return;
+  }
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  if (limited(ip || '-')) {
+    res.status(429).json({ ok: false, error: '요청이 너무 많습니다. 잠시 뒤 다시 시도해 주세요' });
+    return;
+  }
+
+  const origin = new URL(collect).origin;
+  const query = new URLSearchParams(url.searchParams);
+  query.delete('p');
+  query.delete('diag');
+  const target = `${origin}/aeo/crm/${sub}${query.toString() ? '?' + query.toString() : ''}`;
+
+  const headers = { 'X-AEO-Secret': secret, 'Content-Type': 'application/json' };
+  const token = req.headers['x-team-token'];
+  if (token) headers['X-Team-Token'] = String(token);
+  if (ip) headers['X-Forwarded-For'] = ip;
+
+  let body;
+  if (req.method !== 'GET' && req.method !== 'DELETE') {
+    const raw = typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {});
+    if (raw.length> MAX_BODY) {
+      res.status(413).json({ ok: false, error: 'too large' });
+      return;
+    }
+    body = raw || '{}';
+  }
+
+  try {
+    const r = await fetch(target, {
+      method: req.method,
+      headers,
+      body,
+      signal: AbortSignal.timeout(12_000),
+    });
+    const text = await r.text();
+    let data;
+    try { data = JSON.parse(text); } catch (e) { data = { ok: false, error: 'bad upstream' }; }
+    res.status(r.status).json(data);
+  } catch (e) {
+    res.status(502).json({ ok: false, error: '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요' });
+  }
+};
