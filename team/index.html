@@ -248,7 +248,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 <script>
 (function(){
   'use strict';
-  var LS_TOKEN='firsteye_team_token';
+  var LS_TOKEN='firsteye_team_token', LS_CACHE='firsteye_team_cache_v1';
   var S={token:'',me:null,statuses:['미접촉','진단전달','상담예약','계약','거절'],actions:['전화','문자','카톡','방문','메일','기타'],
          members:[],all:[],leads:[],q:'',status:'',owner:'',open:null};
   var draft={act:'전화',content:'',reject:'',next:''};
@@ -299,7 +299,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
   }
   function signOut(msg){
     S.token=''; S.me=null; S.all=[]; S.leads=[]; S.open=null;
-    localStorage.removeItem(LS_TOKEN);
+    localStorage.removeItem(LS_TOKEN); localStorage.removeItem(LS_CACHE);
     $('app').hidden=true; $('login').hidden=false; $('pin').focus();
     if(msg){$('loginErr').textContent=msg; $('loginErr').hidden=false;}
   }
@@ -307,6 +307,11 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
   // ---------------- 앱 시작
   function boot(){
     $('login').hidden=true; $('app').hidden=false;
+    // 지난번 목록을 바로 그려 두고(0ms) 서버 값으로 곧 바로잡는다
+    try{
+      var cached=JSON.parse(localStorage.getItem(LS_CACHE)||'null');
+      if(cached && cached.all && cached.all.length){ S.all=cached.all; applyFilters(); }
+    }catch(e){}
     api('meta').then(function(d){
       S.statuses=d.statuses||S.statuses; S.actions=d.actions||S.actions;
       S.members=d.members||[]; S.me=d.me||S.me;
@@ -315,6 +320,10 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       $('membersBtn').hidden=!isAdmin();
       buildFilters(); loadAll();
     }).catch(function(e){ if(e.message!=='login') toast('불러오지 못했습니다: '+e.message,true); });
+  }
+
+  function saveCache(){
+    try{ localStorage.setItem(LS_CACHE, JSON.stringify({all:S.all.slice(0,300), ts:Date.now()})); }catch(e){}
   }
 
   function buildFilters(){
@@ -343,7 +352,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
   function loadAll(){
     return api('leads').then(function(d){
       S.all=d.leads||[];
-      applyFilters();
+      applyFilters(); saveCache();
     }).catch(function(e){ if(e.message!=='login') toast('목록을 불러오지 못했습니다',true); });
   }
 
@@ -436,7 +445,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     if(S.open && String(S.open.lead.id)===String(id)){ S.open.lead=lead; renderSheet(); }
     return api('leads/'+id,{method:'PATCH',body:fields}).then(function(d){
       if(d && d.lead){ Object.keys(d.lead).forEach(function(k){ lead[k]=d.lead[k]; }); }
-      applyFilters();
+      applyFilters(); saveCache();
       if(S.open && String(S.open.lead.id)===String(id)){ S.open.lead=lead; renderSheet(); }
       if(okMsg) toast(okMsg);
     }).catch(function(e){
@@ -568,7 +577,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       var i=S.open.logs.indexOf(temp);
       if(i>=0) S.open.logs[i]=d.log;
       if(d.lead) Object.keys(d.lead).forEach(function(k){ lead[k]=d.lead[k]; });
-      renderSheet(); applyFilters(); toast('기록을 남겼습니다');
+      renderSheet(); applyFilters(); saveCache(); toast('기록을 남겼습니다');
     }).catch(function(e){
       var i=S.open.logs.indexOf(temp);
       if(i>=0) S.open.logs.splice(i,1);
@@ -584,7 +593,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     if(!confirm('"'+lead.name+'" 업체와 상담 기록을 모두 지웁니다. 되돌릴 수 없습니다.')) return;
     var idx=S.all.indexOf(lead);
     if(idx>=0) S.all.splice(idx,1);
-    closeSheet(); applyFilters();
+    closeSheet(); applyFilters(); saveCache();
     api('leads/'+lead.id,{method:'DELETE'}).then(function(){ toast('삭제했습니다'); })
       .catch(function(e){
         if(idx>=0) S.all.splice(idx,0,lead);
@@ -610,7 +619,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     $('newSave').disabled=true;
     api('leads',{method:'POST',body:body}).then(function(d){
       closeNew(); toast('등록했습니다');
-      if(d.lead){ S.all.unshift(d.lead); applyFilters(); }
+      if(d.lead){ S.all.unshift(d.lead); applyFilters(); saveCache(); }
       openLead(d.lead.id);
     }).catch(function(e){
       if(e.status===409 && e.data && e.data.lead){
