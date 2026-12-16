@@ -6,14 +6,32 @@
 
 ```
 index.html            홈 전체 (히어로 · 왜 AI 검색 · 요금 · 사례 · 진행 순서 · FAQ · 무료 진단 폼)
+team/                 팀 전용 미니 CRM (/team) — 영업 DB
 assets/               사례 스크린샷, OG 이미지
 favicon.svg           눈결정 심볼
-robots.txt            AI 크롤러 허용 + sitemap
+robots.txt            AI 크롤러 허용 + sitemap, /team·/api 는 Disallow
 sitemap.xml
 llms.txt              AI 검색용 요약 (AEO)
 api/inquiry.js        무료 진단 신청 접수
+api/crm.js            /team → 서울 라임 서버(/aeo/crm) 프록시
 vercel.json
 ```
+
+## 팀 미니 CRM (`/team`)
+
+승호·종혁·혜민이 밖에서 폰으로 쓰는 영업 DB. 누가 접촉했고 상담이 어디까지 갔는지, 왜 안 했는지(거절·보류 사유)를 남긴다.
+
+- **로그인**: 이름 고르기 + 팀원별 PIN(숫자 4~8자리). PIN 은 라임 서버 DB 에 해시로만 저장되고, 이 저장소 코드에는 없다. 세션 토큰은 30일.
+- **권한**: `admin`(최승호)은 업체 삭제·담당자 지정·팀원 관리(추가·비활성·PIN 변경), `member`(종혁·혜민)는 조회·등록·미접촉 업체 선점·본인 담당 기록. 서버가 403 으로 한 번 더 막는다.
+- **PWA**: 홈 화면에 추가하면 앱처럼 전체 화면. `team/manifest.webmanifest` + 아이콘(192·512·maskable·apple-touch).
+- **검색엔진 차단**: `robots.txt` Disallow, `noindex` 메타, `X-Robots-Tag` 헤더.
+
+환경변수(Vercel `firsteye-site`, Production):
+
+- `AEO_COLLECT_URL` — 예: `http://158.247.226.251:8787/aeo/collect` (같은 서버의 `/aeo/crm/*` 로 넘긴다)
+- `AEO_TRACK_SECRET` — 서울 서버 `/opt/ai-ceo/.env` 와 같은 값(`X-AEO-Secret`)
+- 진단: `GET /api/crm?diag=1` → `{"ok":true,"collect":true,"secret":true}`
+
 
 ## 디자인 기준
 
