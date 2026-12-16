@@ -276,7 +276,9 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       localStorage.setItem(LS_TOKEN,d.token);
       $('pin').value=''; boot();
     }).catch(function(e){
-      err.textContent=(e.data&&e.data.error)?e.data.error:'Could not sign in'; err.hidden=false;
+      var code=(e.data&&e.data.error)||'';
+      err.textContent=e.status===429?'Too many attempts. Try again later.':(e.status===400?'Enter your access code':(code==='\uCF54\uB4DC\uAC00 \uB9DE\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4'?'Wrong code':'Wrong code'));
+      err.hidden=false;
     }).then(function(){$('loginBtn').disabled=false;});
   }
   function signOut(msg){
