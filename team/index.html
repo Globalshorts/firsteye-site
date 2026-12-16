@@ -139,9 +139,11 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .modal h2{font-family:var(--serif);font-size:19px;color:var(--navy);margin-bottom:14px}
 .dup{background:#fbf3e2;border:1px solid #f0e2c0;border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
 .dup b{color:var(--navy)}
-.member-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.member-row{display:block;padding:11px 0;border-top:1px solid var(--line)}
 .member-row:first-child{border-top:0}
-.member-row .nm{font-weight:700;color:var(--navy)}
+.member-row .line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.member-row .line + .line{margin-top:8px}
+.member-row .nm{font-weight:700;color:var(--navy);font-size:15px}
 .role{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--soft);color:var(--gray)}
 .role.admin{background:#fbf3e2;color:#8a6a1f}
 .off{opacity:.5}
@@ -496,22 +498,27 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       var box=$('memberList'); box.innerHTML='';
       (d.members||[]).forEach(function(m){
         var row=document.createElement('div'); row.className='member-row'+(m.active?'':' off');
-        row.innerHTML='<span class="nm">'+esc(m.name)+'</span><span class="role '+(m.role==='admin'?'admin':'')+'">'+esc(m.role)+'</span>'+
-          '<span class="cnt" style="margin-left:auto"></span>';
+        var line1=document.createElement('div'); line1.className='line';
+        line1.innerHTML='<span class="nm">'+esc(m.name)+'</span><span class="role '+(m.role==='admin'?'admin':'')+'">'+esc(m.role)+'</span>'+
+          (m.active?'':'<span class="role" style="background:#f1f2f4">꺼짐</span>');
+        var toggle=document.createElement('button'); toggle.className='btn small ghost'; toggle.style.marginLeft='auto';
+        toggle.textContent=m.active?'비활성':'활성';
+        toggle.onclick=function(){
+          api('members/'+m.id,{method:'PATCH',body:{active:!m.active}}).then(function(){ toast('바꿨습니다'); openMembers(); })
+            .catch(function(e){ if(e.message!=='login') toast(e.message,true); });
+        };
+        line1.appendChild(toggle);
+        var line2=document.createElement('div'); line2.className='line';
         var pin=document.createElement('input'); pin.className='input'; pin.type='tel'; pin.placeholder='새 PIN'; pin.maxLength=8;
-        pin.style.cssText='width:96px;padding:8px;font-size:14px';
+        pin.style.cssText='width:110px;padding:9px;font-size:14px';
         var setBtn=document.createElement('button'); setBtn.className='btn small ghost'; setBtn.textContent='PIN 변경';
         setBtn.onclick=function(){
           if(!pin.value.trim()){ toast('새 PIN 을 적어 주세요',true); return; }
           api('members/'+m.id,{method:'PATCH',body:{pin:pin.value.trim()}}).then(function(){ toast(m.name+' PIN 을 바꿨습니다'); pin.value=''; })
             .catch(function(e){ if(e.message!=='login') toast(e.message,true); });
         };
-        var toggle=document.createElement('button'); toggle.className='btn small ghost'; toggle.textContent=m.active?'비활성':'활성';
-        toggle.onclick=function(){
-          api('members/'+m.id,{method:'PATCH',body:{active:!m.active}}).then(function(){ toast('바꿨습니다'); openMembers(); })
-            .catch(function(e){ if(e.message!=='login') toast(e.message,true); });
-        };
-        row.appendChild(pin); row.appendChild(setBtn); row.appendChild(toggle);
+        line2.appendChild(pin); line2.appendChild(setBtn);
+        row.appendChild(line1); row.appendChild(line2);
         box.appendChild(row);
       });
       $('membersModal').hidden=false;
