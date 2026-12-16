@@ -309,13 +309,14 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       var cached=JSON.parse(localStorage.getItem(LS_CACHE)||'null');
       if(cached && cached.all && cached.all.length){ S.all=cached.all; applyFilters(); }
     }catch(e){}
+    loadAll();   // meta 와 나란히(순서 대기 없이)
     api('meta').then(function(d){
       S.statuses=d.statuses||S.statuses; S.actions=d.actions||S.actions;
       S.members=d.members||[]; S.me=d.me||S.me;
       $('meName').textContent=S.me.name;
       $('meRole').textContent=S.me.role==='admin'?'관리자':'';
       $('membersBtn').hidden=!isAdmin();
-      buildFilters(); loadAll();
+      buildFilters();
     }).catch(function(e){ if(e.message!=='login') toast('불러오지 못했습니다: '+e.message,true); });
   }
 
