@@ -9,3 +9,5 @@ assets/sample-sebaeum.jpg
 qa-team/*.png
 qa-pricing.py
 shots/
+qa-policy/
+qa-*.py
