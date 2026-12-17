@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """`/team` 개선 4가지 라이브 검증(2026-12-17) — 진단 예정 · 연락일순 · 지역 시·구 묶음 · 영업시간 + 상태 6색.
 
-실제 라이브 https://firsteye.kr/team 에 PIN 4915 로 로그인해 데스크톱(1280)·모바일(375·360) 세 뷰로 확인한다.
+실제 라이브 https://firsteye.kr/team 에 팀 Access Code(TEAM_PIN)로 로그인해 데스크톱(1280)·모바일(375·360) 세 뷰로 확인한다.
 실데이터를 건드리지 않도록 임시 업체 하나를 API 로 만들고, 끝나면 지운다(상태·영업시간 변경도 이 업체에서만).
 
 스크린샷: shots/team-*.png
 """
 import asyncio
+import os
 import json
 import urllib.request
 
@@ -14,7 +15,10 @@ from playwright.async_api import async_playwright
 
 URL = "https://firsteye.kr/team"
 OUT = "/workspace/work/firsteye-site/shots"
-PIN = "4915"
+# 팀 코드는 저장소에 남기지 않는다 — 실행할 때 TEAM_PIN 환경변수로 넣는다
+PIN = os.environ.get("TEAM_PIN", "")
+if not PIN:
+    raise SystemExit("TEAM_PIN 환경변수에 /team Access Code 를 넣어 주세요")
 TEMP_NAME = "테스트업체(자동삭제)"
 HOURS = "월-토 09:00~19:00"
 

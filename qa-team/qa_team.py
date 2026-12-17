@@ -6,13 +6,17 @@ Access Code(PIN)만으로 로그인 → 새 업체 등록 → 중복 경고 → 
 """
 import asyncio
 import json
+import os
 
 from playwright.async_api import async_playwright
 
 URL = "https://firsteye.kr/team"
 OUT = "/workspace/work/firsteye-site/qa-team"
-ADMIN = ("최승호", "4915")
-MEMBER = ("노종혁", "3471")
+# 팀 코드는 저장소에 남기지 않는다 — 실행할 때 TEAM_PIN(관리자)·TEAM_MEMBER_PIN 환경변수로 넣는다
+ADMIN = ("최승호", os.environ.get("TEAM_PIN", ""))
+MEMBER = ("노종혁", os.environ.get("TEAM_MEMBER_PIN", ""))
+if not ADMIN[1] or not MEMBER[1]:
+    raise SystemExit("TEAM_PIN·TEAM_MEMBER_PIN 환경변수를 넣어 주세요")
 TEST = {"name": "테스트치과의원", "cat": "치과", "region": "대전 서구 테스트동", "phone": "042-000-0000"}
 
 log = []

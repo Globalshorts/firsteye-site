@@ -4,6 +4,7 @@
 데스크톱 1280·모바일 375·작은 폰 360 세 뷰. 상태·데이터는 읽기만 한다.
 """
 import asyncio
+import os
 import json
 import urllib.request
 
@@ -11,7 +12,10 @@ from playwright.async_api import async_playwright
 
 URL = "https://firsteye.kr/team"
 OUT = "/workspace/work/firsteye-site/shots"
-PIN = "4915"
+# 팀 코드는 저장소에 남기지 않는다 — 실행할 때 TEAM_PIN 환경변수로 넣는다
+PIN = os.environ.get("TEAM_PIN", "")
+if not PIN:
+    raise SystemExit("TEAM_PIN 환경변수에 /team Access Code 를 넣어 주세요")
 
 
 def api(path):
@@ -40,7 +44,7 @@ async def names(pg):
 
 async def main():
     tok = json.loads(urllib.request.urlopen(urllib.request.Request(
-        "https://firsteye.kr/api/crm?p=login", data=b'{"pin":"4915"}', method="POST",
+        "https://firsteye.kr/api/crm?p=login", data=json.dumps({"pin": PIN}).encode(), method="POST",
         headers={"Content-Type": "application/json"}), timeout=25).read())["token"]
     api.tok = tok
     leads = api("leads")

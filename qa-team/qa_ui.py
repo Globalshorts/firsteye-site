@@ -4,6 +4,7 @@
 스크린샷: qa-team/u1-backdrop-sheet.png, u2-backdrop-new.png, u3-backdrop-members.png, u4-phone-edit.png
 """
 import asyncio
+import os
 import json
 import urllib.request
 
@@ -11,7 +12,10 @@ from playwright.async_api import async_playwright
 
 URL = "https://firsteye.kr/team"
 OUT = "/workspace/work/firsteye-site/qa-team"
-PIN = "4915"
+# 팀 코드는 저장소에 남기지 않는다 — 실행할 때 TEAM_PIN 환경변수로 넣는다
+PIN = os.environ.get("TEAM_PIN", "")
+if not PIN:
+    raise SystemExit("TEAM_PIN 환경변수에 /team Access Code 를 넣어 주세요")
 
 
 def api(path, method="GET", body=None, token=None):
