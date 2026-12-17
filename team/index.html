@@ -78,7 +78,7 @@ a{color:var(--navy)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:9px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:600;color:var(--gray);white-space:nowrap}
-.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--ivory)}
+.chip[aria-pressed="true"]{background:var(--st-bg,var(--navy));border-color:var(--st-bd,var(--navy));color:var(--st-fg,var(--ivory))}
 .chip .n{font-size:11.5px;opacity:.75;margin-left:4px}
 .subbar{display:flex;gap:6px;align-items:center;padding-bottom:10px;flex-wrap:nowrap}
 .subbar select{flex:1 1 0;min-width:0;padding:9px 3px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:12.5px;color:var(--navy);font-weight:600;text-overflow:ellipsis}
@@ -95,16 +95,19 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 90px}
 .card:active{background:#fdfbf6}
 .card .r1{display:flex;align-items:baseline;gap:8px}
 .card h3{font-size:16.5px;color:var(--navy);line-height:1.3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.badge{flex:0 0 auto;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:6px;border:1px solid transparent}
-.st-미접촉{background:#f1f2f4;color:#5B6476;border-color:#e3e5e9}
-.st-진단-예정{background:#eaf4f6;color:#24606a;border-color:#d2e7ec}
-.st-진단전달{background:#eef1f8;color:#2a4272;border-color:#dbe2f2}
-.st-상담예약{background:#fbf3e2;color:#8a6a1f;border-color:#f0e2c0}
-.st-계약{background:#eaf3ee;color:var(--green);border-color:#d3e6da}
-.st-거절{background:#faeeec;color:var(--red);border-color:#f0d8d4}
+.badge{flex:0 0 auto;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:6px;
+  border:1px solid var(--st-bd,#e3e5e9);background:var(--st-bg,#f1f2f4);color:var(--st-fg,#5B6476)}
+/* 상태별 색(2026-12-17) — 배지·상태 버튼·상태 필터가 같은 팔레트를 쓴다. 새 상태를 넣으면 여기에 색을 하나 더 준다. */
+.st-미접촉{--st-bg:#f1f2f4;--st-fg:#5B6476;--st-bd:#e3e5e9}      /* 회색 */
+.st-진단-예정{--st-bg:#e6f1fd;--st-fg:#1c5fae;--st-bd:#c9dff8}   /* 하늘 */
+.st-진단전달{--st-bg:#efeafc;--st-fg:#5a3ea8;--st-bd:#dbd0f6}   /* 보라 */
+.st-상담예약{--st-bg:#fdf0df;--st-fg:#95560c;--st-bd:#f1dabd}   /* 주황 */
+.st-계약{--st-bg:#e7f4ed;--st-fg:#2b6a4c;--st-bd:#cbe5d6}       /* 초록 */
+.st-거절{--st-bg:#fcebea;--st-fg:#9a3b34;--st-bd:#f1d5d2}       /* 빨강 */
 .card .meta{font-size:13px;color:var(--gray);margin-top:2px}
 .card .memo{font-size:13.5px;color:var(--ink);margin-top:7px;padding-left:9px;border-left:2px solid var(--gold-l);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .card .memo.quiet{color:var(--gray);border-left-color:var(--line)}
+.card .hours{display:inline-block;margin-top:5px;font-size:12px;font-weight:600;color:#4a5568;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
 .card .nextline{font-size:12.5px;font-weight:700;color:#8a6a1f;margin-top:5px}
 .card .nextline.over{color:var(--red)}
 .card .r2{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -234,6 +237,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     </div>
     <div class="field"><label for="nRegion">지역</label><input id="nRegion" class="input" placeholder="예: 대전 서구 둔산동"></div>
     <div class="field"><label for="nPhone">전화번호</label><input id="nPhone" class="input" type="tel" inputmode="tel" placeholder="042-000-0000"></div>
+    <div class="field"><label for="nHours">영업시간</label><input id="nHours" class="input" maxlength="60" placeholder="예: 09:00~21:00 · 월-토 10:00~20:00"></div>
     <div class="field"><label for="nStatus">상태</label><select id="nStatus" class="input"></select></div>
     <div class="field"><label for="nNote">메모</label><textarea id="nNote" class="input" placeholder="왜 이 업체를 넣었는지 (선택)"></textarea></div>
     <div class="row-flex">
@@ -357,7 +361,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     var chips=$('statusChips'); chips.innerHTML='';
     var all=document.createElement('button'); all.type='button'; all.className='chip'; all.textContent='전체'; all.dataset.v='';
     chips.appendChild(all);
-    S.statuses.forEach(function(s){var b=document.createElement('button'); b.type='button'; b.className='chip'; b.dataset.v=s; b.textContent=s; chips.appendChild(b);});
+    S.statuses.forEach(function(s){var b=document.createElement('button'); b.type='button'; b.className='chip '+stCls(s); b.dataset.v=s; b.textContent=s; chips.appendChild(b);});
     [].forEach.call(chips.children,function(c){
       c.setAttribute('aria-pressed', c.dataset.v===S.status?'true':'false');
       c.onclick=function(){
@@ -445,7 +449,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     if(S.category && (l.category||'')!==S.category) return false;
     if(!S.q) return true;
     var q=S.q.toLowerCase(), digits=q.replace(/[^0-9]/g,'');
-    var hay=[l.name,l.category,l.region,l.note,l.owner,l.status];
+    var hay=[l.name,l.category,l.region,l.note,l.owner,l.status,l.hours];
     if(l.last_log) hay.push(l.last_log.content,l.last_log.reject_reason);
     if(hay.join(' ').toLowerCase().indexOf(q)>=0) return true;
     if(digits && String(l.phone||'').replace(/[^0-9]/g,'').indexOf(digits)>=0) return true;
@@ -495,6 +499,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       return '<article class="card" data-id="'+l.id+'">'+
         '<div class="r1"><h3>'+esc(l.name)+'</h3><span class="badge '+esc(stCls(l.status))+'">'+esc(l.status)+'</span></div>'+
         '<div class="meta">'+esc([l.category,l.region].filter(Boolean).join(' · ')||'업종·지역 미입력')+'</div>'+
+        (l.hours? '<div><span class="hours">⏰ '+esc(l.hours)+'</span></div>':'')+
         nx+memo+
         '<div class="r2">'+tel+'<span class="owner'+(l.owner?'':' none')+'">'+owner+'</span><span class="cnt">로그 '+l.log_count+'</span></div>'+
       '</article>';
@@ -582,7 +587,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       ownerCtl='<span style="font-size:13.5px;color:#8a6a1f;background:#fbf3e2;border-radius:8px;padding:7px 10px">'+esc(lead.owner)+' 담당 — 내 담당이 아니어서 수정할 수 없습니다</span>';
     }
     var statusBtns=S.statuses.map(function(s){
-      return '<button type="button" class="chip" data-st="'+esc(s)+'" aria-pressed="'+(s===lead.status?'true':'false')+'"'+(editable?'':' disabled')+'>'+esc(s)+'</button>';
+      return '<button type="button" class="chip '+esc(stCls(s))+'" data-st="'+esc(s)+'" aria-pressed="'+(s===lead.status?'true':'false')+'"'+(editable?'':' disabled')+'>'+esc(s)+'</button>';
     }).join('');
     var nxd=lead.next_contact_at||(lead.last_log&&lead.last_log.next_action_at)||'';
     var next=nxd?'<div class="next">다음 연락 '+esc(nxd)+'</div>':'';
@@ -612,6 +617,8 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       '<div class="sub">'+esc([lead.category,lead.region].filter(Boolean).join(' · ')||'업종·지역 미입력')+' · 등록 '+esc(when(lead.created_at))+'</div>'+
       '<div class="sect"><a class="call-big" href="tel:'+esc((lead.phone||'').replace(/[^0-9+]/g,''))+'">📞 '+esc(lead.phone||'번호 없음')+'</a>'+
         (editable?'<div class="edit-hint">전화번호</div><div class="phone-edit"><input id="phoneInput" class="input" type="tel" inputmode="tel" maxlength="20" value="'+esc(lead.phone||'')+'" placeholder="전화번호 (예: 042-000-0000)" aria-label="전화번호"><button class="btn small" id="phoneSave" type="button">저장</button></div>':'')+
+        (editable?'<div class="edit-hint">영업시간</div><div class="phone-edit"><input id="hoursInput" class="input" maxlength="60" value="'+esc(lead.hours||'')+'" placeholder="예: 09:00~21:00 · 월-토 10:00~20:00" aria-label="영업시간"><button class="btn small" id="hoursSave" type="button">저장</button></div>':'')+
+        (!editable && lead.hours?'<div class="edit-hint">영업시간</div><div style="font-size:14px;color:#182033">⏰ '+esc(lead.hours)+'</div>':'')+
         (editable?'<div class="edit-hint">업체 메모</div><div class="note-edit"><textarea id="noteInput" class="input" placeholder="업체 기본 메모 (예: 원장님 성향, 방문하기 좋은 시간대)" aria-label="업체 메모">'+esc(draft.note||'')+'</textarea><button class="btn small" id="noteSave" type="button">저장</button></div>':'')+
         (!editable && lead.note?'<div style="font-size:13.5px;color:#5B6476;margin-top:10px">'+esc(lead.note)+'</div>':'')+'</div>'+
       '<div class="sect"><h4>상태</h4><div class="tag-line" id="statusBtns">'+statusBtns+'</div>'+
@@ -654,6 +661,21 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
         var t=e.relatedTarget;
         if(t && t.closest && t.closest('#sheetBody')) return;  // 시트 안 다른 버튼을 누른 경우 — [저장]이 처리
         savePhone();
+      });
+    }
+    if($('hoursSave')){
+      var hi=$('hoursInput');
+      var saveHours=function(){
+        var v=hi.value.trim();
+        if(v===(lead.hours||'')) return;
+        patchLead(lead.id,{hours:v},'영업시간을 저장했습니다');
+      };
+      $('hoursSave').onclick=saveHours;
+      hi.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); hi.blur(); }});
+      hi.addEventListener('blur',function(e){
+        var t=e.relatedTarget;
+        if(t && t.closest && t.closest('#sheetBody')) return;
+        saveHours();
       });
     }
     if($('noteSave')){
@@ -719,7 +741,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
   // ---------------- 새 업체
   function openNew(){
     $('newDup').hidden=true; $('newDup').innerHTML='';
-    ['nName','nCat','nRegion','nPhone','nNote'].forEach(function(k){$(k).value='';});
+    ['nName','nCat','nRegion','nPhone','nHours','nNote'].forEach(function(k){$(k).value='';});
     var sel=$('nStatus'); sel.innerHTML='';
     S.statuses.forEach(function(s){var o=document.createElement('option'); o.value=s; o.textContent=s; sel.appendChild(o);});
     sel.value='미접촉';
@@ -729,7 +751,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
   function closeNew(){ $('newModal').hidden=true; }
   function saveNew(){
     var body={name:$('nName').value.trim(),category:$('nCat').value.trim(),region:$('nRegion').value.trim(),
-      phone:$('nPhone').value.trim(),status:$('nStatus').value,note:$('nNote').value.trim()};
+      phone:$('nPhone').value.trim(),hours:$('nHours').value.trim(),status:$('nStatus').value,note:$('nNote').value.trim()};
     if(!body.name){ toast('상호를 적어 주세요',true); return; }
     $('newSave').disabled=true;
     api('leads',{method:'POST',body:body}).then(function(d){
