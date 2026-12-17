@@ -92,6 +92,13 @@ async def main():
             print(f"· [{w}px] 줄={geo['owner']['y']==geo['sort']['y']} 폭={[geo['owner']['w'],geo['region']['w'],geo['cat']['w'],geo['sort']['w']]} 넘침={geo['overflow']} 정렬표시='{geo['sortText']}'")
             await pg.screenshot(path=f"{OUT}/team-{label}1-filters-{w}.png")
 
+            if w == 375:
+                await pg.click("#fabNew")
+                await pg.wait_for_timeout(400)
+                await pg.screenshot(path=f"{OUT}/team-m5-new-modal.png")
+                print("· 새 업체 모달 영업시간 칸:", await pg.eval_on_selector("#nHours", "e=>e.placeholder"))
+                await pg.click("#newCancel")
+
             await pg.select_option("#regionFilter", "대전 서구")
             await pg.wait_for_timeout(250)
             print(f"· [{w}px] 대전 서구 → {len(await names(pg))}곳")
