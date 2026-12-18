@@ -2,12 +2,14 @@
 //
 // 하는 일
 //   1. 화면이 부르는 `/api/crm?p=leads/12/logs` 를 서버의 `/aeo/crm/leads/12/logs` 로 옮긴다.
+//      AI 무료 진단표: `audits`·`audits/7`(팀) · `public-audit/<공유키>`(firsteye.kr/r/ 원장님 공개 페이지).
 //      사장님 온보딩 접수(`onboarding`, `onboarding/3/photos/1`)도 같은 경로로 넘긴다(사진은 바이너리 그대로).
 //   2. 서버-서버 비밀키(AEO_TRACK_SECRET)는 여기(Vercel 환경변수)에만 있고 브라우저로 나가지 않는다.
 //   3. 사람 인증(팀원별 PIN → 세션 토큰)은 서버가 한다. 이 함수는 토큰을 그대로 넘기기만 한다.
 //
 // 환경변수: AEO_COLLECT_URL(예: http://158.247.226.251:8787/aeo/collect), AEO_TRACK_SECRET
-const SUB = /^(?:(?:login|logout|me|meta|health|leads|members)(?:\/\d+(?:\/logs)?)?|onboarding(?:\/\d+(?:\/photos\/\d+)?)?)$/;
+// audits(진단표 만들기·조회, 팀원 토큰 필요) · public-audit/<공유키>(원장님 공개 진단표, 토큰 없음)
+const SUB = /^(?:(?:login|logout|me|meta|health|leads|members)(?:\/\d+(?:\/logs)?)?|onboarding(?:\/\d+(?:\/photos\/\d+)?)?|audits(?:\/\d+)?|public-audit\/[A-Za-z0-9_-]{8,40})$/;
 const MAX_BODY = 64 * 1024;
 const RATE = { windowMs: 60_000, max: 150 };
 const hits = new Map(); // 인스턴스 메모리 기준(정확한 전역 제한은 아님 — 폭주 완화용)

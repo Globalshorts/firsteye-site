@@ -202,7 +202,31 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .ob-sec h4{margin-bottom:8px}
 .ob-sect-note{font-size:11.5px;color:var(--gray);margin:6px 0 0}
 .ob-empty{text-align:center;color:var(--gray);padding:26px 8px;font-size:14px;line-height:1.7}
-.iconbtn.ob-on{background:var(--soft);border-color:var(--gold-l)}</style>
+.iconbtn.ob-on{background:var(--soft);border-color:var(--gold-l)}
+/* ---------- AI 무료 진단표(2026-12-18) ---------- */
+.aibtn{flex:0 0 auto;height:36px;padding:0 11px;border-radius:10px;border:1px solid var(--gold-l);background:#fbf3e2;color:#8a6a1f;font-weight:800;font-size:13px;white-space:nowrap}
+.aibtn .long{display:inline}
+@media(max-width:420px){.aibtn .long{display:none}.appbar .brand b{font-size:15px}.who{padding:6px 7px}}
+.ai-flag{display:inline-block;margin-top:5px;margin-left:4px;font-size:11.5px;font-weight:700;color:#1c5fae;background:#e6f1fd;border:1px solid #c9dff8;border-radius:999px;padding:2px 8px}
+.au-q{font-size:13px;color:var(--navy);background:var(--soft);border-radius:10px;padding:9px 11px;line-height:1.6;margin:4px 0 12px}
+.au-q b{font-weight:800}
+.au-hint{font-size:12px;color:var(--gray);line-height:1.55;margin:8px 0 0}
+.au-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.au-badge.cache{background:var(--soft);color:#8a6a1f;border:1px solid var(--gold-l)}
+.au-badge.fresh{background:#e7f4ed;color:#2b6a4c;border:1px solid #cbe5d6}
+.au-verdict{font-size:16px;font-weight:800;line-height:1.45;margin-bottom:8px}
+.au-verdict.no{color:var(--red)} .au-verdict.yes{color:var(--green)}
+.au-row{font-size:13.5px;line-height:1.6;margin:6px 0}
+.au-row .k{display:inline-block;font-size:11px;font-weight:800;color:var(--gray);background:var(--soft);border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.au-copy{width:100%;min-height:168px;font-size:14px;line-height:1.6;margin-top:10px;background:#fff}
+.au-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.au-actions .btn{padding:12px 8px;font-size:14px;text-decoration:none}
+.au-actions .wide{grid-column:1/-1}
+.au-spin{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:700;color:var(--navy);padding:18px 0 8px}
+.au-spin i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--gold-l);border-top-color:var(--gold);animation:auspin .8s linear infinite}
+@keyframes auspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.au-spin i{animation:none}}
+</style>
 </head>
 <body>
 
@@ -223,6 +247,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     <div class="top">
       <div class="brand"><img src="/team/icon-192.png" alt=""><b>첫눈 영업 DB</b></div>
       <span class="who"><b id="meName">-</b><span id="meRole"></span></span>
+      <button class="aibtn" id="quickAuditBtn" type="button" title="DB에 없는 업체를 바로 진단">+ <span class="long">즉석 </span>AI 진단</button>
       <button class="iconbtn" id="onboardBtn" title="사장님 온보딩 접수" aria-label="사장님 온보딩 접수">📝</button>
       <button class="iconbtn" id="membersBtn" title="팀원 관리" hidden>⚙</button>
       <button class="iconbtn" id="logoutBtn" title="로그아웃">⎋</button>
@@ -305,13 +330,25 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
   </div>
 </div>
 
+<!-- ===================== AI 무료 진단표 ===================== -->
+<div class="modal" id="auditModal" hidden>
+  <div class="card-box" style="max-width:560px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <h2 style="margin:0;flex:1" id="auditTitle">AI 무료 진단표</h2>
+      <button class="iconbtn" id="auditClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div id="auditBody"></div>
+  </div>
+</div>
+
 <script>
 (function(){
   'use strict';
   var LS_TOKEN='firsteye_team_token', LS_CACHE='firsteye_team_cache_v1';
   var S={token:'',me:null,statuses:['미접촉','진단 예정','진단전달','상담예약','계약','거절'],actions:['전화','문자','카톡','방문','메일','기타'],
          members:[],all:[],leads:[],q:'',status:'',owner:'',region:'',category:'',sort:'',open:null,
-         onboardings:[],photoCache:{}};
+         onboardings:[],photoCache:{},auditIds:[]};
+  var AU={lead:null,audit:null,timer:null,tries:0};
   var draft={act:'전화',content:'',reject:'',next:'',note:''};
 
   function $(id){return document.getElementById(id);}
@@ -477,6 +514,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
   function loadAll(){
     return api('leads').then(function(d){
       S.all=d.leads||[];
+      S.auditIds=(d.audit_lead_ids||[]).map(String);
       buildValueFilters();
       applyFilters(); saveCache();
     }).catch(function(e){ if(e.message!=='login') toast('목록을 불러오지 못했습니다',true); });
@@ -623,7 +661,8 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
         '<div class="r1"><h3>'+esc(l.name)+'</h3><span class="badge '+esc(stCls(l.status))+'">'+esc(l.status)+'</span></div>'+
         '<div class="meta">'+esc([l.category,l.region].filter(Boolean).join(' · ')||'업종·지역 미입력')+'</div>'+
         (l.hours? '<div><span class="hours">⏰ '+esc(l.hours)+'</span></div>':'')+
-        (obs.length? '<div><span class="ob-flag">📝 사장님 입력 접수 · 사진 '+(obs[0].photo_count||0)+'장</span></div>':'')+
+        ((obs.length||hasAudit(l.id))? '<div>'+(obs.length?'<span class="ob-flag">📝 사장님 입력 접수 · 사진 '+(obs[0].photo_count||0)+'장</span>':'')+
+          (hasAudit(l.id)?'<span class="ai-flag">📄 AI 진단표 있음</span>':'')+'</div>':'')+
         nx+memo+
         '<div class="r2">'+tel+'<span class="owner'+(l.owner?'':' none')+'">'+owner+'</span><span class="cnt">로그 '+l.log_count+'</span></div>'+
       '</article>';
@@ -752,6 +791,9 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
         next+'</div>'+
       '<div class="sect"><h4>담당자</h4><div class="owner-row">'+ownerCtl+'</div></div>'+
       obSection+
+      '<div class="sect"><h4>AI 무료 진단표</h4>'+
+        '<button class="btn '+(hasAudit(lead.id)?'ghost':'gold')+'" id="auditOpen" type="button">'+(hasAudit(lead.id)?'📄 AI 진단표 보기':'🔍 AI 진단표 만들기')+'</button>'+
+        '<div class="au-hint">ChatGPT에 이 업체를 실제로 물어보고 원장님께 보낼 링크·카톡 멘트를 만들어요. 한 번 만든 진단표는 다시 눌러도 추가 비용 없이 바로 열려요.</div></div>'+
       form+
       '<div class="sect"><h4>상담 이력 '+(S.open.loading?'':logs.length)+'</h4>'+timeline+'</div>'+
       del+
@@ -822,6 +864,145 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     }
     if($('logSave')) $('logSave').onclick=saveLog;
     if($('delBtn')) $('delBtn').onclick=function(){ deleteLead(lead); };
+    if($('auditOpen')) $('auditOpen').onclick=function(){ openAuditForLead(lead); };
+  }
+
+  // ---------------- AI 무료 진단표(2026-12-18)
+  // 서버(crm_audit.py)가 캐시·24시간 재측정 잠금·하루 상한을 지킨다. 화면은 묻고, 기다리고, 복사만 한다.
+  function hasAudit(id){ return S.auditIds.indexOf(String(id))>=0; }
+  // 서버 crm_audit.neighborhood_from() 과 같은 규칙: '대전광역시 서구 둔산동' → '대전 둔산동'
+  function neighborhoodFrom(region,note){
+    var w=String(region||'').trim().split(/\s+/).filter(Boolean);
+    if(!w.length){ var m=String(note||'').match(/([가-힣]{1,6}(?:동|읍|면))(?=[\s,.)]|$)/); return m?m[1]:''; }
+    var city=w[0].replace(/(특별자치시|특별자치도|광역시|특별시|시)$/,'')||w[0];
+    for(var i=w.length-1;i>=1;i--){ if(/^[가-힣0-9]+(?:동|읍|면|리|가)$/.test(w[i])) return city+' '+w[i]; }
+    return [city].concat(w.slice(1,2)).join(' ');
+  }
+  function categoryFrom(cat,note,name){
+    if(String(cat||'').trim()) return String(cat).trim();
+    var m=(String(name||'')+' '+String(note||'')).match(/(피아노학원|음악학원|미술학원|영어학원|수학학원|코딩학원|태권도|필라테스|요가|헬스|치과|한의원|피부과|정형외과|소아과|안과|의원|미용실|네일|카페|베이커리|식당|공방|키즈카페|학원|교습소)/);
+    return m?m[1]:'';
+  }
+  function auStop(){ clearTimeout(AU.timer); AU.timer=null; }
+  function closeAudit(){ auStop(); $('auditModal').hidden=true; AU.lead=null; AU.audit=null; }
+  function auShow(html){ $('auditBody').innerHTML=html; $('auditModal').hidden=false; }
+  function openAuditForLead(lead){
+    AU.lead=lead; AU.audit=null; auStop();
+    $('auditTitle').textContent=lead.name+' · AI 진단표';
+    auShow('<div class="au-spin"><i></i>저장된 진단표를 찾는 중…</div>');
+    api('audits',{query:{lead_id:String(lead.id)}}).then(function(d){
+      if(!AU.lead||AU.lead.id!==lead.id) return;
+      if(d.audit){ d.audit.cached=true; auHandle(d.audit); }
+      else auForm({name:lead.name, neighborhood:neighborhoodFrom(lead.region,lead.note), category:categoryFrom(lead.category,lead.note,lead.name)});
+    }).catch(function(e){ if(e.message!=='login') auShow('<div class="au-hint">불러오지 못했습니다: '+esc(e.message)+'</div>'); });
+  }
+  function openAuditQuick(){
+    AU.lead=null; AU.audit=null; auStop();
+    $('auditTitle').textContent='즉석 AI 진단';
+    auForm({name:'',neighborhood:'',category:''});
+  }
+  function auForm(v){
+    auShow(
+      (AU.lead?'':'<p class="au-hint" style="margin:0 0 12px">DB에 없는 업체도 상호·동네·업종만 넣으면 바로 진단해요. 같은 업체는 저장된 결과를 다시 보여 줘요.</p>')+
+      '<div class="field"><label for="auName">상호</label><input id="auName" class="input" maxlength="40" value="'+esc(v.name)+'" placeholder="예: 세상을 바꾸는 음악학원"></div>'+
+      '<div class="field"><label for="auHood">동네</label><input id="auHood" class="input" maxlength="40" value="'+esc(v.neighborhood)+'" placeholder="예: 대전 둔산동"></div>'+
+      '<div class="field"><label for="auCat">업종</label><input id="auCat" class="input" maxlength="40" value="'+esc(v.category)+'" placeholder="예: 피아노학원" list="catList"></div>'+
+      '<div class="au-q" id="auPreview"></div>'+
+      '<button class="btn gold" id="auStart" type="button">🔍 진단 시작</button>'+
+      '<div class="au-hint">ChatGPT 웹 검색으로 질문 2개만 물어봐요(보통 30초~1분). 같은 업체를 다시 재는 건 24시간 뒤부터 돼요.</div>');
+    var upd=function(){
+      var n=$('auName').value.trim()||'상호', h=$('auHood').value.trim()||'동네', c=$('auCat').value.trim()||'업종';
+      $('auPreview').innerHTML='물어볼 질문<br>① <b>“'+esc(h+' '+c+' 추천해줘')+'”</b><br>② <b>“'+esc(n+' 어떤 곳이야?')+'”</b>';
+    };
+    ['auName','auHood','auCat'].forEach(function(id){ $(id).addEventListener('input',upd); });
+    upd();
+    $('auStart').onclick=function(){ auRequest(false); };
+  }
+  function auRequest(force){
+    var body={force_refresh:!!force};
+    if(AU.lead) body.lead_id=AU.lead.id;
+    if($('auName')){
+      body.name=$('auName').value.trim(); body.neighborhood=$('auHood').value.trim(); body.category=$('auCat').value.trim();
+      if(!body.name||!body.neighborhood||!body.category){ toast('상호·동네·업종을 모두 넣어 주세요',true); return; }
+    }else if(AU.audit){
+      body.name=AU.audit.name; body.neighborhood=AU.audit.neighborhood; body.category=AU.audit.category;
+    }
+    auShow('<div class="au-spin"><i></i>진단 요청 중…</div>');
+    api('audits',{method:'POST',body:body}).then(auHandle).catch(function(e){
+      if(e.message==='login') return;
+      auShow('<div class="au-hint" style="color:#9a3b34;font-size:14px">'+esc((e.data&&e.data.error)||e.message)+'</div>'+
+        '<div class="au-actions"><button class="btn ghost wide" id="auBack" type="button">돌아가기</button></div>');
+      $('auBack').onclick=function(){ AU.lead? openAuditForLead(AU.lead) : openAuditQuick(); };
+    });
+  }
+  function auHandle(a){
+    AU.audit=a;
+    if(a.status==='running'){
+      auShow('<div class="au-spin"><i></i>ChatGPT에 물어보는 중… 보통 30초~1분</div>'+
+        '<div class="au-q">① <b>“'+esc((a.queries||[])[0]||'')+'”</b><br>② <b>“'+esc((a.queries||[])[1]||'')+'”</b></div>'+
+        '<div class="au-hint">창을 닫아도 서버에서 계속 진행돼요. 나중에 다시 열면 결과가 보여요.</div>');
+      AU.tries=0; auPoll(a.id); return;
+    }
+    if(a.status==='failed'){
+      auShow('<div class="au-hint" style="color:#9a3b34;font-size:14px">측정이 실패했어요. 잠시 뒤 다시 해 주세요.</div>'+
+        '<div class="au-actions"><button class="btn gold wide" id="auRetry" type="button">다시 시도</button></div>');
+      $('auRetry').onclick=function(){ auRequest(false); }; return;
+    }
+    if(a.lead_id && !hasAudit(a.lead_id)){ S.auditIds.push(String(a.lead_id)); applyFilters();
+      if(S.open && String(S.open.lead.id)===String(a.lead_id)) renderSheet(); }
+    auResult(a);
+  }
+  function auPoll(id){
+    auStop();
+    AU.timer=setTimeout(function(){
+      if($('auditModal').hidden||!AU.audit||AU.audit.id!==id) return;
+      AU.tries++;
+      api('audits/'+id).then(function(d){
+        if(!AU.audit||AU.audit.id!==id) return;
+        if(d.status==='running' && AU.tries<80){ auPoll(id); return; }
+        d.cached=false; auHandle(d);
+      }).catch(function(){ if(AU.tries<80) auPoll(id); });
+    },3000);
+  }
+  function auResult(a){
+    var sm=a.summary||{}, ov=sm.overall||{}, per=sm.per_engine||{}, chat=per.chatgpt||per[(sm.engines||[])[0]]||{};
+    var q1=chat.q1||{}, q2=chat.q2||{};
+    var labels=(sm.engines||[]).map(function(k){return (per[k]&&per[k].label)||k;}).join('·')||'ChatGPT';
+    var badge=a.cached
+      ? '<span class="au-badge cache">💾 저장된 결과 · '+esc(when(a.created_at))+' 측정 · 추가 비용 없음</span>'
+      : '<span class="au-badge fresh">✨ 방금 측정 · '+esc(labels)+'</span>';
+    var canRefresh=a.refresh_available_at && a.refresh_available_at<=nowIso().slice(0,16);
+    $('auditTitle').textContent=a.name+' · AI 진단표';
+    auShow(badge+
+      '<div class="au-verdict '+(ov.mentioned_any?'yes':'no')+'">'+(ov.mentioned_any?'✓ 추천 답변에 나옴':'✕ 추천 답변에 안 나옴')+'</div>'+
+      '<div class="au-row"><span class="k">질문①</span>“'+esc((a.queries||[])[0]||'')+'”</div>'+
+      ((ov.competitors||[]).length?'<div class="au-row"><span class="k">대신 뜬 곳</span>'+esc(ov.competitors.join(' · '))+'</div>':'')+
+      '<div class="au-row"><span class="k">질문②</span>'+(ov.recognized_any?'AI가 알고 있음'+(q2.summary?' — '+esc(q2.summary):''):'AI가 이 업체를 못 찾음')+'</div>'+
+      ((ov.gaps||[]).length?'<div class="au-row"><span class="k">빈 정보</span>'+esc(ov.gaps.join(' · '))+'</div>':'')+
+      '<textarea class="input au-copy" id="auCopy" readonly>'+esc(a.kakao_copy||'')+'</textarea>'+
+      '<div class="au-actions">'+
+        '<button class="btn gold wide" id="auCopyKakao" type="button">💬 카톡 멘트 복사 (링크 포함)</button>'+
+        '<button class="btn ghost" id="auCopyLink" type="button">🔗 링크만 복사</button>'+
+        '<a class="btn ghost" href="'+esc(a.share_url)+'" target="_blank" rel="noopener">진단표 열기</a>'+
+        '<button class="btn ghost wide" id="auRefresh" type="button"'+(canRefresh?'':' disabled style="opacity:.55"')+'>'+
+          (canRefresh?'↻ 다시 측정':'↻ 다시 측정은 '+esc(when(a.refresh_available_at))+' 이후')+'</button>'+
+      '</div>'+
+      '<div class="au-hint">측정: '+esc(labels)+' 웹 검색 · '+esc(a.created_by||'')+(a.created_by?'님이 만듦':'')+'</div>');
+    $('auCopyKakao').onclick=function(){ copyText(a.kakao_copy||'','카톡 멘트를 복사했어요'); };
+    $('auCopyLink').onclick=function(){ copyText(a.share_url,'진단표 링크를 복사했어요'); };
+    $('auRefresh').onclick=function(){ if(canRefresh) auRequest(true); };
+  }
+  function copyText(text,msg){
+    var done=function(){ toast(msg); };
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(done,function(){ fallbackCopy(text)?done():toast('복사하지 못했어요 — 길게 눌러 복사해 주세요',true); });
+    }else{ fallbackCopy(text)?done():toast('복사하지 못했어요 — 길게 눌러 복사해 주세요',true); }
+  }
+  function fallbackCopy(text){
+    var t=document.createElement('textarea'); t.value=text; t.setAttribute('readonly',''); t.style.position='fixed'; t.style.opacity='0';
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0,text.length);
+    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(t); return ok;
   }
 
   function saveLog(){
@@ -952,12 +1133,15 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     $('membersClose').onclick=function(){$('membersModal').hidden=true;};
     $('memberAdd').onclick=addMember;
     $('onboardBtn').onclick=openOnboard;
+    $('quickAuditBtn').onclick=openAuditQuick;
+    $('auditClose').onclick=closeAudit;
+    $('auditModal').addEventListener('click',function(e){ if(e.target===$('auditModal')) closeAudit(); });
     $('onboardClose').onclick=closeOnboard;
     $('onboardModal').addEventListener('click',function(e){ if(e.target===$('onboardModal')) closeOnboard(); });
     $('scrim').onclick=function(){ closeSheet(); if(!$('newModal').hidden) closeNew(); };
     $('newModal').addEventListener('click',function(e){ if(e.target===$('newModal')) closeNew(); });
     $('membersModal').addEventListener('click',function(e){ if(e.target===$('membersModal')) $('membersModal').hidden=true; });
-    document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closeSheet(); closeNew(); $('membersModal').hidden=true; closeOnboard(); } });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closeSheet(); closeNew(); $('membersModal').hidden=true; closeOnboard(); closeAudit(); } });
   }
 
   // ---------------- 시작
