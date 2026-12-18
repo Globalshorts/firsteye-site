@@ -216,6 +216,10 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .au-badge.fresh{background:#e7f4ed;color:#2b6a4c;border:1px solid #cbe5d6}
 .au-verdict{font-size:16px;font-weight:800;line-height:1.45;margin-bottom:8px}
 .au-verdict.no{color:var(--red)} .au-verdict.yes{color:var(--green)}
+.au-sales{background:#fff8e6;border:1px solid var(--gold-l);border-radius:12px;padding:10px 12px;margin:10px 0 6px}
+.au-sales-h{font-size:12.5px;font-weight:800;color:#8a6a1f;margin-bottom:4px}
+.au-sales .au-row{margin:5px 0;font-size:13.5px;color:var(--ink)}
+.au-sales .au-row .k{background:#fff;border:1px solid var(--gold-l);color:#8a6a1f}
 .au-row{font-size:13.5px;line-height:1.6;margin:6px 0}
 .au-row .k{display:inline-block;font-size:11px;font-weight:800;color:var(--gray);background:var(--soft);border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:1px}
 .au-copy{width:100%;min-height:168px;font-size:14px;line-height:1.6;margin-top:10px;background:#fff}
@@ -870,18 +874,46 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
   // ---------------- AI 무료 진단표(2026-12-18)
   // 서버(crm_audit.py)가 캐시·24시간 재측정 잠금·하루 상한을 지킨다. 화면은 묻고, 기다리고, 복사만 한다.
   function hasAudit(id){ return S.auditIds.indexOf(String(id))>=0; }
-  // 서버 crm_audit.neighborhood_from() 과 같은 규칙: '대전광역시 서구 둔산동' → '대전 둔산동'
+  // 서버 crm_audit.neighborhood_from() 과 같은 규칙: '대전광역시 서구 둔산동' → '대전 둔산동', 동이 없으면 메모의 '○○동'을 붙인다('대전 서구' + '(갈마동)' → '대전 서구 갈마동')
+  function dongFromNote(note){
+    var m=String(note||'').match(/(?:^|[^가-힣])([가-힣]{1,6}(?:동|읍|면))(?=[\s,.)\]]|$)/);
+    return m?m[1]:'';
+  }
   function neighborhoodFrom(region,note){
     var w=String(region||'').trim().split(/\s+/).filter(Boolean);
-    if(!w.length){ var m=String(note||'').match(/([가-힣]{1,6}(?:동|읍|면))(?=[\s,.)]|$)/); return m?m[1]:''; }
+    if(!w.length) return dongFromNote(note);
     var city=w[0].replace(/(특별자치시|특별자치도|광역시|특별시|시)$/,'')||w[0];
     for(var i=w.length-1;i>=1;i--){ if(/^[가-힣0-9]+(?:동|읍|면|리|가)$/.test(w[i])) return city+' '+w[i]; }
-    return [city].concat(w.slice(1,2)).join(' ');
+    var base=[city].concat(w.slice(1,2)).join(' ');
+    var nd=dongFromNote(note);
+    return nd? base+' '+nd : base;
+  }
+  // 서버 crm_audit.natural_category() 와 같은 규칙: '입시·보습학원(수학)' → '수학학원', '피부과의원' → '피부과'
+  function naturalCategory(cat){
+    var t=String(cat||'').trim();
+    if(!t) return '';
+    var m=t.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+    if(m){
+      var base=m[1].trim(), inner=m[2].trim();
+      var tokens=inner.split(/[·,\/]/).map(function(s){return s.trim();}).filter(Boolean);
+      if(tokens.length && (base.indexOf('·')>=0 || /(입시|보습|직업훈련|어학원|성인|종합|전문)/.test(base))){
+        var subs=[];
+        tokens.forEach(function(tok){
+          tok=tok.replace(/\s+/g,' ').replace(/(학원|교습소)$/,'').trim();
+          if(tok && subs.indexOf(tok)<0) subs.push(tok);
+        });
+        if(subs.length) return subs.join('·')+'학원';
+      }
+      return base||t;
+    }
+    if(/과\s*의원$/.test(t)) return t.replace(/\s*의원$/,'').trim();
+    return t;
   }
   function categoryFrom(cat,note,name){
-    if(String(cat||'').trim()) return String(cat).trim();
-    var m=(String(name||'')+' '+String(note||'')).match(/(피아노학원|음악학원|미술학원|영어학원|수학학원|코딩학원|태권도|필라테스|요가|헬스|치과|한의원|피부과|정형외과|소아과|안과|의원|미용실|네일|카페|베이커리|식당|공방|키즈카페|학원|교습소)/);
-    return m?m[1]:'';
+    var c=naturalCategory(cat);
+    if(c) return c;
+    var m=(String(name||'')+' '+String(note||'')).match(/(피아노학원|음악학원|미술학원|영어학원|수학학원|코딩학원|태권도|필라테스|요가|PT|헬스|치과|한의원|피부과|정형외과|소아과|안과|의원|미용실|네일|카페|베이커리|식당|공방|키즈카페|학원|교습소)/);
+    return m?naturalCategory(m[1]):'';
   }
   function auStop(){ clearTimeout(AU.timer); AU.timer=null; }
   function closeAudit(){ auStop(); $('auditModal').hidden=true; AU.lead=null; AU.audit=null; }
@@ -972,9 +1004,18 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       ? '<span class="au-badge cache">💾 저장된 결과 · '+esc(when(a.created_at))+' 측정 · 추가 비용 없음</span>'
       : '<span class="au-badge fresh">✨ 방금 측정 · '+esc(labels)+'</span>';
     var canRefresh=a.refresh_available_at && a.refresh_available_at<=nowIso().slice(0,16);
+    var sp=a.sales_point||{};
+    var spCause=sp.cause||'', spPitch=sp.pitch||'';
+    if(!spCause && (ov.gaps||[]).length) spCause='AI가 '+ov.gaps.join('·')+' 정보를 제대로 확인하지 못해 추천 후보에 오르지 못하고 있어요.';
+    var salesBox=(spCause||spPitch)
+      ? '<div class="au-sales"><div class="au-sales-h">💡 영업 포인트</div>'+
+        (spCause?'<div class="au-row"><span class="k">왜 안 뜨나</span>'+esc(spCause)+'</div>':'')+
+        (spPitch?'<div class="au-row"><span class="k">건넬 한 마디</span>'+esc(spPitch)+'</div>':'')+'</div>'
+      : '';
     $('auditTitle').textContent=a.name+' · AI 진단표';
     auShow(badge+
       '<div class="au-verdict '+(ov.mentioned_any?'yes':'no')+'">'+(ov.mentioned_any?'✓ 추천 답변에 나옴':'✕ 추천 답변에 안 나옴')+'</div>'+
+      salesBox+
       '<div class="au-row"><span class="k">질문①</span>“'+esc((a.queries||[])[0]||'')+'”</div>'+
       ((ov.competitors||[]).length?'<div class="au-row"><span class="k">대신 뜬 곳</span>'+esc(ov.competitors.join(' · '))+'</div>':'')+
       '<div class="au-row"><span class="k">질문②</span>'+(ov.recognized_any?'AI가 알고 있음'+(q2.summary?' — '+esc(q2.summary):''):'AI가 이 업체를 못 찾음')+'</div>'+

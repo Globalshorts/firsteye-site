@@ -67,6 +67,13 @@ ol.comp li::before{content:counter(c);flex:0 0 auto;width:24px;height:24px;borde
 details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 summary{cursor:pointer;font-size:13px;color:var(--sub);font-weight:700}
 .raw{white-space:pre-wrap;font-size:13.5px;color:#3a4256;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;line-height:1.6}
+.improve{margin:16px 0 4px;background:linear-gradient(180deg,#fffaee,#fffdf8);border:1px solid var(--gold-l);border-radius:16px;padding:16px 16px 10px}
+.improve .h{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--navy);line-height:1.4;margin-bottom:4px}
+.improve .sub{font-size:13px;color:var(--sub);margin:0 0 8px;line-height:1.55}
+.improve ul{margin:0;padding:0;list-style:none}
+.improve li{position:relative;padding:9px 0 9px 26px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.6;color:var(--ink)}
+.improve li:first-child{border-top:0}
+.improve li::before{content:'✓';position:absolute;left:1px;top:9px;width:18px;height:18px;border-radius:50%;background:var(--green-bg);color:var(--green);font-size:11px;font-weight:800;display:grid;place-items:center}
 .cta{margin:22px 0 10px;background:var(--navy);color:var(--ivory);border-radius:18px;padding:20px 18px}
 .cta h2{font-family:var(--serif);font-size:20px;margin:0 0 6px;line-height:1.4}
 .cta p{margin:0 0 14px;font-size:14px;color:#dfe4ef}
@@ -173,6 +180,12 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
       '<div class="meta">'+esc([a.neighborhood,a.category].filter(Boolean).join(' · '))+' · '+esc(day(a.measured_at))+' 측정</div></div>'+
       '<div class="verdict '+(seen?'yes':'no')+'"><div class="big"><span class="dot"></span>'+lead+'</div><p>'+sub+'</p></div>';
     engines.forEach(function(k){ if(per[k]) html+=engineCard(k,per[k],a); });
+    var pts=a.improve_points||[];
+    if(typeof pts==='string') pts=pts.split(/\n/).filter(Boolean);
+    pts=pts.filter(function(t){return Boolean(String(t||'').trim());});
+    if(pts.length) html+='<section class="improve"><div class="h">🔧 개선하면 달라지는 점</div>'+
+      '<p class="sub">지금 진단 결과를 바탕으로, 이렇게만 정리해 두면 AI가 읽고 소개하기 쉬워져요.</p>'+
+      '<ul>'+pts.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul></section>';
     html+='<p class="note">이 진단표는 '+esc(day(a.measured_at))+'에 '+esc(labels.join('·'))+'(웹 검색)에 위 두 질문을 직접 물어본 결과를 그대로 정리했어요. '+
       'AI 답변은 묻는 시간·사람에 따라 조금씩 달라질 수 있어요.</p>'+
       '<section class="cta"><h2>손님이 AI에 물어볼 때<br>'+esc(a.name)+josa(a.name,'이','가')+' 먼저 보이게</h2>'+
