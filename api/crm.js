@@ -9,7 +9,8 @@
 //
 // 환경변수: AEO_COLLECT_URL(예: http://158.247.226.251:8787/aeo/collect), AEO_TRACK_SECRET
 // audits(진단표 만들기·조회, 팀원 토큰 필요) · public-audit/<공유키>(원장님 공개 진단표, 토큰 없음)
-const SUB = /^(?:(?:login|logout|me|meta|health|leads|members)(?:\/\d+(?:\/logs)?)?|onboarding(?:\/\d+(?:\/photos\/\d+)?)?|audits(?:\/\d+)?|public-audit\/[A-Za-z0-9_-]{8,40})$/;
+// · public-audit/<공유키>/inquire(진단표 하단 상담 신청 — 서버가 허니팟·IP 횟수 제한)
+const SUB = /^(?:(?:login|logout|me|meta|health|leads|members)(?:\/\d+(?:\/logs)?)?|onboarding(?:\/\d+(?:\/photos\/\d+)?)?|audits(?:\/\d+)?|public-audit\/[A-Za-z0-9_-]{8,40}(?:\/inquire)?)$/;
 const MAX_BODY = 64 * 1024;
 const RATE = { windowMs: 60_000, max: 150 };
 const hits = new Map(); // 인스턴스 메모리 기준(정확한 전역 제한은 아님 — 폭주 완화용)

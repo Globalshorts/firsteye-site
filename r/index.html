@@ -85,6 +85,24 @@ summary{cursor:pointer;font-size:13px;color:var(--sub);font-weight:700}
 .cta a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font-weight:800;font-size:16px;text-decoration:none;margin-top:8px}
 .cta .p{background:var(--gold);color:#fff}
 .cta .g{border:1px solid rgba(255,255,255,.35);color:#fff}
+/* 같은 페이지 상담 신청(2026-12-18) */
+.cta form{margin:0}
+.cta label{display:block;font-size:12.5px;font-weight:700;color:#c9d1e3;margin:12px 0 6px}
+.cta input[type=tel],.cta input[type=text]{width:100%;min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#fff;color:var(--ink);font:16px var(--sans);padding:0 14px}
+.cta .slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cta .slots button{border:1px solid rgba(255,255,255,.3);background:transparent;color:#e6eaf3;border-radius:999px;padding:6px 11px;font:600 13px var(--sans)}
+.cta .slots button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
+.cta .agree{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#c9d1e3;margin:14px 0 4px;line-height:1.5;font-weight:500}
+.cta .agree input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--gold)}
+.cta .send{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--gold);color:#fff;font:800 16px var(--sans);margin-top:10px}
+.cta .send[disabled]{opacity:.6}
+.cta .msg{font-size:13.5px;margin-top:10px;line-height:1.55}
+.cta .msg.bad{color:#ffc9c3}
+.cta .done{background:rgba(255,255,255,.08);border-radius:12px;padding:14px;font-size:15px;line-height:1.6}
+.cta .or{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#aeb8cd;margin:18px 0 2px}
+.cta .or::before,.cta .or::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.18)}
+.cta .callnote{font-size:12.5px;color:#aeb8cd;margin:8px 0 0;text-align:center}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .note{font-size:12px;color:var(--sub);line-height:1.6;margin:14px 0 6px}
 footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-inset-bottom));line-height:1.7}
 .state{padding:70px 0;text-align:center;color:var(--sub);font-size:15px;line-height:1.8}
@@ -121,7 +139,9 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
 <script>
 (function(){
   'use strict';
-  var TEL='tel:+821049153066';
+  var COMPANY_PHONE='010-4915-3066';
+  function telHref(p){var d=String(p||'').replace(/[^0-9]/g,'');return d.charAt(0)==='0'?'tel:+82'+d.slice(1):'tel:'+d;}
+  var SHARE='';
   var root=document.getElementById('root');
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function day(iso){var m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m? m[1]+'년 '+Number(m[2])+'월 '+Number(m[3])+'일':'';}
@@ -166,7 +186,7 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
   }
   function fail(msg){root.innerHTML='<div class="state">'+msg+'<br><a href="https://firsteye.kr/#inquiry">첫눈 홈으로</a></div>';}
 
-  var id=(new URLSearchParams(location.search).get('id')||'').trim();
+  var id=(new URLSearchParams(location.search).get('id')||'').trim(); SHARE=id;
   if(!/^[A-Za-z0-9_-]{8,40}$/.test(id)){ fail('진단표 주소가 올바르지 않아요.'); return; }
 
   fetch('/api/crm?p=public-audit/'+encodeURIComponent(id),{cache:'no-store'})
@@ -230,11 +250,63 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
       '<ul>'+pts.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul></section>';
     html+='<p class="note">이 진단표는 '+esc(day(a.measured_at))+'에 '+esc(labels.join('·'))+'(웹 검색)에 위 두 질문을 직접 물어본 결과를 그대로 정리했어요. '+
       'AI 답변은 묻는 시간·사람에 따라 조금씩 달라질 수 있어요.</p>'+
-      '<section class="cta"><h2>손님이 AI에 물어볼 때<br>'+esc(a.name)+josa(a.name,'이','가')+' 먼저 보이게</h2>'+
-      '<p>무엇을 채우면 되는지 무료 상담으로 알려 드려요.</p>'+
-      '<a class="p" href="'+TEL+'">📞 무료 상담 전화하기</a>'+
-      '<a class="g" href="https://firsteye.kr/#inquiry">상담 신청서 남기기</a></section>';
+      ctaHtml(a);
     root.innerHTML=html;
+    wireForm(a);
+  }
+
+  // 상담 연결(2026-12-18): 같은 페이지에서 연락처·편한 시간만 남기면 담당자 CRM 에 '상담예약'으로 들어간다.
+  // 전화는 이 진단표를 만든 담당자 번호(없으면 대표 번호).
+  function ctaHtml(a){
+    var who=a.contact_name, phone=a.contact_phone||COMPANY_PHONE;
+    return '<section class="cta" id="consult"><h2>손님이 AI에 물어볼 때<br>'+esc(a.name)+josa(a.name,'이','가')+' 먼저 보이게</h2>'+
+      '<p>무엇을 채우면 되는지 무료 상담으로 알려 드려요. 연락처와 편한 시간만 남겨 주시면 '+(who?'담당자 '+esc(who)+josa(who,'이','가'):'담당자가')+' 그 시간에 연락드려요.</p>'+
+      '<div id="formBox"><form id="cf" novalidate>'+
+        '<label for="cfPhone">연락처</label>'+
+        '<input id="cfPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="010-0000-0000" required>'+
+        '<label for="cfTime">편한 시간대</label>'+
+        '<input id="cfTime" type="text" maxlength="40" placeholder="예: 평일 오후 2~5시">'+
+        '<div class="slots" id="cfSlots">'+['평일 오전','평일 오후','평일 저녁','주말'].map(function(t){return '<button type="button" aria-pressed="false">'+t+'</button>';}).join('')+'</div>'+
+        '<div class="hp" aria-hidden="true"><label for="cfWeb">웹사이트</label><input id="cfWeb" type="text" tabindex="-1" autocomplete="off"></div>'+
+        '<label class="agree"><input id="cfAgree" type="checkbox"> <span>상담 연락을 위해 연락처·편한 시간을 수집·이용하는 데 동의합니다(필수). 상담 목적으로만 쓰고 원하시면 바로 지워 드려요.</span></label>'+
+        '<button class="send" id="cfSend" type="submit">무료 상담 요청하기</button>'+
+        '<div class="msg" id="cfMsg" role="status"></div>'+
+      '</form></div>'+
+      '<div class="or">바로 통화하고 싶다면</div>'+
+      '<a class="g" href="'+telHref(phone)+'">📞 '+(who?'담당자 '+esc(who)+'에게 전화하기':'무료 상담 전화하기')+'</a>'+
+      '<p class="callnote">통화가 어려우면 위에 편한 시간을 남겨 주세요.</p>'+
+      '</section>';
+  }
+  function wireForm(a){
+    var f=document.getElementById('cf'); if(!f) return;
+    var time=document.getElementById('cfTime'), msg=document.getElementById('cfMsg'), send=document.getElementById('cfSend');
+    [].forEach.call(document.querySelectorAll('#cfSlots button'),function(b){
+      b.onclick=function(){
+        var on=b.getAttribute('aria-pressed')!=='true';
+        [].forEach.call(document.querySelectorAll('#cfSlots button'),function(x){x.setAttribute('aria-pressed','false');});
+        b.setAttribute('aria-pressed',on?'true':'false'); time.value=on?b.textContent:'';
+      };
+    });
+    f.addEventListener('submit',function(ev){
+      ev.preventDefault();
+      var phone=document.getElementById('cfPhone').value.trim(), digits=phone.replace(/[^0-9]/g,'');
+      msg.className='msg bad';
+      if(!/^0\d{8,10}$/.test(digits)){ msg.textContent='연락처를 확인해 주세요(예: 010-1234-5678)'; return; }
+      if(!document.getElementById('cfAgree').checked){ msg.textContent='연락처 수집·이용에 동의해 주세요.'; return; }
+      send.disabled=true; msg.className='msg'; msg.textContent='보내는 중…';
+      fetch('/api/crm?p=public-audit/'+encodeURIComponent(SHARE)+'/inquire',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({phone:phone,preferred_time:time.value.trim(),agree:true,website:document.getElementById('cfWeb').value})})
+        .then(function(r){return r.json().catch(function(){return {};}).then(function(d){ if(!r.ok||!d.ok){var e=new Error(d.error||r.status); e.status=r.status; throw e;} return d; });})
+        .then(function(){
+          var who=a.contact_name;
+          document.getElementById('formBox').innerHTML='<div class="done">✓ 상담 요청을 받았어요.<br>'+
+            (time.value.trim()? esc(time.value.trim())+'에 ':'곧 ')+(who?'담당자 '+esc(who)+josa(who,'이','가'):'담당자가')+' <span style="white-space:nowrap">'+esc(phone)+'</span>로 연락드릴게요.</div>';
+        })
+        .catch(function(e){
+          send.disabled=false; msg.className='msg bad';
+          msg.textContent=e.status===429?'요청이 많아요. 잠시 뒤 다시 시도하시거나 아래 전화 버튼을 눌러 주세요.':(e.status===400? String(e.message):'보내지 못했어요. 아래 전화 버튼으로 연락 주세요.');
+        });
+    });
   }
 })();
 </script>
