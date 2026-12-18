@@ -679,14 +679,14 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 
   // ---------------- 상세 시트
   function openSheet(){ $('scrim').hidden=false; $('sheet').hidden=false; requestAnimationFrame(function(){$('sheet').classList.add('open');}); }
-  function closeSheet(){ $('sheet').classList.remove('open'); $('scrim').hidden=true; setTimeout(function(){$('sheet').hidden=true;},200); S.open=null; draft={act:'전화',content:'',reject:'',next:''}; }
+  function closeSheet(){ $('sheet').classList.remove('open'); $('scrim').hidden=true; setTimeout(function(){$('sheet').hidden=true;},200); S.open=null; draft={act:'전화',content:'',reject:'',next:'',note:''}; }
 
   function openLead(id){
     var lead=findLead(id);
     if(!lead) return;
     S.open={lead:lead, logs:null, loading:true};
     draft={act:'전화',content:'',reject:'',next:'',note:lead.note||''};
-    renderSheet();     // 메모리에 있는 정보로 먼저 그린다(기다리지 않음)
+    renderSheet(false);     // 새 리드 열 때는 이전 DOM 입력값을 가져오지 않는다
     openSheet();
     api('leads/'+id).then(function(d){
       if(!S.open || String(S.open.lead.id)!==String(id)) return;
@@ -735,9 +735,9 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     if(m) draft.note=m.value;
   }
 
-  function renderSheet(){
+  function renderSheet(preserve){
     if(!S.open) return;
-    captureDraft();
+    if(preserve!==false) captureDraft();
     var lead=S.open.lead, logs=S.open.logs||[], admin=isAdmin(), mine=lead.owner===S.me.name, editable=admin||mine;
     var ownerCtl;
     if(admin){
@@ -1086,7 +1086,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     S.open.logs.unshift(temp);
     lead.log_count=(lead.log_count||0)+1; lead.last_log=temp;
     if(body.next_action_at) lead.next_contact_at=body.next_action_at;  // 서버는 가장 최근 약속을 남긴다
-    draft={act:body.action_type,content:'',reject:'',next:''};
+    draft={act:body.action_type,content:'',reject:'',next:'',note:draft.note||''};
     renderSheet(); applyFilters();          // 누르자마자 타임라인·카드에 보인다
     api('leads/'+lead.id+'/logs',{method:'POST',body:body}).then(function(d){
       if(!S.open || String(S.open.lead.id)!==String(lead.id)) return;
@@ -1099,7 +1099,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       if(i>=0) S.open.logs.splice(i,1);
       lead.log_count=Math.max(0,(lead.log_count||1)-1);
       lead.last_log=S.open.logs[0]||null;
-      draft={act:body.action_type,content:body.content,reject:body.reject_reason,next:body.next_action_at};
+      draft={act:body.action_type,content:body.content,reject:body.reject_reason,next:body.next_action_at,note:draft.note||''};
       renderSheet(); applyFilters();
       if(e.message!=='login') toast((e.data&&e.data.error)||e.message,true);
     });
