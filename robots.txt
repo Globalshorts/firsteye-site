@@ -1,51 +1,63 @@
 User-agent: *
 Allow: /
 Disallow: /team
+Disallow: /onboarding
 Disallow: /api/
 
-# AI 검색 크롤러 허용 (AEO) — 사내 영업 DB(/team)는 제외
+# AI 검색 크롤러 허용 (AEO) — 사내 영업 DB(/team)와 사장님 입력 폼(/onboarding)은 제외
 User-agent: GPTBot
 Allow: /
 Disallow: /team
+Disallow: /onboarding
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /team
+Disallow: /onboarding
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /team
+Disallow: /onboarding
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /team
+Disallow: /onboarding
 
 User-agent: Claude-User
 Allow: /
 Disallow: /team
+Disallow: /onboarding
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /team
+Disallow: /onboarding
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /team
+Disallow: /onboarding
 
 User-agent: Perplexity-User
 Allow: /
 Disallow: /team
+Disallow: /onboarding
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /team
+Disallow: /onboarding
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /team
+Disallow: /onboarding
 
 User-agent: Yeti
 Allow: /
 Disallow: /team
+Disallow: /onboarding
 
 Sitemap: https://firsteye.kr/sitemap.xml

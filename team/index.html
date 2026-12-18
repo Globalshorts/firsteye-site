@@ -176,7 +176,33 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;background:var(--navy);color:var(--ivory);padding:11px 16px;border-radius:999px;font-size:13.5px;max-width:90vw;text-align:center;box-shadow:0 8px 22px rgba(22,38,76,.3)}
 .toast.bad{background:var(--red)}
 .foot-note{text-align:center;font-size:11.5px;color:#9aa0ad;padding:8px 0 20px}
-</style>
+/* ---------- 사장님 직접 입력(온보딩) 접수 ---------- */
+.ob-flag{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:700;color:#8a6a1f;background:#fbf3e2;border:1px solid #f0e2c0;border-radius:999px;padding:2px 8px}
+.ob-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px}
+.ob-card:last-child{margin-bottom:0}
+.ob-card h3{font-size:16px;color:var(--navy);margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;line-height:1.3}
+.ob-ref{font-size:11px;font-weight:700;color:#8a6a1f;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.ob-plan{font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;background:#fbf3e2;color:#8a6a1f}
+.ob-when{font-size:12px;color:var(--gray);margin-top:3px}
+.ob-line{font-size:13.5px;color:var(--ink);margin-top:7px;line-height:1.55;word-break:break-word}
+.ob-line b{color:var(--navy)}
+.ob-line a{font-weight:700}
+.ob-k{display:inline-block;font-size:11px;font-weight:700;color:var(--gray);background:var(--soft);border-radius:5px;padding:1px 6px;margin-right:5px;vertical-align:1px}
+.ob-pre{white-space:pre-wrap;word-break:break-word}
+.ob-faq{border-top:1px dashed var(--line);margin-top:9px;padding-top:8px;font-size:13px;line-height:1.55}
+.ob-faq div{margin-bottom:6px}
+.ob-faq div:last-child{margin-bottom:0}
+.ob-faq b{color:var(--navy);font-weight:700}
+.ob-faq .ans{color:var(--ink)}
+.ob-photos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.ob-photos:empty{display:none}
+.ob-photo{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;border:1px solid var(--line);background:var(--soft);cursor:zoom-in}
+.ob-photo.broken{opacity:.3;cursor:default}
+.ob-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ob-sec h4{margin-bottom:8px}
+.ob-sect-note{font-size:11.5px;color:var(--gray);margin:6px 0 0}
+.ob-empty{text-align:center;color:var(--gray);padding:26px 8px;font-size:14px;line-height:1.7}
+.iconbtn.ob-on{background:var(--soft);border-color:var(--gold-l)}</style>
 </head>
 <body>
 
@@ -197,6 +223,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     <div class="top">
       <div class="brand"><img src="/team/icon-192.png" alt=""><b>첫눈 영업 DB</b></div>
       <span class="who"><b id="meName">-</b><span id="meRole"></span></span>
+      <button class="iconbtn" id="onboardBtn" title="사장님 온보딩 접수" aria-label="사장님 온보딩 접수">📝</button>
       <button class="iconbtn" id="membersBtn" title="팀원 관리" hidden>⚙</button>
       <button class="iconbtn" id="logoutBtn" title="로그아웃">⎋</button>
     </div>
@@ -266,12 +293,25 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 
 <div class="toast" id="toast" hidden></div>
 
+<!-- ===================== 사장님 온보딩 접수 ===================== -->
+<div class="modal" id="onboardModal" hidden>
+  <div class="card-box" style="max-width:560px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      <h2 style="margin:0;flex:1">사장님 온보딩 접수</h2>
+      <button class="iconbtn" id="onboardClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:#5B6476;margin:0 0 12px;line-height:1.55">firsteye.kr/onboarding 으로 사장님이 직접 입력해 보내신 매장 정보·사진입니다. 같은 업체가 영업 DB에 있으면 카드와 상세에 표시됩니다.</p>
+    <div id="onboardList"><div class="ob-empty">불러오는 중…</div></div>
+  </div>
+</div>
+
 <script>
 (function(){
   'use strict';
   var LS_TOKEN='firsteye_team_token', LS_CACHE='firsteye_team_cache_v1';
   var S={token:'',me:null,statuses:['미접촉','진단 예정','진단전달','상담예약','계약','거절'],actions:['전화','문자','카톡','방문','메일','기타'],
-         members:[],all:[],leads:[],q:'',status:'',owner:'',region:'',category:'',sort:'',open:null};
+         members:[],all:[],leads:[],q:'',status:'',owner:'',region:'',category:'',sort:'',open:null,
+         onboardings:[],photoCache:{}};
   var draft={act:'전화',content:'',reject:'',next:'',note:''};
 
   function $(id){return document.getElementById(id);}
@@ -329,7 +369,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     }).then(function(){$('loginBtn').disabled=false;});
   }
   function signOut(msg){
-    S.token=''; S.me=null; S.all=[]; S.leads=[]; S.open=null;
+    S.token=''; S.me=null; S.all=[]; S.leads=[]; S.open=null; S.onboardings=[]; releasePhotoCache();
     localStorage.removeItem(LS_TOKEN); localStorage.removeItem(LS_CACHE);
     $('app').hidden=true; $('login').hidden=false; $('pin').focus();
     if(msg){$('loginErr').textContent=msg; $('loginErr').hidden=false;}
@@ -344,6 +384,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       if(cached && cached.all && cached.all.length){ S.all=cached.all; applyFilters(); }
     }catch(e){}
     loadAll();   // meta 와 나란히(순서 대기 없이)
+    loadOnboardings();   // 사장님 직접 입력 접수(연결된 업체 카드 표시용)
     api('meta').then(function(d){
       S.statuses=d.statuses||S.statuses; S.actions=d.actions||S.actions;
       S.members=d.members||[]; S.me=d.me||S.me;
@@ -478,6 +519,86 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     return null;
   }
 
+  // ---------------- 사장님 직접 입력(온보딩) 접수 — firsteye.kr/onboarding → /aeo/crm/onboarding
+  function onboardForLead(id){
+    var out=[];
+    (S.onboardings||[]).forEach(function(s){ if(String(s.lead_id)===String(id)) out.push(s); });
+    return out;
+  }
+  function whenFull(iso){
+    if(!iso) return '';
+    var d=new Date(iso.replace(' ','T')); if(isNaN(d)) return iso;
+    var p=function(n){return (n<10?'0':'')+n;};
+    return d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+  }
+  function loadOnboardings(){
+    return api('onboarding').then(function(d){
+      S.onboardings=d.submissions||[];
+      applyFilters();
+      if(S.open && S.open.lead) renderSheet();
+      if(!$('onboardModal').hidden) renderOnboardList();
+    }).catch(function(e){ if(e.message!=='login') toast('온보딩 접수를 불러오지 못했습니다',true); });
+  }
+  function releasePhotoCache(){
+    Object.keys(S.photoCache||{}).forEach(function(k){ try{ URL.revokeObjectURL(S.photoCache[k]); }catch(e){} });
+    S.photoCache={};
+  }
+  // 사진은 X-Team-Token 헤더가 필요해서 <img src> 로 직접 못 불러온다 — fetch → blob URL
+  function hydratePhotos(root){
+    [].forEach.call(root.querySelectorAll('img[data-sub]'),function(img){
+      var key=img.dataset.sub+':'+img.dataset.idx;
+      var show=function(url){ img.src=url; img.onclick=function(){ try{ window.open(url,'_blank','noopener'); }catch(e){} }; };
+      if(S.photoCache[key]){ show(S.photoCache[key]); return; }
+      img.onclick=null;
+      fetch('/api/crm?p=onboarding/'+encodeURIComponent(img.dataset.sub)+'/photos/'+encodeURIComponent(img.dataset.idx),{headers:{'X-Team-Token':S.token},cache:'no-store'})
+        .then(function(r){ if(!r.ok) throw new Error('photo '+r.status); return r.blob(); })
+        .then(function(b){ var url=URL.createObjectURL(b); S.photoCache[key]=url; show(url); })
+        .catch(function(){ img.classList.add('broken'); img.alt='사진 불러오기 실패'; });
+    });
+  }
+  function obCardHtml(s, inSheet){
+    var lines=[];
+    lines.push('<div class="ob-line"><span class="ob-k">연락처</span><a href="tel:'+esc(String(s.phone||'').replace(/[^0-9+]/g,''))+'">📞 '+esc(s.phone||'')+'</a>'+
+      (s.ceo_name?' · 대표 '+esc(s.ceo_name):'')+(s.industry?' · '+esc(s.industry):'')+'</div>');
+    if(s.address) lines.push('<div class="ob-line"><span class="ob-k">주소</span>'+esc(s.address)+'</div>');
+    if(s.hours) lines.push('<div class="ob-line"><span class="ob-k">영업시간</span><span class="ob-pre">'+esc(s.hours)+'</span></div>');
+    if(s.parking) lines.push('<div class="ob-line"><span class="ob-k">주차</span>'+esc(s.parking)+'</div>');
+    if(s.services) lines.push('<div class="ob-line"><span class="ob-k">서비스·가격</span><span class="ob-pre">'+esc(s.services)+'</span></div>');
+    if(s.requests) lines.push('<div class="ob-line"><span class="ob-k">요청사항</span><span class="ob-pre">'+esc(s.requests)+'</span></div>');
+    if(s.manager) lines.push('<div class="ob-line"><span class="ob-k">안내 담당</span>'+esc(s.manager)+'</div>');
+    var faq=(s.faq||[]).length? '<div class="ob-faq">'+(s.faq||[]).map(function(f){ return '<div><b>Q. '+esc(f.q)+'</b><br><span class="ans">'+esc(f.a)+'</span></div>'; }).join('')+'</div>' : '';
+    var photos=(s.photos||[]).map(function(p,i){ return '<img class="ob-photo" data-sub="'+s.id+'" data-idx="'+(i+1)+'" alt="매장 사진 '+(i+1)+'">'; }).join('');
+    var view='';
+    if(!inSheet){
+      view = s.lead_id
+        ? '<div class="ob-actions"><button type="button" class="btn small ghost" data-openlead="'+esc(s.lead_id)+'">영업 DB에서 보기</button></div>'
+        : '<p class="ob-sect-note">영업 DB에 같은 업체가 없습니다 — 참고용으로 여기 남아 있습니다.</p>';
+    }
+    return '<div class="ob-card">'+
+      '<h3>'+esc(s.company)+' <span class="ob-ref">'+esc(s.ref||('ON-'+String(s.id).padStart(4,'0')))+'</span><span class="ob-plan">'+esc(s.plan||'아직 미정')+'</span></h3>'+
+      '<div class="ob-when">접수 '+esc(whenFull(s.created_at))+' · 사진 '+((s.photos||[]).length)+'장'+(s.lead_id?' · 영업 DB 연결됨':'')+'</div>'+
+      lines.join('')+faq+'<div class="ob-photos">'+photos+'</div>'+view+'</div>';
+  }
+  function renderOnboardList(){
+    var box=$('onboardList');
+    var list=S.onboardings||[];
+    if(!list.length){
+      box.innerHTML='<div class="ob-empty">아직 사장님 온보딩 접수가 없습니다.<br>사장님이 <b>firsteye.kr/onboarding</b> 으로 입력하시면 여기에 나타납니다.</div>';
+      return;
+    }
+    box.innerHTML=list.map(function(s){ return obCardHtml(s,false); }).join('');
+    hydratePhotos(box);
+    [].forEach.call(box.querySelectorAll('[data-openlead]'),function(b){
+      b.onclick=function(){
+        var id=b.dataset.openlead;
+        closeOnboard();
+        if(findLead(id)) openLead(id); else toast('영업 DB에서 그 업체를 찾지 못했습니다 (삭제되었을 수 있어요)',true);
+      };
+    });
+  }
+  function openOnboard(){ $('onboardModal').hidden=false; renderOnboardList(); loadOnboardings(); }
+  function closeOnboard(){ $('onboardModal').hidden=true; }
+
   function renderList(){
     var main=$('list');
     if(!S.leads.length){
@@ -497,10 +618,12 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       var nx=l.next_contact_at? '<div class="nextline'+((l.next_contact_at.slice(0,10)<todayStr())?' over':'')+'">다음 연락 '+esc(fmtDay(l.next_contact_at))+'</div>':'',
           owner=l.owner? '담당 <b>'+esc(l.owner)+'</b>' : '<b>담당 없음</b>';
       var tel=l.phone? '<a class="tel" href="tel:'+esc(l.phone.replace(/[^0-9+]/g,''))+'">📞 '+esc(l.phone)+'</a>' : '<span class="tel" style="background:#f1f2f4;color:#5B6476">번호 없음</span>';
+      var obs=onboardForLead(l.id);
       return '<article class="card" data-id="'+l.id+'">'+
         '<div class="r1"><h3>'+esc(l.name)+'</h3><span class="badge '+esc(stCls(l.status))+'">'+esc(l.status)+'</span></div>'+
         '<div class="meta">'+esc([l.category,l.region].filter(Boolean).join(' · ')||'업종·지역 미입력')+'</div>'+
         (l.hours? '<div><span class="hours">⏰ '+esc(l.hours)+'</span></div>':'')+
+        (obs.length? '<div><span class="ob-flag">📝 사장님 입력 접수 · 사진 '+(obs[0].photo_count||0)+'장</span></div>':'')+
         nx+memo+
         '<div class="r2">'+tel+'<span class="owner'+(l.owner?'':' none')+'">'+owner+'</span><span class="cnt">로그 '+l.log_count+'</span></div>'+
       '</article>';
@@ -612,6 +735,8 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       '<button class="btn" id="logSave">기록 저장</button></div>'
     ) : '';
     var del=admin? '<div class="sect" style="border-color:#f0d8d4"><h4>관리자</h4><button class="btn danger" id="delBtn">이 업체 삭제</button></div>':'';
+    var obs=onboardForLead(lead.id);
+    var obSection=obs.length? '<div class="sect ob-sec"><h4>📝 사장님 직접 입력 (온보딩) '+obs.length+'건</h4>'+obs.map(function(s){ return obCardHtml(s,true); }).join('')+'</div>':'';
 
     $('sheetBody').innerHTML=
       '<div class="head"><h2>'+esc(lead.name)+'</h2><button class="iconbtn" id="sheetClose" type="button">✕</button></div>'+
@@ -626,12 +751,14 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
         (!editable?'<div style="font-size:12.5px;color:#8a6a1f;background:#fbf3e2;border-radius:8px;padding:7px 9px;margin-top:6px">내 담당 업체만 상태를 바꿀 수 있습니다</div>':'')+
         next+'</div>'+
       '<div class="sect"><h4>담당자</h4><div class="owner-row">'+ownerCtl+'</div></div>'+
+      obSection+
       form+
       '<div class="sect"><h4>상담 이력 '+(S.open.loading?'':logs.length)+'</h4>'+timeline+'</div>'+
       del+
       '<div class="foot-note">서버 기록 · 새로고침해도 그대로 남습니다</div>';
 
     $('sheetClose').onclick=closeSheet;
+    hydratePhotos($('sheetBody'));
     [].forEach.call($('sheetBody').querySelectorAll('[data-st]'),function(b){
       b.onclick=function(){ if(!editable) return; patchLead(lead.id,{status:b.dataset.st},'상태를 바꿨습니다'); };
     });
@@ -824,10 +951,13 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     $('membersBtn').onclick=openMembers;
     $('membersClose').onclick=function(){$('membersModal').hidden=true;};
     $('memberAdd').onclick=addMember;
+    $('onboardBtn').onclick=openOnboard;
+    $('onboardClose').onclick=closeOnboard;
+    $('onboardModal').addEventListener('click',function(e){ if(e.target===$('onboardModal')) closeOnboard(); });
     $('scrim').onclick=function(){ closeSheet(); if(!$('newModal').hidden) closeNew(); };
     $('newModal').addEventListener('click',function(e){ if(e.target===$('newModal')) closeNew(); });
     $('membersModal').addEventListener('click',function(e){ if(e.target===$('membersModal')) $('membersModal').hidden=true; });
-    document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closeSheet(); closeNew(); $('membersModal').hidden=true; } });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closeSheet(); closeNew(); $('membersModal').hidden=true; closeOnboard(); } });
   }
 
   // ---------------- 시작

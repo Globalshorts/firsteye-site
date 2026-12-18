@@ -2,11 +2,12 @@
 //
 // 하는 일
 //   1. 화면이 부르는 `/api/crm?p=leads/12/logs` 를 서버의 `/aeo/crm/leads/12/logs` 로 옮긴다.
+//      사장님 온보딩 접수(`onboarding`, `onboarding/3/photos/1`)도 같은 경로로 넘긴다(사진은 바이너리 그대로).
 //   2. 서버-서버 비밀키(AEO_TRACK_SECRET)는 여기(Vercel 환경변수)에만 있고 브라우저로 나가지 않는다.
 //   3. 사람 인증(팀원별 PIN → 세션 토큰)은 서버가 한다. 이 함수는 토큰을 그대로 넘기기만 한다.
 //
 // 환경변수: AEO_COLLECT_URL(예: http://158.247.226.251:8787/aeo/collect), AEO_TRACK_SECRET
-const SUB = /^(login|logout|me|meta|health|leads|members)(\/\d+(?:\/logs)?)?$/;
+const SUB = /^(?:(?:login|logout|me|meta|health|leads|members)(?:\/\d+(?:\/logs)?)?|onboarding(?:\/\d+(?:\/photos\/\d+)?)?)$/;
 const MAX_BODY = 64 * 1024;
 const RATE = { windowMs: 60_000, max: 150 };
 const hits = new Map(); // 인스턴스 메모리 기준(정확한 전역 제한은 아님 — 폭주 완화용)
@@ -79,6 +80,17 @@ module.exports = async function handler(req, res) {
       body,
       signal: AbortSignal.timeout(12_000),
     });
+    const ctype = r.headers.get('content-type') || '';
+    if (!ctype.includes('application/json')) {
+      // 온보딩 사진 같은 바이너리 응답 — JSON 파서를 거치지 않고 그대로 내보낸다.
+      const buf = Buffer.from(await r.arrayBuffer());
+      res.statusCode = r.status;
+      res.setHeader('Content-Type', ctype || 'application/octet-stream');
+      res.setHeader('Content-Length', String(buf.length));
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.end(buf);
+      return;
+    }
     const text = await r.text();
     let data;
     try { data = JSON.parse(text); } catch (e) { data = { ok: false, error: 'bad upstream' }; }
