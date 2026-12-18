@@ -28,7 +28,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--ivory);color:var(--ink);font:16px/1.6 var(--sans);word-break:keep-all;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--ivory);color:var(--ink);font:16px/1.6 var(--sans);word-break:keep-all;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
 a{color:inherit}
 .wrap{max-width:560px;margin:0 auto;padding:0 18px}
 header{border-bottom:1px solid var(--line);background:rgba(255,252,248,.94)}
@@ -63,10 +63,15 @@ ol.comp li::before{content:counter(c);flex:0 0 auto;width:24px;height:24px;borde
 .chip{font-size:13.5px;font-weight:700;color:var(--red);background:var(--red-bg);border-radius:999px;padding:4px 11px}
 .warn{font-size:13.5px;color:var(--red);background:var(--red-bg);border-radius:10px;padding:8px 11px;margin-top:8px}
 .src{font-size:12.5px;color:var(--sub);margin:4px 0 0;padding-left:16px}
-.src li{margin:2px 0;word-break:break-all}
+.src li{margin:2px 0;word-break:break-word}
 details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 summary{cursor:pointer;font-size:13px;color:var(--sub);font-weight:700}
-.raw{white-space:pre-wrap;font-size:13.5px;color:#3a4256;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;line-height:1.6}
+/* 긴 인코딩 URL·주소가 카드 박스를 뚫고 나가지 않게 모든 텍스트 컨테이너에 줄바꿈 허용 */
+.wrap,.hero,.verdict,.card,.improve,.cta,.raw,.summary,.q,.src,.src li,.chip,ol.comp li,.note{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.raw{white-space:pre-wrap;max-width:100%;overflow-x:hidden;font-size:13.5px;color:#3a4256;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;line-height:1.6}
+.raw strong{font-weight:800;color:var(--navy)}
+.raw a,.src a{color:var(--navy);text-decoration:underline;text-underline-offset:2px}
+.raw a{word-break:break-word}
 .improve{margin:16px 0 4px;background:linear-gradient(180deg,#fffaee,#fffdf8);border:1px solid var(--gold-l);border-radius:16px;padding:16px 16px 10px}
 .improve .h{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--navy);line-height:1.4;margin-bottom:4px}
 .improve .sub{font-size:13px;color:var(--sub);margin:0 0 8px;line-height:1.55}
@@ -122,6 +127,43 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
   function day(iso){var m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m? m[1]+'년 '+Number(m[2])+'월 '+Number(m[3])+'일':'';}
   function josa(w,a,b){var c=String(w||' ').slice(-1).charCodeAt(0);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b;}
   function host(u){try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return '';}}
+  // AI 원문의 마크다운 정리: **굵게** → 굵게, [라벨](긴 URL) → 짧은 라벨 링크, 맨 URL → 도메인 라벨 링크
+  // (원문 글자는 지우지 않고, 인코딩된 긴 URL 이 화면을 밀어내지 않도록 링크 주소 자리에만 둔다.)
+  function trimUrl(u){return String(u||'').replace(/[)\]>,.;]+$/,'');}
+  function shortUrl(u){var s=String(u||'').replace(/^https?:\/\//i,'').replace(/[?#].*$/,'');return s.length>28?s.slice(0,28)+'…':s;}
+  function labelFor(label,url){
+    var l=String(label||'').replace(/\*\*/g,'').trim();
+    if(!l||/^https?:\/\//i.test(l)) return host(url)||shortUrl(url);
+    if(l.length>36) return host(url)||l.slice(0,32)+'…';
+    return l;
+  }
+  function fmtInline(text){
+    var s=String(text||''),out='',i=0,m;
+    var re=/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"')\]]+)/g;
+    function plain(t){return esc(String(t||'').replace(/\*\*/g,''));}
+    while((m=re.exec(s))){
+      out+=plain(s.slice(i,m.index));
+      if(m[1]!==undefined){
+        var url=trimUrl(m[2]);
+        out+='<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(labelFor(m[1],url))+'</a>';
+      }else{
+        var u=trimUrl(m[3]);
+        out+='<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(host(u)||shortUrl(u))+'</a>';
+      }
+      i=re.lastIndex;
+    }
+    return out+plain(s.slice(i));
+  }
+  function fmtRaw(text){
+    var s=String(text||'').replace(/\*\*\s*\*\*/g,''),out='',i=0,m;
+    var re=/\*\*([^*]+?)\*\*/g;
+    while((m=re.exec(s))){
+      out+=fmtInline(s.slice(i,m.index));
+      out+='<strong>'+fmtInline(m[1])+'</strong>';
+      i=re.lastIndex;
+    }
+    return out+fmtInline(s.slice(i));
+  }
   function fail(msg){root.innerHTML='<div class="state">'+msg+'<br><a href="https://firsteye.kr/#inquiry">첫눈 홈으로</a></div>';}
 
   var id=(new URLSearchParams(location.search).get('id')||'').trim();
@@ -145,7 +187,7 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
     if(comps.length){
       html+='<h3>'+(q1.mentioned?'함께 소개된 곳':'대신 소개된 곳')+'</h3><ol class="comp">'+comps.map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ol>';
     }
-    if(q1.answer) html+='<details><summary>AI 답변 원문 보기</summary><div class="raw">'+esc(q1.answer)+'</div></details>';
+    if(q1.answer) html+='<details><summary>AI 답변 원문 보기</summary><div class="raw">'+fmtRaw(q1.answer)+'</div></details>';
     html+='</section>';
 
     html+='<section class="card"><div class="qlabel">질문 2 · 상호로 물어보기</div>'+
@@ -160,7 +202,7 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
     var src=(q2.sources||[]).map(function(s){return host(s.url)||s.title;}).filter(Boolean);
     src=src.filter(function(v,i){return src.indexOf(v)===i;});
     if(src.length) html+='<h3>AI가 참고한 곳</h3><ul class="src">'+src.slice(0,5).map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ul>';
-    if(q2.answer) html+='<details><summary>AI 답변 원문 보기</summary><div class="raw">'+esc(q2.answer)+'</div></details>';
+    if(q2.answer) html+='<details><summary>AI 답변 원문 보기</summary><div class="raw">'+fmtRaw(q2.answer)+'</div></details>';
     return html+'</section>';
   }
 
@@ -183,8 +225,8 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
     var pts=a.improve_points||[];
     if(typeof pts==='string') pts=pts.split(/\n/).filter(Boolean);
     pts=pts.filter(function(t){return Boolean(String(t||'').trim());});
-    if(pts.length) html+='<section class="improve"><div class="h">🔧 개선하면 달라지는 점</div>'+
-      '<p class="sub">지금 진단 결과를 바탕으로, 이렇게만 정리해 두면 AI가 읽고 소개하기 쉬워져요.</p>'+
+    if(pts.length) html+='<section class="improve"><div class="h">🔧 왜 지금 구조 개선이 필요할까요?</div>'+
+      '<p class="sub">지금 AI는 공식 안내가 아니라 제3자 등록 정보의 단편만 읽고 있어요. 글 몇 줄 더 적는 것으로는 부족하고, AI가 직접 읽고 인용하는 구조가 있어야 추천 답변에 이름이 올라갑니다.</p>'+
       '<ul>'+pts.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul></section>';
     html+='<p class="note">이 진단표는 '+esc(day(a.measured_at))+'에 '+esc(labels.join('·'))+'(웹 검색)에 위 두 질문을 직접 물어본 결과를 그대로 정리했어요. '+
       'AI 답변은 묻는 시간·사람에 따라 조금씩 달라질 수 있어요.</p>'+
