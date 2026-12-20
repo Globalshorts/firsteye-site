@@ -18,6 +18,8 @@ sitemap.xml
 llms.txt              AI 검색용 요약 (AEO)
 api/inquiry.js        무료 진단 신청 접수
 api/crm.js            /team → 서울 라임 서버(/aeo/crm) 프록시
+api/lime-task.js      레몬(피클 AI 비서) → 서울 라임 서버(/aeo/lime/task) 지시서 직송 프록시
+tests/                api/lime-task.js 계약 테스트 (`node --test tests/`)
 vercel.json
 ```
 
@@ -43,6 +45,17 @@ vercel.json
 - `AEO_COLLECT_URL` — 예: `http://158.247.226.251:8787/aeo/collect` (같은 서버의 `/aeo/crm/*` 로 넘긴다)
 - `AEO_TRACK_SECRET` — 서울 서버 `/opt/ai-ceo/.env` 와 같은 값(`X-AEO-Secret`)
 - 진단: `GET /api/crm?diag=1` → `{"ok":true,"collect":true,"secret":true}`
+
+
+## 첫눈 지시서 직송 (`/api/lime-task`, 2026-12-20)
+레몬(승호 님의 피클 AI 비서)이 매일 뽑은 세바음 사이트 개선 지시서를 서울 라임 서버로 바로 보내는 내부 통로입니다. 공개 페이지·약관·개인정보처리방침과는 무관하고, `/api/(.*)` 의 `X-Robots-Tag: noindex` 와 `robots.txt` Disallow `/api/` 가 그대로 걸립니다.
+
+- `POST /api/lime-task` — 헤더 `X-Lime-Key`(Vercel 환경변수 `LIME_TASK_KEY` 와 상수시간 비교), 본문 JSON `{ site, title, instruction, mode, ref }`.
+  - `title`·`mode`(`auto` | `approve`)·`instruction`(마크다운, 32KB 이하) 필수, `site` 기본 `sebaeum.com`, `ref` 선택(멱등 키).
+  - Vercel 함수가 `AEO_COLLECT_URL` 의 origin + `/aeo/lime/task` 로 `X-AEO-Secret` 을 붙여 넘기고, 서울 서버의 상태코드·JSON 을 그대로 돌려줍니다(8초 타임아웃, 실패 시 502).
+  - 본문 64KB 상한(413), IP 당 분당 60회(429), `LIME_TASK_KEY` 미설정 시 503.
+- 환경변수(Vercel `firsteye-site`, Production): `LIME_TASK_KEY` 새로 등록(값은 `vault` 의 `LIME_TASK_KEY` 에서 붙여넣기). `AEO_COLLECT_URL`·`AEO_TRACK_SECRET` 은 기존 값 그대로 씁니다.
+- 승인 기준·서울 서버 수신부·배포 절차 전체: ai-ceo 저장소 `docs/lime-task-endpoint.md`.
 
 
 ## 디자인 기준
