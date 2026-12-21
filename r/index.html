@@ -148,6 +148,33 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
 .fix .cause{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fix .case{background:var(--green-bg);color:var(--green);border-radius:10px;padding:9px 11px;font-weight:700;font-size:14px}
 .fix ul{margin:10px 0 0;padding-left:18px;font-size:13.5px;color:var(--sub);line-height:1.6}
+
+/* ---------- OX 자가 진단 퀴즈(2026-12-21) ---------- */
+.quiz{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.quiz .qh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+.quiz .qh b{font-size:16px;font-weight:800;color:var(--navy)}
+.quiz .qh span{font-size:12px;color:var(--sub);white-space:nowrap}
+.quiz .bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+.quiz .bar i{display:block;height:100%;background:var(--navy);border-radius:3px;transition:width .25s}
+.quiz .cnt{font-size:12.5px;color:var(--sub);font-weight:700;margin:6px 0 10px}
+.quiz .st{font-size:17px;font-weight:700;line-height:1.5;color:var(--ink);margin:0 0 14px;min-height:51px}
+.quiz .ox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quiz .ox button{height:64px;border-radius:16px;border:1.5px solid var(--line);background:var(--soft);font:800 26px var(--sans);color:var(--navy)}
+.quiz .ox button.right{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.quiz .ox button.wrong{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.quiz .ox button[disabled]{cursor:default}
+.quiz .fb{margin-top:12px;font-size:14.5px;line-height:1.55}
+.quiz .fb b{display:block;font-size:15px;margin-bottom:2px}
+.quiz .fb.ok b{color:var(--green)} .quiz .fb.no b{color:var(--red)}
+.quiz .nx,.quiz .go{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:800 15.5px var(--sans);margin-top:12px}
+.quiz .go{background:var(--gold)}
+.quiz .pct{font-size:44px;font-weight:800;color:var(--navy);line-height:1.1;text-align:center;margin:6px 0 4px}
+.quiz .grade{text-align:center;font-size:16px;font-weight:800;color:var(--ink);margin-bottom:14px}
+.quiz .need{background:var(--soft);border-radius:12px;padding:12px 14px}
+.quiz .need h3{margin:0 0 6px;font-size:13.5px;color:var(--sub)}
+.quiz .need ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.65}
+.quiz .need p{margin:0;font-size:14.5px;line-height:1.55}
+.quiz .again{display:block;margin:10px auto 0;border:0;background:none;color:var(--sub);font-size:13px;text-decoration:underline;text-underline-offset:2px}
 </style>
 </head>
 <body>
@@ -324,6 +351,70 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
     t1.onclick=function(){pick(1);}; t2.onclick=function(){pick(2);};
   }
 
+  // OX 자가 진단 퀴즈(2026-12-21) — API 데이터와 상관없이 동작, 상담 폼 바로 위
+  var QUIZ=[
+    ['요즘 사람들이 학원·맛집·미용실을 고를 때 ChatGPT 같은 AI에게 묻는 경우가 늘고 있다.','O','AI 검색으로 가게를 고르는 사람이 빠르게 늘고 있어요.','AI 검색으로 손님이 찾는 흐름 이해'],
+    ['AI는 네이버 플레이스만 보고 추천한다.','X','AI는 홈페이지·블로그·뉴스 등 웹의 글을 읽고 추천해요.','홈페이지가 AI에게 읽히는지 점검'],
+    ['홈페이지가 이미 있으면 AI가 알아서 잘 추천해 준다.','X','사진만 있고 글이 적으면 AI는 내용을 못 읽고 지나가요.','홈페이지 글·정보 구조 정리'],
+    ['네이버 블로그에 글을 많이 쓰면 AI 추천 순위가 저절로 올라간다.','X','글 수만으로는 안 되고 AI가 읽기 좋은 공식 페이지와 정보 구조가 필요해요.','AI가 읽기 좋은 공식 페이지 마련'],
+    ['AI 검색 최적화를 SEO·AEO·GEO라고 부른다.','O','보통 검색 최적화는 SEO, AI 답변 최적화는 AEO·GEO라고 불러요.','AEO·GEO 기본 개념 익히기'],
+    ['홈페이지에 자주 묻는 질문(FAQ)을 정리해 두면 AI 검색에 도움이 된다.','O','질문-답 형태는 AI가 인용하기 좋은 구조예요.','질문형 FAQ 만들기'],
+    ['업체 이름·지역·특징을 글로 정확히 적어 두면 AI가 더 잘 소개한다.','O','AI는 글에 적힌 사실만 인용해요.','정확한 업체 정보 정리'],
+    ['AI 검색은 한 번 맞춰 두면 그 뒤로는 관리할 게 없다.','X','AI 답변은 시기마다 달라서 재측정과 관리가 필요해요.','정기 점검·관리 계획'],
+    ['AI가 우리 업체 이름을 잘 모르면, 손님이 이름으로 물어봤을 때 엉뚱한 곳을 알려 줄 수 있다.','O','이름 조회에서 동명이인이나 다른 지역 업체와 섞이기도 해요.','이름으로 물었을 때 정확도 점검'],
+    ['AI 검색은 아직 경쟁이 덜해서 먼저 정리한 곳이 유리하다.','O','동네 업체 대부분은 아직 AI용 정보가 비어 있어요.','경쟁사보다 먼저 세팅하기']
+  ];
+  var QZ={i:0,ans:[]};
+  function quizHtml(){ return '<section class="quiz" id="quiz" aria-live="polite"></section>'; }
+  function quizHead(){ return '<div class="qh"><b>OX로 알아보는 AI 준비도</b><span>10문항 · 1분</span></div>'; }
+  function renderQuiz(){
+    var box=document.getElementById('quiz'); if(!box) return;
+    var n=QUIZ.length;
+    if(QZ.i>=n){ renderQuizResult(box); return; }
+    var q=QUIZ[QZ.i], picked=QZ.ans[QZ.i];
+    var h=quizHead()+'<div class="bar"><i style="width:'+Math.round((QZ.i+1)/n*100)+'%"></i></div>'+
+      '<div class="cnt">'+(QZ.i+1)+' / '+n+'</div><p class="st">'+esc(q[0])+'</p><div class="ox">';
+    ['O','X'].forEach(function(v){
+      var cls='';
+      if(picked){ if(v===q[1]) cls='right'; else if(v===picked) cls='wrong'; }
+      h+='<button type="button" data-v="'+v+'" class="'+cls+'"'+(picked?' disabled':'')+' aria-label="'+(v==='O'?'맞다':'아니다')+'">'+v+'</button>';
+    });
+    h+='</div>';
+    if(picked){
+      var ok=picked===q[1];
+      h+='<div class="fb '+(ok?'ok':'no')+'"><b>'+(ok?'정답이에요!':'아쉬워요, 정답은 '+q[1]+'예요.')+'</b>'+esc(q[2])+'</div>'+
+        '<button type="button" class="nx" id="qzNext">'+(QZ.i===n-1?'결과 보기':'다음 문항')+'</button>';
+    }
+    box.innerHTML=h;
+    [].forEach.call(box.querySelectorAll('.ox button'),function(b){
+      b.onclick=function(){ if(QZ.ans[QZ.i]) return; QZ.ans[QZ.i]=b.dataset.v; renderQuiz(); };
+    });
+    if(document.getElementById('qzNext')) document.getElementById('qzNext').onclick=function(){ QZ.i++; renderQuiz(); };
+  }
+  function renderQuizResult(box){
+    var n=QUIZ.length, right=0, needs=[];
+    QUIZ.forEach(function(q,i){
+      if(QZ.ans[i]===q[1]) right++;
+      else if(needs.indexOf(q[3])<0) needs.push(q[3]);
+    });
+    var pct=Math.round(right/n*100);
+    var grade=pct<40?'AI 검색이 아직 낯설어요':(pct<80?'기본은 알고 계세요':'AI 검색 준비는 이미 높아요');
+    var need=needs.length
+      ? '<h3>지금 놓치고 있는 것</h3><ul>'+needs.slice(0,3).map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>'
+      : '<p>거의 다 알고 계세요! 실제 우리 가게 상태는 무료 진단표로 확인해 보세요.</p>';
+    box.innerHTML=quizHead()+'<div class="bar"><i style="width:100%"></i></div>'+
+      '<div class="pct">'+pct+'%</div><div class="grade">'+grade+'</div>'+
+      '<div class="need">'+need+'</div>'+
+      '<button type="button" class="go" id="qzGo">무료로 10분만 설명 듣기</button>'+
+      '<button type="button" class="again" id="qzAgain">다시 풀기</button>';
+    document.getElementById('qzGo').onclick=function(){
+      var c=document.getElementById('consult'); if(!c) return;
+      c.scrollIntoView({behavior:'smooth',block:'start'});
+      setTimeout(function(){ var p=document.getElementById('cfPhone'); if(p) try{ p.focus({preventScroll:true}); }catch(e){} },500);
+    };
+    document.getElementById('qzAgain').onclick=function(){ QZ={i:0,ans:[]}; renderQuiz(); };
+  }
+
   function render(a){
     document.title=a.name+' AI 검색 진단표 | AI 에이전시 첫눈';
     var engines=a.engines||[], per=a.per_engine||{};
@@ -350,11 +441,13 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
     if(per[key]) html+=chatCard(a,chat);
     html+=rawFold(a,per,[key].concat(engines.filter(function(k){return k!==key;})));
     html+=fixFold(a);
+    html+=quizHtml();
     html+=ctaHtml(a)+
       '<p class="note">이 진단표는 '+esc(day(a.measured_at))+'에 '+esc(labels.join('·'))+'(웹 검색)에 위 두 질문을 직접 물어본 결과를 그대로 정리했어요. '+
       'AI 답변은 묻는 시간·사람에 따라 조금씩 달라질 수 있어요.</p>';
     root.innerHTML=html;
     wireTabs();
+    renderQuiz();
     wireForm(a);
   }
 
