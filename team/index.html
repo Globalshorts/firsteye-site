@@ -230,6 +230,30 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .au-spin i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--gold-l);border-top-color:var(--gold);animation:auspin .8s linear infinite}
 @keyframes auspin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.au-spin i{animation:none}}
+
+/* ---------- 지역·업종 버튼식 필터(2026-12-21) ---------- */
+.subbar .fbtn{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:3px;padding:9px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:12.5px;color:var(--navy);font-weight:600;white-space:nowrap}
+.subbar .fbtn span{overflow:hidden;text-overflow:ellipsis}
+.subbar .fbtn i{font-style:normal;font-size:10px;color:var(--gray);flex:0 0 auto}
+.subbar .fbtn.on{border-color:var(--gold);background:#fbf3e2;color:#7a5c17}
+@media(max-width:420px){.subbar .fbtn{font-size:12px;padding:9px 6px}}
+@media(max-width:360px){.subbar .fbtn{font-size:11.5px;padding:9px 5px}}
+.pick .phead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pick .phead h2{flex:1;font-size:18px;color:var(--navy)}
+.pick .back{border:0;background:none;color:var(--navy);font-size:14px;font-weight:700;padding:6px 4px}
+.pick .reset{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:var(--gray)}
+.pick .pnote{font-size:12px;color:var(--gray);margin:-2px 0 10px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:6px}
+@media(min-width:760px){.pgrid{grid-template-columns:repeat(4,1fr)}}
+.pgrid.wide{grid-template-columns:1fr 1fr}
+.pbtn{position:relative;min-height:46px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:14px;font-weight:700;color:var(--navy);padding:8px 6px;line-height:1.25;word-break:keep-all;text-align:center}
+.pbtn.all{grid-column:1/-1;background:var(--soft)}
+.pbtn.zero{color:#9aa1ad;font-weight:600}
+.pbtn.on{border-color:var(--gold);background:#fbf3e2;color:#7a5c17;box-shadow:inset 0 0 0 1px var(--gold)}
+.pbtn b{display:inline-block;margin-left:4px;min-width:18px;padding:1px 5px;border-radius:999px;background:var(--navy);color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.pbtn.zero b{display:none}
+.pbtn .more{display:block;font-size:11px;color:var(--gray);font-weight:600;margin-top:2px}
+.sheet.dragging{transition:none!important}
 </style>
 </head>
 <body>
@@ -263,8 +287,8 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     <div class="chips" id="statusChips"></div>
     <div class="subbar">
       <select id="ownerFilter" aria-label="담당자"></select>
-      <select id="regionFilter" aria-label="지역"></select>
-      <select id="categoryFilter" aria-label="업종"></select>
+      <button class="fbtn" id="regionBtn" type="button" aria-haspopup="dialog"><span>지역 전체</span><i>▼</i></button>
+      <button class="fbtn" id="categoryBtn" type="button" aria-haspopup="dialog"><span>업종 전체</span><i>▼</i></button>
       <select id="sortFilter" aria-label="정렬" title="다음 연락일이 빠른 순서로 보기">
         <option value="">최근순</option>
         <option value="next">연락일순</option>
@@ -281,6 +305,13 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" hidden>
   <div class="grab"></div>
   <div id="sheetBody"></div>
+</section>
+
+<!-- ===================== 지역·업종 고르기 시트(2026-12-21) ===================== -->
+<div class="scrim" id="pickScrim" hidden></div>
+<section class="sheet pick" id="pickSheet" role="dialog" aria-modal="true" aria-labelledby="pickTitle" hidden>
+  <div class="grab"></div>
+  <div id="pickBody"></div>
 </section>
 
 <!-- ===================== 새 업체 ===================== -->
@@ -345,12 +376,14 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
   </div>
 </div>
 
+<script src="/team/filters.js"></script>
 <script>
 (function(){
   'use strict';
   var LS_TOKEN='firsteye_team_token', LS_CACHE='firsteye_team_cache_v1';
   var S={token:'',me:null,statuses:['미접촉','진단 예정','진단전달','상담예약','계약','거절'],actions:['전화','문자','카톡','방문','메일','기타'],
-         members:[],all:[],leads:[],q:'',status:'',owner:'',region:'',category:'',sort:'',open:null,
+         members:[],all:[],leads:[],q:'',status:'',owner:'',sort:'',open:null,
+         f:{sido:'',gu:'',catGroup:'',catSub:''},
          onboardings:[],photoCache:{},auditIds:[]};
   var AU={lead:null,audit:null,timer:null,tries:0};
   var draft={act:'전화',content:'',reject:'',next:'',note:''};
@@ -468,50 +501,13 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     buildValueFilters();
   }
 
-  // 지역·업종 — 지금 DB에 있는 값으로 고른다(메모리 즉시 필터)
-  function distinct(field){
-    var seen={}, out=[];
-    S.all.forEach(function(l){ var v=(l[field]||'').trim(); if(v && !seen[v]){ seen[v]=1; out.push(v); } });
-    out.sort(function(a,b){ return a.localeCompare(b,'ko'); });
-    return out;
-  }
-  // 주소 → 지역 필터의 '시·구' 묶음. `대전 서구 탄방동`과 `대전 서구`가 드롭다운에서 하나로 모인다.
-  var SIDO={'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','광주광역시':'광주',
-    '대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','충청북도':'충북','충청남도':'충남',
-    '전라북도':'전북','전라남도':'전남','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주',
-    '강원특별자치도':'강원','강원도':'강원','경기도':'경기'};
-  var PROV={'서울':1,'부산':1,'대구':1,'인천':1,'광주':1,'대전':1,'울산':1,'세종':1,
-    '충북':1,'충남':1,'전북':1,'전남':1,'경북':1,'경남':1,'경기':1,'강원':1,'제주':1};
-  var DOLEVEL={'충북':1,'충남':1,'전북':1,'전남':1,'경북':1,'경남':1,'경기':1,'강원':1,'제주':1};
-  function regionGroup(v){
-    var t=String(v||'').replace(/\s+/g,' ').trim();
-    if(!t) return '';
-    var a=t.split(' ').map(function(x){return SIDO[x]||x;});
-    if(a[0].length>1 && /시$/.test(a[0]) && PROV[a[0].slice(0,-1)]) a[0]=a[0].slice(0,-1);
-    while(a.length>1 && DOLEVEL[a[0]]) a.shift();
-    if(a.length===1) return a[0];
-    for(var i=1;i<a.length;i++){ if(/구$/.test(a[i])) return a.slice(0,i+1).join(' '); }
-    if(/시$/.test(a[0])) return a[0];
-    return a[0];
-  }
-  function distinctRegions(){
-    var seen={}, out=[];
-    S.all.forEach(function(l){ var g=regionGroup(l.region); if(g && !seen[g]){ seen[g]=1; out.push(g); } });
-    out.sort(function(a,b){ return a.localeCompare(b,'ko'); });
-    return out;
-  }
+  // 지역·업종은 버튼식 시트(TeamFilters, team/filters.js) — 목록이 바뀌면 버튼 글자만 다시 맞춘다
+  var TF=window.TeamFilters;
   function buildValueFilters(){
-    [['regionFilter','region','지역 전체',distinctRegions()],['categoryFilter','category','업종 전체',distinct('category')]].forEach(function(cfg){
-      var el=$(cfg[0]); if(!el) return;
-      var current=S[cfg[1]];
-      var values=cfg[3];
-      el.innerHTML='';
-      var head=document.createElement('option'); head.value=''; head.textContent=cfg[2]; el.appendChild(head);
-      values.forEach(function(v){ var op=document.createElement('option'); op.value=v; op.textContent=v; el.appendChild(op); });
-      if(current && values.indexOf(current)<0){ S[cfg[1]]=''; current=''; }  // 없어진 값은 풀어 준다
-      el.value=current||'';
-      el.onchange=function(){ S[cfg[1]]=el.value; applyFilters(); };
-    });
+    var rb=$('regionBtn'), cb=$('categoryBtn');
+    if(!rb||!cb) return;
+    rb.firstChild.textContent=TF.regionLabel(S.f); rb.classList.toggle('on',!!S.f.sido);
+    cb.firstChild.textContent=TF.categoryLabel(S.f); cb.classList.toggle('on',!!S.f.catGroup);
   }
 
   // 한 번 받은 전체 목록을 메모리에서 즉시 거른다(0ms) — 상태 칩·검색·담당자 모두 같은 함수
@@ -529,8 +525,8 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     if(S.owner==='__me' && l.owner!==S.me.name) return false;
     if(S.owner==='__none' && l.owner) return false;
     if(S.owner && S.owner!=='__me' && S.owner!=='__none' && l.owner!==S.owner) return false;
-    if(S.region && regionGroup(l.region)!==S.region) return false;
-    if(S.category && (l.category||'')!==S.category) return false;
+    if(!TF.matchRegion(l.region,S.f)) return false;
+    if(!TF.matchCategory(l.category,S.f)) return false;
     if(!S.q) return true;
     var q=S.q.toLowerCase(), digits=q.replace(/[^0-9]/g,'');
     var hay=[l.name,l.category,l.region,l.note,l.owner,l.status,l.hours];
@@ -644,7 +640,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
   function renderList(){
     var main=$('list');
     if(!S.leads.length){
-      main.innerHTML='<div class="empty">'+(S.q||S.status||S.owner||S.region||S.category?'조건에 맞는 업체가 없습니다.':'아직 등록된 업체가 없습니다.<br>오른쪽 아래 <b>+ 새 업체</b>로 시작하세요.')+'</div>';
+      main.innerHTML='<div class="empty">'+(S.q||S.status||S.owner||S.f.sido||S.f.catGroup?'조건에 맞는 업체가 없습니다.':'아직 등록된 업체가 없습니다.<br>오른쪽 아래 <b>+ 새 업체</b>로 시작하세요.')+'</div>';
       return;
     }
     var html=S.leads.map(function(l){
@@ -678,7 +674,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
   }
 
   // ---------------- 상세 시트
-  function openSheet(){ $('scrim').hidden=false; $('sheet').hidden=false; requestAnimationFrame(function(){$('sheet').classList.add('open');}); }
+  function openSheet(){ $('scrim').hidden=false; $('sheet').hidden=false; resetDrag($('sheet')); requestAnimationFrame(function(){$('sheet').classList.add('open');}); }
   function closeSheet(){ $('sheet').classList.remove('open'); $('scrim').hidden=true; setTimeout(function(){$('sheet').hidden=true;},200); S.open=null; draft={act:'전화',content:'',reject:'',next:'',note:''}; }
 
   function openLead(id){
@@ -869,6 +865,156 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     if($('logSave')) $('logSave').onclick=saveLog;
     if($('delBtn')) $('delBtn').onclick=function(){ deleteLead(lead); };
     if($('auditOpen')) $('auditOpen').onclick=function(){ openAuditForLead(lead); };
+  }
+
+
+  // ---------------- 지역·업종 버튼식 고르기(2026-12-21) — 모바일은 하단 시트, PC 는 가운데 창
+  var PK={kind:'',step:1,sido:'',group:''};
+  // 건수는 '다른 조건(상태·담당자·검색·반대쪽 필터)'을 그대로 둔 채 이 칸만 바꿨을 때 몇 개인지
+  function countBy(kind,fn){
+    var saved=S.f, out={};
+    S.f = kind==='region' ? {sido:'',gu:'',catGroup:saved.catGroup,catSub:saved.catSub} : {sido:saved.sido,gu:saved.gu,catGroup:'',catSub:''};
+    S.all.forEach(function(l){ if(matches(l)){ var k=fn(l); if(k){ out[k]=(out[k]||0)+1; } out.__all=(out.__all||0)+1; } });
+    S.f=saved;
+    return out;
+  }
+  function pbtn(label,n,on,attrs,extra){
+    return '<button type="button" class="pbtn'+(on?' on':'')+(n?'':' zero')+(extra||'')+'" '+attrs+'>'+esc(label)+'<b>'+(n||0)+'</b></button>';
+  }
+  function openPicker(kind){
+    PK.kind=kind; PK.step=1;
+    PK.sido = kind==='region'? S.f.sido : ''; PK.group = kind==='category'? S.f.catGroup : '';
+    if(kind==='region' && S.f.sido && S.f.sido!=='__none' && TF.SIGUNGU[S.f.sido].length) PK.step=2;
+    if(kind==='category' && S.f.catGroup) PK.step=2;
+    renderPicker();
+    var sh=$('pickSheet'); $('pickScrim').hidden=false; sh.hidden=false; resetDrag(sh);
+    requestAnimationFrame(function(){ sh.classList.add('open'); });
+  }
+  function closePicker(){
+    var sh=$('pickSheet'); if(sh.hidden) return;
+    sh.classList.remove('open'); $('pickScrim').hidden=true;
+    setTimeout(function(){ sh.hidden=true; resetDrag(sh); },200);
+  }
+  function setFilter(patch){
+    for(var k in patch) S.f[k]=patch[k];
+    buildValueFilters(); applyFilters(); closePicker();
+  }
+  function renderPicker(){
+    var h='', title='', note='';
+    if(PK.kind==='region'){
+      var bySido=countBy('region',function(l){ return TF.parseRegion(l.region).sido||'__none'; });
+      if(PK.step===1){
+        title='지역 선택'; note='시/도를 고르면 시/군/구로 좁힐 수 있어요. 숫자는 지금 조건에 맞는 업체 수예요.';
+        h+='<div class="pgrid">'+pbtn('지역 전체',bySido.__all,!S.f.sido,'data-sido=""',' all');
+        TF.SIDO_ORDER.forEach(function(sd){ h+=pbtn(sd,bySido[sd],S.f.sido===sd,'data-sido="'+esc(sd)+'"'); });
+        if(bySido.__none) h+=pbtn('지역 미상',bySido.__none,S.f.sido==='__none','data-sido="__none"',' all');
+        h+='</div>';
+      }else{
+        var sd=PK.sido;
+        var byGu=countBy('region',function(l){ var p=TF.parseRegion(l.region); return p.sido===sd ? (p.gu||'__whole') : ''; });
+        title=sd; note=(byGu.__whole? '시/군/구 없이 「'+sd+'」만 적힌 업체 '+byGu.__whole+'곳은 「'+sd+' 전체」에만 보여요.':'');
+        var total=bySido[sd]||0;
+        h+='<div class="pgrid">'+pbtn(sd+' 전체',total,S.f.sido===sd&&!S.f.gu,'data-gu=""',' all');
+        TF.SIGUNGU[sd].forEach(function(g){ h+=pbtn(g,byGu[g],S.f.sido===sd&&S.f.gu===g,'data-gu="'+esc(g)+'"'); });
+        h+='</div>';
+      }
+    }else{
+      var byGroup=countBy('category',function(l){ return TF.categoryGroup(l.category); });
+      if(PK.step===1){
+        title='업종 선택'; note='비슷한 업종을 하나로 묶었어요. 누르면 세부 업종으로 좁힐 수 있어요.';
+        h+='<div class="pgrid wide">'+pbtn('업종 전체',byGroup.__all,!S.f.catGroup,'data-group=""',' all');
+        TF.CATEGORY_ORDER.forEach(function(g){ h+=pbtn(g,byGroup[g],S.f.catGroup===g,'data-group="'+esc(g)+'"'); });
+        h+='</div>';
+      }else{
+        var gp=PK.group;
+        var bySub=countBy('category',function(l){ return TF.categoryGroup(l.category)===gp ? TF.categorySub(l.category) : ''; });
+        var subs=Object.keys(bySub).filter(function(k){ return k!=='__all'; });
+        if(gp==='병원·의원') subs=TF.MEDICAL_ORDER.slice();
+        else subs.sort(function(a,b){ return (bySub[b]-bySub[a])||a.localeCompare(b,'ko'); });
+        title=gp; note='세부 업종은 DB에 적힌 그대로예요.';
+        h+='<div class="pgrid wide">'+pbtn(gp+' 전체',byGroup[gp],S.f.catGroup===gp&&!S.f.catSub,'data-sub=""',' all');
+        subs.forEach(function(sb){ h+=pbtn(sb,bySub[sb],S.f.catGroup===gp&&S.f.catSub===sb,'data-sub="'+esc(sb)+'"'); });
+        h+='</div>';
+      }
+    }
+    var back = PK.step===2 ? '<button type="button" class="back" id="pkBack">‹ '+(PK.kind==='region'?'시/도':'업종')+'</button>' : '';
+    var on = PK.kind==='region' ? !!S.f.sido : !!S.f.catGroup;
+    $('pickBody').innerHTML='<div class="phead">'+back+'<h2 id="pickTitle">'+esc(title)+'</h2>'+
+      (on?'<button type="button" class="reset" id="pkReset">초기화</button>':'')+
+      '<button class="iconbtn" type="button" id="pkClose" aria-label="닫기">✕</button></div>'+
+      (note?'<div class="pnote">'+esc(note)+'</div>':'')+h;
+    $('pkClose').onclick=closePicker;
+    if($('pkBack')) $('pkBack').onclick=function(){ PK.step=1; renderPicker(); $('pickSheet').scrollTop=0; };
+    if($('pkReset')) $('pkReset').onclick=function(){ setFilter(PK.kind==='region'?{sido:'',gu:''}:{catGroup:'',catSub:''}); };
+    [].forEach.call($('pickBody').querySelectorAll('.pbtn'),function(b){
+      b.onclick=function(){
+        var d=b.dataset;
+        if(PK.kind==='region'){
+          if(PK.step===1){
+            if(!d.sido){ setFilter({sido:'',gu:''}); return; }
+            if(d.sido==='__none'||!TF.SIGUNGU[d.sido].length){ setFilter({sido:d.sido,gu:''}); return; }  // 세종·미상은 바로
+            PK.sido=d.sido; PK.step=2; renderPicker(); $('pickSheet').scrollTop=0; return;
+          }
+          setFilter({sido:PK.sido,gu:d.gu||''});
+        }else{
+          if(PK.step===1){
+            if(!d.group){ setFilter({catGroup:'',catSub:''}); return; }
+            PK.group=d.group; PK.step=2; renderPicker(); $('pickSheet').scrollTop=0; return;
+          }
+          setFilter({catGroup:PK.group,catSub:d.sub||''});
+        }
+      };
+    });
+  }
+
+  // ---------------- 끌어 내려 닫기(2026-12-21) — 상세 시트·고르기 시트 공통
+  // 손잡이(.grab)·머리(.head/.phead)에서는 언제나, 본문에서는 맨 위(scrollTop<=0)일 때만 아래로 당기면 따라 내려온다.
+  // 90px 넘게 또는 빠르게 내리면 닫고, 아니면 제자리. 입력창·버튼·링크를 누른 경우는 건드리지 않는다.
+  function resetDrag(sh){ sh.classList.remove('dragging'); sh.style.transform=''; }
+  function enableSwipe(sh,onClose){
+    var st=null;
+    function isHandle(t){ return !!(t.closest && t.closest('.grab,.head,.phead')) && !(t.closest && t.closest('button,a,input,textarea,select,label')); }
+    function interactive(t){ return !!(t.closest && t.closest('input,textarea,select,button,a,label,[contenteditable="true"]')); }
+    function start(y,target){
+      if(!sh.classList.contains('open')) return;
+      var handle=isHandle(target);
+      if(!handle && (sh.scrollTop>0 || interactive(target))) return;
+      st={y:y,t:Date.now(),dy:0,handle:handle,active:false};
+    }
+    function move(y,ev){
+      if(!st) return;
+      var dy=y-st.y;
+      if(!st.active){
+        if(dy<-4){ st=null; return; }          // 위로 미는 건 스크롤
+        if(dy<8) return;
+        if(!st.handle && sh.scrollTop>0){ st=null; return; }
+        st.active=true; sh.classList.add('dragging');
+      }
+      st.dy=Math.max(0,dy);
+      sh.style.transform='translateY('+st.dy+'px)';
+      if(ev && ev.cancelable) ev.preventDefault();
+    }
+    function end(){
+      if(!st) return;
+      var s0=st; st=null;
+      if(!s0.active) return;
+      var speed=s0.dy/Math.max(1,Date.now()-s0.t);
+      sh.classList.remove('dragging');
+      if(s0.dy>90 || (speed>0.6 && s0.dy>30)){
+        sh.style.transform='translateY(100%)';
+        onClose();
+        setTimeout(function(){ sh.style.transform=''; },260);
+      }else{
+        sh.style.transform='';
+      }
+    }
+    sh.addEventListener('touchstart',function(e){ if(e.touches.length===1) start(e.touches[0].clientY,e.target); },{passive:true});
+    sh.addEventListener('touchmove',function(e){ if(st&&e.touches.length===1) move(e.touches[0].clientY,e); },{passive:false});
+    sh.addEventListener('touchend',end); sh.addEventListener('touchcancel',end);
+    // PC 마우스: 손잡이·머리에서만
+    sh.addEventListener('mousedown',function(e){ if(e.button===0 && isHandle(e.target)){ start(e.clientY,e.target); e.preventDefault(); } });
+    window.addEventListener('mousemove',function(e){ if(st) move(e.clientY,null); });
+    window.addEventListener('mouseup',end);
   }
 
   // ---------------- AI 무료 진단표(2026-12-18)
@@ -1204,6 +1350,11 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     $('memberAdd').onclick=addMember;
     $('onboardBtn').onclick=openOnboard;
     $('quickAuditBtn').onclick=openAuditQuick;
+    $('regionBtn').onclick=function(){ openPicker('region'); };
+    $('categoryBtn').onclick=function(){ openPicker('category'); };
+    $('pickScrim').onclick=closePicker;
+    enableSwipe($('sheet'),closeSheet);
+    enableSwipe($('pickSheet'),closePicker);
     $('auditClose').onclick=closeAudit;
     $('auditModal').addEventListener('click',function(e){ if(e.target===$('auditModal')) closeAudit(); });
     $('onboardClose').onclick=closeOnboard;
@@ -1211,7 +1362,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     $('scrim').onclick=function(){ closeSheet(); if(!$('newModal').hidden) closeNew(); };
     $('newModal').addEventListener('click',function(e){ if(e.target===$('newModal')) closeNew(); });
     $('membersModal').addEventListener('click',function(e){ if(e.target===$('membersModal')) $('membersModal').hidden=true; });
-    document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closeSheet(); closeNew(); $('membersModal').hidden=true; closeOnboard(); closeAudit(); } });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closePicker(); closeSheet(); closeNew(); $('membersModal').hidden=true; closeOnboard(); closeAudit(); } });
   }
 
   // ---------------- 시작

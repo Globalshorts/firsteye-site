@@ -9,7 +9,7 @@ index.html            홈 전체 (히어로 · 왜 AI 검색 · 요금 · 사례
 terms.html            서비스 이용약관 (계약 성립·요금·제공 기간·자료 책임·해지·면책)
 privacy.html          개인정보처리방침 (수집 항목·목적·보유 기간·위탁·보호책임자)
 refund.html           환불·해지·청약철회 정책 (PG 심사 대응 — 초기 세팅비/월 관리비 기준, 카드 취소 3~5영업일)
-team/                 팀 전용 미니 CRM (/team) — 영업 DB
+team/                 팀 전용 미니 CRM (/team) — 영업 DB (filters.js: 지역 시/도>시/군/구·통합 업종 규칙)
 r/                    원장님께 보내는 AI 무료 진단표 (/r/?id=…, noindex)
 assets/               사례 스크린샷, OG 이미지
 favicon.svg           눈결정 심볼
@@ -19,7 +19,7 @@ llms.txt              AI 검색용 요약 (AEO)
 api/inquiry.js        무료 진단 신청 접수
 api/crm.js            /team → 서울 라임 서버(/aeo/crm) 프록시
 api/lime-task.js      레몬(피클 AI 비서) → 서울 라임 서버(/aeo/lime/task) 지시서 직송 프록시
-tests/                api/lime-task.js 계약 테스트 (`node --test tests/`)
+tests/                api/lime-task.js 계약·/team 지역·업종 필터 규칙 테스트 (`node --test tests/*.test.js`)
 vercel.json
 ```
 
