@@ -233,7 +233,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 
 /* ---------- 지역·업종 버튼식 필터(2026-12-21) ---------- */
 .subbar .fbtn{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:3px;padding:9px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:12.5px;color:var(--navy);font-weight:600;white-space:nowrap}
-.subbar .fbtn span{overflow:hidden;text-overflow:ellipsis}
+.subbar .fbtn span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .subbar .fbtn i{font-style:normal;font-size:10px;color:var(--gray);flex:0 0 auto}
 .subbar .fbtn.on{border-color:var(--gold);background:#fbf3e2;color:#7a5c17}
 @media(max-width:420px){.subbar .fbtn{font-size:12px;padding:9px 6px}}
@@ -243,10 +243,10 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .pick .back{border:0;background:none;color:var(--navy);font-size:14px;font-weight:700;padding:6px 4px}
 .pick .reset{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:var(--gray)}
 .pick .pnote{font-size:12px;color:var(--gray);margin:-2px 0 10px}
-.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:6px}
-@media(min-width:760px){.pgrid{grid-template-columns:repeat(4,1fr)}}
-.pgrid.wide{grid-template-columns:1fr 1fr}
-.pbtn{position:relative;min-height:46px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:14px;font-weight:700;color:var(--navy);padding:8px 6px;line-height:1.25;word-break:keep-all;text-align:center}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:6px}
+@media(min-width:760px){.pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pgrid.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pbtn{position:relative;min-height:46px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:14px;font-weight:700;color:var(--navy);padding:8px 6px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;text-align:center;min-width:0;max-width:100%}
 .pbtn.all{grid-column:1/-1;background:var(--soft)}
 .pbtn.zero{color:#9aa1ad;font-weight:600}
 .pbtn.on{border-color:var(--gold);background:#fbf3e2;color:#7a5c17;box-shadow:inset 0 0 0 1px var(--gold)}
@@ -254,6 +254,11 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .pbtn.zero b{display:none}
 .pbtn .more{display:block;font-size:11px;color:var(--gray);font-weight:600;margin-top:2px}
 .sheet.dragging{transition:none!important}
+/* 모바일 가로 넘침 막기(2026-12-21): 긴 업종명·주소·메모가 화면 밖으로 밀어내지 않게 */
+.sheet,.modal .card-box{overflow-x:hidden}
+.sheet *,.modal .card-box *{min-width:0}
+.sheet .sect,.sheet .sub,.card,.card *{overflow-wrap:anywhere}
+.pbtn b{white-space:nowrap}
 </style>
 </head>
 <body>
