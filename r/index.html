@@ -110,6 +110,44 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
 .sk{height:16px;border-radius:8px;background:linear-gradient(90deg,#f1ece2,#f8f4ec,#f1ece2);background-size:200% 100%;animation:sk 1.2s infinite;margin:10px 0}
 @keyframes sk{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}}
+
+/* ---------- v5(2026-12-21): 한눈에 보는 구조 — 결론 카드 · 챗GPT 대화 카드 · 접이식 ---------- */
+.concl{margin:20px 0 14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px}
+.concl .m{font-size:12.5px;color:var(--sub);margin-bottom:6px}
+.concl h1{font-family:var(--sans);font-size:23px;font-weight:800;line-height:1.35;margin:0 0 8px;letter-spacing:-.02em}
+.concl.no h1{color:var(--red)} .concl.yes h1{color:var(--green)}
+.concl p{margin:0;font-size:15px;color:var(--sub);line-height:1.55}
+.chatcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;margin:0 0 14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:12px}
+.tabs button{border:0;background:transparent;border-radius:9px;min-height:42px;font:700 14px var(--sans);color:var(--sub)}
+.tabs button[aria-selected=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(30,48,94,.12)}
+.panel[hidden]{display:none}
+.bub{max-width:88%;border-radius:16px;padding:10px 13px;font-size:15px;line-height:1.5;margin-bottom:10px;overflow-wrap:anywhere}
+.bub.me{margin-left:auto;background:var(--navy);color:#fff;border-bottom-right-radius:5px}
+.bub.ai{background:#f2f2f0;color:var(--ink);border-bottom-left-radius:5px;max-width:100%}
+.bub .lb{display:block;font-size:11.5px;font-weight:700;color:var(--sub);margin-bottom:8px}
+.rk{display:flex;align-items:center;gap:10px;background:#fff;border-radius:11px;padding:10px 11px;margin-top:6px;font-size:15px;font-weight:700}
+.rk .n{flex:0 0 auto;min-width:24px;height:24px;border-radius:12px;background:var(--soft);color:var(--navy);font-size:12.5px;display:grid;place-items:center;padding:0 5px}
+.rk .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.rk .nm small{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-top:1px}
+.rk .tg{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--sub);background:var(--soft);border-radius:999px;padding:2px 8px}
+.rk.us{background:var(--green-bg);color:var(--green)} .rk.us .n{background:var(--green);color:#fff} .rk.us .tg{background:#fff;color:var(--green)}
+.rk.out{background:var(--red-bg);color:var(--red)} .rk.out .n{background:var(--red);color:#fff}
+.chance{margin-top:10px;background:var(--green-bg);color:var(--green);border-radius:11px;padding:10px 12px;font-size:14px;font-weight:600;line-height:1.5}
+.okbadge{display:inline-block;background:var(--green-bg);color:var(--green);font-weight:800;font-size:13.5px;border-radius:999px;padding:4px 11px;margin-bottom:8px}
+.nobox{background:var(--red-bg);color:var(--red);font-weight:800;font-size:15px;border-radius:11px;padding:11px 12px}
+.fold{background:#fff;border:1px solid var(--line);border-radius:16px;margin:0 0 12px;padding:0}
+.fold>summary{list-style:none;cursor:pointer;padding:14px 16px;font-size:15px;font-weight:800;color:var(--navy);display:flex;align-items:center;justify-content:space-between}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:'＋';color:var(--gold-d);font-weight:700}
+.fold[open]>summary::after{content:'－'}
+.fold .in{padding:0 16px 14px}
+.fold .in h3{margin:12px 0 6px}
+.fix p{margin:0 0 8px;font-size:14.5px;line-height:1.55}
+.fix .k{display:inline-block;font-size:11.5px;font-weight:800;color:var(--gold-d);margin-right:6px}
+.fix .cause{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fix .case{background:var(--green-bg);color:var(--green);border-radius:10px;padding:9px 11px;font-weight:700;font-size:14px}
+.fix ul{margin:10px 0 0;padding-left:18px;font-size:13.5px;color:var(--sub);line-height:1.6}
 </style>
 </head>
 <body>
@@ -217,69 +255,106 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
     .then(render)
     .catch(function(){ fail('진단표를 찾을 수 없어요. 링크를 다시 확인해 주세요.'); });
 
-  function engineCard(key,row,a){
-    var label=row.label||key, q1=row.q1||{}, q2=row.q2||{};
-    var name=a.name;
-    var comps=(q1.competitors||[]);
-    var html='<section class="card"><div class="qlabel">질문 1 · 동네 추천</div>'+
-      '<div class="q">“'+esc(a.queries[0]||'')+'”</div>'+
-      (q1.mentioned
-        ? '<span class="res yes">✓ '+esc(name)+' 소개됨'+(q1.rank?' · '+q1.rank+'번째':'')+'</span>'
-        : '<span class="res no">✕ '+esc(name)+' 안 나옴</span>')+
-      '<span class="engine">'+esc(label)+'</span>';
-    if(comps.length){
-      html+='<h3>'+(q1.mentioned?'함께 소개된 곳':'대신 소개된 곳')+'</h3><ol class="comp">'+comps.map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ol>';
+  // v5(2026-12-21): 결론 카드 → 챗GPT 대화 카드(탭 2개) → 접이식(원문·고치는 법) → 상담. 문구는 응답 값으로만.
+  function rankRows(name,q1){
+    var comps=(q1.competitors||[]).slice(0,3), rows=comps.map(function(c){return {name:c,us:false};});
+    var asTxt=q1.listed_as? '<small>답변에는 “'+esc(q1.listed_as)+'”</small>':'';
+    if(q1.mentioned){
+      var us={name:name,us:true,rank:q1.rank||0};
+      if(q1.rank && q1.rank<=rows.length+1) rows.splice(q1.rank-1,0,us); else rows.push(us);
     }
-    if(q1.answer) html+='<details><summary>AI 답변 원문 보기</summary><div class="raw">'+fmtRaw(q1.answer)+'</div></details>';
-    html+='</section>';
-
-    html+='<section class="card"><div class="qlabel">질문 2 · 상호로 물어보기</div>'+
-      '<div class="q">“'+esc(a.queries[1]||'')+'”</div>'+
+    var html=rows.map(function(r,i){
+      if(r.us) return '<div class="rk us"><span class="n">'+(r.rank? r.rank:'✓')+'</span><span class="nm">'+(r.rank? r.rank+'위 ':'')+esc(name)+asTxt+'</span><span class="tg">우리 가게</span></div>';
+      return '<div class="rk"><span class="n">'+(i+1)+'</span><span class="nm">'+esc(r.name)+'</span><span class="tg">소개됨</span></div>';
+    }).join('');
+    if(!q1.mentioned) html+='<div class="rk out"><span class="n">✕</span><span class="nm">'+esc(name)+' · 추천에서 빠짐</span></div>';
+    return html;
+  }
+  function chatCard(a,row){
+    var q1=row.q1||{}, q2=row.q2||{}, name=a.name, comps=q1.competitors||[], label=row.label||'ChatGPT';
+    var chance = q1.mentioned ? '지금보다 더 자세한 정보를 붙이면 더 앞에, 더 자주 소개될 수 있어요.'
+      : comps.length ? '같은 동네 다른 곳들도 AI가 읽을 공식 정보가 아직 충분하지 않을 수 있어요. 먼저 정리해 두면 추천 앞자리를 노려 볼 수 있어요.'
+      : '지금 이 동네는 AI가 읽을 공식 정보가 많지 않아요. 먼저 정리해 두면 유리해요.';
+    var p1='<div class="bub me">'+esc((a.queries||[])[0]||'')+'</div>'+
+      '<div class="bub ai"><span class="lb">지금 '+esc(label)+' 답변</span>'+rankRows(name,q1)+'</div>'+
+      '<div class="chance">'+chance+'</div>';
+    var p2='<div class="bub me">'+esc((a.queries||[])[1]||'')+'</div><div class="bub ai"><span class="lb">지금 '+esc(label)+' 답변</span>'+
       (q2.recognized
-        ? '<span class="res yes">✓ AI가 '+esc(name)+josa(name,'을','를')+' 알고 있음</span>'
-        : '<span class="res no">✕ AI가 '+esc(name)+' 정보를 찾지 못함</span>')+
-      '<span class="engine">'+esc(label)+'</span>';
-    if(q2.summary) html+='<h3>AI가 소개한 내용</h3><div class="summary">'+esc(q2.summary)+'</div>';
-    if((q2.gaps||[]).length) html+='<h3>AI가 모르는 정보</h3><div class="chips">'+q2.gaps.map(function(g){return '<span class="chip">'+esc(g)+'</span>';}).join('')+'</div>';
-    (q2.errors||[]).forEach(function(e){ html+='<div class="warn">⚠ '+esc(e)+'</div>'; });
-    var src=(q2.sources||[]).map(function(s){return host(s.url)||s.title;}).filter(Boolean);
-    src=src.filter(function(v,i){return src.indexOf(v)===i;});
-    if(src.length) html+='<h3>AI가 참고한 곳</h3><ul class="src">'+src.slice(0,5).map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ul>';
-    if(q2.answer) html+='<details><summary>AI 답변 원문 보기</summary><div class="raw">'+fmtRaw(q2.answer)+'</div></details>';
-    return html+'</section>';
+        ? '<span class="okbadge">✓ AI가 '+esc(name)+josa(name,'을','를')+' 알고 있음</span>'+(q2.summary?'<div>'+esc(q2.summary)+'</div>':'')
+        : '<div class="nobox">AI가 '+esc(name)+' 정보를 찾지 못했어요</div>')+
+      (q2.errors||[]).map(function(e){return '<div class="warn">⚠ '+esc(e)+'</div>';}).join('')+'</div>';
+    return '<section class="chatcard"><div class="tabs" role="tablist">'+
+      '<button type="button" role="tab" id="tb1" aria-controls="pn1" aria-selected="true">동네 추천 물어보면</button>'+
+      '<button type="button" role="tab" id="tb2" aria-controls="pn2" aria-selected="false">우리 이름 물어보면</button></div>'+
+      '<div class="panel" id="pn1" role="tabpanel" aria-labelledby="tb1">'+p1+'</div>'+
+      '<div class="panel" id="pn2" role="tabpanel" aria-labelledby="tb2" hidden>'+p2+'</div></section>';
+  }
+  function rawFold(a,per,engines){
+    var h='';
+    engines.forEach(function(k){
+      var row=per[k]; if(!row) return;
+      var q1=row.q1||{}, q2=row.q2||{}, label=row.label||k;
+      var src=(q2.sources||[]).map(function(s){return host(s.url)||s.title;}).filter(Boolean);
+      src=src.filter(function(v,i){return src.indexOf(v)===i;});
+      if(engines.length>1) h+='<h3>'+esc(label)+(k!==engines[0]?' · 동네 추천 '+(q1.mentioned?'나옴':'안 나옴')+' · 이름 '+(q2.recognized?'알고 있음':'못 찾음'):'')+'</h3>';
+      if(q1.answer) h+='<h3>“'+esc((a.queries||[])[0]||'')+'”</h3><div class="raw">'+fmtRaw(q1.answer)+'</div>';
+      if(q2.answer) h+='<h3>“'+esc((a.queries||[])[1]||'')+'”</h3><div class="raw">'+fmtRaw(q2.answer)+'</div>';
+      if(src.length) h+='<h3>AI가 참고한 곳</h3><ul class="src">'+src.slice(0,5).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
+      if((q2.gaps||[]).length) h+='<h3>AI가 모르는 정보</h3><div class="chips">'+q2.gaps.map(function(g){return '<span class="chip">'+esc(g)+'</span>';}).join('')+'</div>';
+    });
+    return h? '<details class="fold"><summary>AI 답변 원문 보기</summary><div class="in">'+h+'</div></details>':'';
+  }
+  function fixFold(a){
+    var pts=a.improve_points||[];
+    if(typeof pts==='string') pts=pts.split(/\n/).filter(Boolean);
+    pts=pts.filter(function(t){return Boolean(String(t||'').trim());});
+    return '<details class="fold fix"><summary>어떻게 고치나요?</summary><div class="in">'+
+      (pts.length?'<p class="cause"><span class="k">원인</span>'+esc(pts[0])+'</p>':'')+
+      '<p><span class="k">해결</span>기존 홈페이지·플레이스는 그대로 두고, 첫눈이 AI 전용 안내판과 Q&amp;A를 옆에 붙여 드려요.</p>'+
+      '<p class="case">세상을 바꾸는 음악학원: 세팅 후 AI 노출 50% → 67%</p>'+
+      (pts.length>1?'<ul>'+pts.slice(1).map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>':'')+
+      '</div></details>';
+  }
+  function wireTabs(){
+    var t1=document.getElementById('tb1'), t2=document.getElementById('tb2');
+    if(!t1) return;
+    function pick(n){
+      [[t1,'pn1'],[t2,'pn2']].forEach(function(x,i){ var on=(i+1)===n; x[0].setAttribute('aria-selected',on?'true':'false'); document.getElementById(x[1]).hidden=!on; });
+    }
+    t1.onclick=function(){pick(1);}; t2.onclick=function(){pick(2);};
   }
 
   function render(a){
     document.title=a.name+' AI 검색 진단표 | AI 에이전시 첫눈';
-    var ov=a.overall||{}, engines=a.engines||[], per=a.per_engine||{};
+    var engines=a.engines||[], per=a.per_engine||{};
     var labels=engines.map(function(k){return (per[k]&&per[k].label)||k;});
-    var seen=!!ov.mentioned_any, comps=ov.competitors||[];
-    var lead=seen
-      ? esc(a.name)+josa(a.name,'이','가')+' AI 추천 답변에 나왔어요.'
-      : esc(a.name)+josa(a.name,'은','는')+' AI 추천 답변에 나오지 않았어요.';
-    // 추천엔 나왔지만 상호로 물으면 공식 정보를 못 찾는 경우(2026-12-21): '안 나옴'으로 단정하지 않고 사실대로
-    var chat=per.chatgpt||per[engines[0]]||{}, q1=chat.q1||{};
-    var shownAs=q1.listed_as? "'"+esc(q1.listed_as)+"'"+(/[가-힣]$/.test(q1.listed_as)&&((q1.listed_as.slice(-1).charCodeAt(0)-0xAC00)%28)?'이라는':'라는')+' 이름으로 ':'';
-    var sub=seen && ov.official_missing
-      ? '추천 답변에 '+shownAs+(q1.rank? q1.rank+'번째로 ':'')+'소개됐지만, 상호로 직접 물으면 AI가 공식 사이트를 인용하지 못해요. 이대로면 다른 업체와 헷갈리거나 정보가 틀리게 소개될 수 있어요.'
-      : seen
-      ? '이미 보이기 시작했어요. 정보가 더 채워지면 더 앞에, 더 자주 소개될 수 있어요.'
-      : (comps.length? '같은 질문에 '+esc(comps.slice(0,2).join('·'))+josa(comps[Math.min(1,comps.length-1)],'이','가')+' 대신 소개됐어요.' : '같은 질문을 하는 손님에게 다른 곳이 먼저 보이고 있어요.');
-    var html='<div class="hero"><div class="eyebrow">AI SEARCH CHECK</div>'+
-      '<h1>'+esc(a.name)+'<br>AI 검색 진단표</h1>'+
-      '<div class="meta">'+esc([a.neighborhood,a.category].filter(Boolean).join(' · '))+' · '+esc(day(a.measured_at))+' 측정</div></div>'+
-      '<div class="verdict '+(seen?'yes':'no')+'"><div class="big"><span class="dot"></span>'+lead+'</div><p>'+sub+'</p></div>';
-    engines.forEach(function(k){ if(per[k]) html+=engineCard(k,per[k],a); });
-    var pts=a.improve_points||[];
-    if(typeof pts==='string') pts=pts.split(/\n/).filter(Boolean);
-    pts=pts.filter(function(t){return Boolean(String(t||'').trim());});
-    if(pts.length) html+='<section class="improve"><div class="h">🔧 왜 지금 구조 개선이 필요할까요?</div>'+
-      '<p class="sub">지금 AI는 공식 안내가 아니라 제3자 등록 정보의 단편만 읽고 있어요. 글 몇 줄 더 적는 것으로는 부족하고, AI가 직접 읽고 인용하는 구조가 있어야 추천 답변에 이름이 올라갑니다.</p>'+
-      '<ul>'+pts.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul></section>';
-    html+='<p class="note">이 진단표는 '+esc(day(a.measured_at))+'에 '+esc(labels.join('·'))+'(웹 검색)에 위 두 질문을 직접 물어본 결과를 그대로 정리했어요. '+
-      'AI 답변은 묻는 시간·사람에 따라 조금씩 달라질 수 있어요.</p>'+
-      ctaHtml(a);
+    var key=per.chatgpt?'chatgpt':engines[0];
+    var chat=per[key]||{}, q1=chat.q1||{}, q2=chat.q2||{};
+    var comps=q1.competitors||[];
+    var title, sub;
+    if(!q1.mentioned){
+      title='챗GPT가 우리 가게를 아직 못 읽고 있어요';
+      sub=comps.length? '대신 '+esc(comps.slice(0,2).join('·'))+josa(comps[Math.min(1,comps.length-1)],'이','가')+' 먼저 소개되고 있어요.'
+        : '같은 질문을 하는 손님에게 다른 곳이 먼저 보이고 있어요.';
+    }else if(!q2.recognized){
+      // 추천엔 나왔지만 이름으로 물으면 공식 정보를 못 찾음 — '알고 있다'고 하지 않는다
+      title='추천엔 나오지만, 챗GPT가 우리 가게를 정확히는 몰라요';
+      sub='이름으로 물으면 공식 정보를 찾지 못해 다른 곳과 헷갈릴 수 있어요.';
+    }else{
+      title='챗GPT가 우리 가게를 알고 있어요';
+      sub='지금 정보보다 내용이 더 채워지면 더 앞에 소개될 수 있어요.';
+    }
+    var html='<section class="concl '+(q1.mentioned?'yes':'no')+'">'+
+      '<div class="m">'+esc([a.neighborhood,a.category].filter(Boolean).join(' · '))+'</div>'+
+      '<h1>'+title+'</h1><p>'+sub+'</p></section>';
+    if(per[key]) html+=chatCard(a,chat);
+    html+=rawFold(a,per,[key].concat(engines.filter(function(k){return k!==key;})));
+    html+=fixFold(a);
+    html+=ctaHtml(a)+
+      '<p class="note">이 진단표는 '+esc(day(a.measured_at))+'에 '+esc(labels.join('·'))+'(웹 검색)에 위 두 질문을 직접 물어본 결과를 그대로 정리했어요. '+
+      'AI 답변은 묻는 시간·사람에 따라 조금씩 달라질 수 있어요.</p>';
     root.innerHTML=html;
+    wireTabs();
     wireForm(a);
   }
 
