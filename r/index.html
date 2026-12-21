@@ -33,6 +33,7 @@ a{color:inherit}
 .wrap{max-width:560px;margin:0 auto;padding:0 18px}
 header{border-bottom:1px solid var(--line);background:rgba(255,252,248,.94)}
 header .wrap{display:flex;align-items:center;gap:9px;height:56px}
+header .home{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;min-width:0}
 header svg{width:30px;height:30px;flex:0 0 auto}
 header .b1{display:block;font-size:10.5px;color:var(--sub);letter-spacing:.06em;line-height:1.1}
 header .b2{display:block;font-family:var(--serif);font-weight:700;color:var(--navy);font-size:17px;line-height:1.15}
@@ -113,6 +114,7 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
 </head>
 <body>
 <header><div class="wrap">
+  <a class="home" href="https://firsteye.kr/" aria-label="AI 에이전시 첫눈 홈으로">
   <svg viewBox="0 0 44 44" aria-hidden="true">
     <circle cx="22" cy="22" r="18.4" fill="none" stroke="#1E305E" stroke-width="1.35"/>
     <g stroke="#B08C42" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
@@ -144,6 +146,7 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
     <circle cx="22" cy="22" r="2.1" fill="#1E305E"/>
   </svg>
   <span><span class="b1">AI 에이전시</span><span class="b2">첫눈</span></span>
+  </a>
   <span class="tagx">무료 진단표</span>
 </div></header>
 
@@ -254,7 +257,12 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
     var lead=seen
       ? esc(a.name)+josa(a.name,'이','가')+' AI 추천 답변에 나왔어요.'
       : esc(a.name)+josa(a.name,'은','는')+' AI 추천 답변에 나오지 않았어요.';
-    var sub=seen
+    // 추천엔 나왔지만 상호로 물으면 공식 정보를 못 찾는 경우(2026-12-21): '안 나옴'으로 단정하지 않고 사실대로
+    var chat=per.chatgpt||per[engines[0]]||{}, q1=chat.q1||{};
+    var shownAs=q1.listed_as? "'"+esc(q1.listed_as)+"'"+(/[가-힣]$/.test(q1.listed_as)&&((q1.listed_as.slice(-1).charCodeAt(0)-0xAC00)%28)?'이라는':'라는')+' 이름으로 ':'';
+    var sub=seen && ov.official_missing
+      ? '추천 답변에 '+shownAs+(q1.rank? q1.rank+'번째로 ':'')+'소개됐지만, 상호로 직접 물으면 AI가 공식 사이트를 인용하지 못해요. 이대로면 다른 업체와 헷갈리거나 정보가 틀리게 소개될 수 있어요.'
+      : seen
       ? '이미 보이기 시작했어요. 정보가 더 채워지면 더 앞에, 더 자주 소개될 수 있어요.'
       : (comps.length? '같은 질문에 '+esc(comps.slice(0,2).join('·'))+josa(comps[Math.min(1,comps.length-1)],'이','가')+' 대신 소개됐어요.' : '같은 질문을 하는 손님에게 다른 곳이 먼저 보이고 있어요.');
     var html='<div class="hero"><div class="eyebrow">AI SEARCH CHECK</div>'+
