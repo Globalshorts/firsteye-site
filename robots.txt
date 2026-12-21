@@ -60,4 +60,4 @@ Allow: /
 Disallow: /team
 Disallow: /onboarding
 
-Sitemap: https://firsteye.kr/sitemap.xml
+Sitemap: https://aeomate.kr/sitemap.xml

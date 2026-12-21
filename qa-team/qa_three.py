@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """`/team` 개선 4가지 라이브 검증(2026-12-17) — 진단 예정 · 연락일순 · 지역 시·구 묶음 · 영업시간 + 상태 6색.
 
-실제 라이브 https://firsteye.kr/team 에 팀 Access Code(TEAM_PIN)로 로그인해 데스크톱(1280)·모바일(375·360) 세 뷰로 확인한다.
+실제 라이브 https://aeomate.kr/team 에 팀 Access Code(TEAM_PIN)로 로그인해 데스크톱(1280)·모바일(375·360) 세 뷰로 확인한다.
 실데이터를 건드리지 않도록 임시 업체 하나를 API 로 만들고, 끝나면 지운다(상태·영업시간 변경도 이 업체에서만).
 
 스크린샷: shots/team-*.png
@@ -13,7 +13,7 @@ import urllib.request
 
 from playwright.async_api import async_playwright
 
-URL = "https://firsteye.kr/team"
+URL = "https://aeomate.kr/team"
 OUT = "/workspace/work/firsteye-site/shots"
 # 팀 코드는 저장소에 남기지 않는다 — 실행할 때 TEAM_PIN 환경변수로 넣는다
 PIN = os.environ.get("TEAM_PIN", "")
@@ -25,7 +25,7 @@ HOURS = "월-토 09:00~19:00"
 
 def api(path, method="GET", body=None, token=None):
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(f"https://firsteye.kr/api/crm?p={path}", data=data, method=method,
+    req = urllib.request.Request(f"https://aeomate.kr/api/crm?p={path}", data=data, method=method,
                                  headers={"Content-Type": "application/json",
                                           **({"X-Team-Token": token} if token else {})})
     with urllib.request.urlopen(req, timeout=25) as resp:
@@ -84,7 +84,7 @@ LEGEND_JS = """(arg) => {
   box.id = 'legend-shot';
   box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#FFFCF8;padding:28px 30px;font-family:sans-serif';
   box.innerHTML = '<div style="font:700 20px/1.4 sans-serif;color:#1E305E;margin-bottom:4px">상태 배지 색</div>'
-    + '<div style="font:400 13px/1.5 sans-serif;color:#5B6476;margin-bottom:18px">첫눈 영업 DB · 상태 6가지</div>'
+    + '<div style="font:400 13px/1.5 sans-serif;color:#5B6476;margin-bottom:18px">에오메이트 영업 DB · 상태 6가지</div>'
     + '<div style="display:flex;flex-wrap:wrap;gap:10px;max-width:520px">'
     + pairs.map(pr => '<span class="badge '+pr[1]+'" style="font-size:14px;padding:6px 12px">'+pr[0]+'</span>').join('')
     + '</div>'

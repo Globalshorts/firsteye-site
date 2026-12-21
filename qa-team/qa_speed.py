@@ -12,7 +12,7 @@ import urllib.request
 
 from playwright.async_api import async_playwright
 
-URL = "https://firsteye.kr/team"
+URL = "https://aeomate.kr/team"
 OUT = "/workspace/work/firsteye-site/qa-team"
 # 팀 코드는 저장소에 남기지 않는다 — 실행할 때 TEAM_PIN 환경변수로 넣는다
 PIN = os.environ.get("TEAM_PIN", "")
@@ -22,7 +22,7 @@ if not PIN:
 
 def api(path, method="GET", body=None, token=None):
     data = json.dumps(body).encode() if body is not None else None
-    r = urllib.request.Request(f"https://firsteye.kr/api/crm?p={path}", data=data, method=method,
+    r = urllib.request.Request(f"https://aeomate.kr/api/crm?p={path}", data=data, method=method,
                                headers={"Content-Type": "application/json", **({"X-Team-Token": token} if token else {})})
     with urllib.request.urlopen(r, timeout=20) as resp:
         return json.loads(resp.read())

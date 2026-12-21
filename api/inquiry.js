@@ -1,6 +1,8 @@
-// 첫눈(firsteye.kr) 무료 진단 신청 접수
+// 에오메이트(aeomate.kr) 무료 진단 신청 접수
 // 브라우저 폼(JSON)을 받아, 설정되어 있으면 라임 수집 서버(AEO_COLLECT_URL)로 넘기고
 // 설정이 없어도 신청 자체는 실패하지 않게 처리합니다. (접수 내용은 함수 로그에도 남습니다)
+// 라임(ai-ceo) 서버의 사이트 슬러그·기존 문의 기록과 이어지도록 슬러그는 'firsteye' 그대로 둡니다.
+// 화면·도메인 표시만 aeomate.kr 로 바꿉니다.
 const SLUG = 'firsteye';
 
 function readBody(req) {
@@ -45,8 +47,8 @@ module.exports = async function handler(req, res) {
   const record = {
     type: 'inquiry',
     slug: SLUG,
-    source: 'firsteye-site',
-    site: 'firsteye.kr',
+    source: 'aeomate-site',
+    site: 'aeomate.kr',
     ip,
     ua: String(req.headers['user-agent'] || '').slice(0, 300),
     referrer: clean(req.headers.referer, 300),
@@ -55,7 +57,7 @@ module.exports = async function handler(req, res) {
   };
 
   // 접수 내역은 항상 함수 로그에 남깁니다 (Vercel > firsteye-site > Logs).
-  console.log('[firsteye:inquiry]', JSON.stringify(record));
+  console.log('[aeomate:inquiry]', JSON.stringify(record));
 
   const target = process.env.AEO_COLLECT_URL;
   const secret = process.env.AEO_TRACK_SECRET;

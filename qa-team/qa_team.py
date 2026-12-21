@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""첫눈 팀 미니 CRM(`/team`) 실동작 검증 — 모바일 375 · PC 1280.
+"""에오메이트 팀 미니 CRM(`/team`) 실동작 검증 — 모바일 375 · PC 1280.
 
 Access Code(PIN)만으로 로그인 → 새 업체 등록 → 중복 경고 → 상담 로그/거절 사유 → 새로고침 유지
 → 팀원(member) 권한 화면 → 팀원 관리(admin). 테스트로 만든 데이터는 마지막에 지운다.
@@ -10,7 +10,7 @@ import os
 
 from playwright.async_api import async_playwright
 
-URL = "https://firsteye.kr/team"
+URL = "https://aeomate.kr/team"
 OUT = "/workspace/work/firsteye-site/qa-team"
 # 팀 코드는 저장소에 남기지 않는다 — 실행할 때 TEAM_PIN(관리자)·TEAM_MEMBER_PIN 환경변수로 넣는다
 ADMIN = ("최승호", os.environ.get("TEAM_PIN", ""))
@@ -55,7 +55,7 @@ async def mobile(p):
     await pg.wait_for_selector("#pin", timeout=20000)
     text = (await pg.inner_text("#login")).strip().replace("\n", " | ")
     title = await pg.title()
-    leak = [w for w in ("첫눈", "FIRSTEYE", "영업", "CRM", "DB") if w in text or w in title]
+    leak = [w for w in ("에오메이트", "AEOMATE", "영업", "CRM", "DB") if w in text or w in title]
     note(f"모바일: Access 화면 문구 = '{text}' / title='{title}' / 브랜드 노출={leak or '없음'} · {await shot(pg, 'm1-login')}")
 
     # 2) 틀린 코드
@@ -212,7 +212,7 @@ async def desktop(p):
 
 async def cleanup():
     import urllib.request
-    base = "https://firsteye.kr/api/crm"
+    base = "https://aeomate.kr/api/crm"
 
     def req(path, method="GET", body=None, token=None):
         data = json.dumps(body).encode() if body is not None else None

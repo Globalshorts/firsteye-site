@@ -17,9 +17,9 @@ from pathlib import Path
 
 from playwright.async_api import async_playwright
 
-URL = "https://firsteye.kr/onboarding"
-TEAM_URL = "https://firsteye.kr/team"
-API = "https://firsteye.kr/api/crm"
+URL = "https://aeomate.kr/onboarding"
+TEAM_URL = "https://aeomate.kr/team"
+API = "https://aeomate.kr/api/crm"
 OUT = "/workspace/work/firsteye-site/shots"
 PIN = os.environ.get("TEAM_PIN", "")
 IMGS = [

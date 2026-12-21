@@ -1,7 +1,7 @@
 {
-  "name": "첫눈 영업 DB",
-  "short_name": "첫눈 DB",
-  "description": "첫눈 팀 영업 DB — 누가 접촉했고 상담이 어디까지 갔는지 폰에서 바로 기록",
+  "name": "에오메이트 영업 DB",
+  "short_name": "에오메이트 DB",
+  "description": "에오메이트 팀 영업 DB — 누가 접촉했고 상담이 어디까지 갔는지 폰에서 바로 기록",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "/team",

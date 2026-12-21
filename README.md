@@ -1,6 +1,6 @@
-# firsteye-site — AI 에이전시 첫눈 공식 사이트
+# firsteye-site — 에오메이트(AEOMATE) 공식 사이트
 
-`https://firsteye.kr` 브랜드 홈페이지. 순수 HTML/CSS/JS 한 페이지 + Vercel 서버리스 함수 1개(`api/inquiry.js`)로 이루어져 있습니다. 빌드 과정이 없습니다.
+`https://aeomate.kr` 브랜드 홈페이지. 순수 HTML/CSS/JS 한 페이지 + Vercel 서버리스 함수 1개(`api/inquiry.js`)로 이루어져 있습니다. 빌드 과정이 없습니다.
 
 ## 구조
 
@@ -12,7 +12,7 @@ refund.html           환불·해지·청약철회 정책 (PG 심사 대응 — 
 team/                 팀 전용 미니 CRM (/team) — 영업 DB (filters.js: 지역 시/도>시/군/구·통합 업종 규칙)
 r/                    원장님께 보내는 AI 무료 진단표 (/r/?id=…, noindex)
 assets/               사례 스크린샷, OG 이미지
-favicon.svg           눈결정 심볼
+favicon.svg           브랜드 심볼(손 맞잡은 두 친구 · 남색·골드)
 robots.txt            AI 크롤러 허용 + sitemap, /team·/api 는 Disallow
 sitemap.xml
 llms.txt              AI 검색용 요약 (AEO)
@@ -25,7 +25,7 @@ vercel.json
 
 ## 사업자 정보 (전 페이지 푸터 공통)
 
-상호 `AI 에이전시 첫눈` · 대표 최승호 · 사업자등록번호 `277-20-02625` · 통신판매업 신고 `제 2026-대전서구-0996호`
+상호 `에오메이트` · 대표 최승호 · 사업자등록번호 `277-20-02625` · 통신판매업 신고 `제 2026-대전서구-0996호`
 · 주소 `대전광역시 서구 가장로 107, 205동 101호` · 010-4915-3066 · pv2066pv@gmail.com · 개인정보보호책임자 최승호.
 사업자 정보를 바꿀 때는 `index.html` 푸터와 `terms.html` · `privacy.html` · `refund.html` 푸터를 함께 고친다.
 
@@ -47,7 +47,7 @@ vercel.json
 - 진단: `GET /api/crm?diag=1` → `{"ok":true,"collect":true,"secret":true}`
 
 
-## 첫눈 지시서 직송 (`/api/lime-task`, 2026-12-20)
+## 에오메이트 지시서 직송 (`/api/lime-task`, 2026-12-20)
 레몬(승호 님의 피클 AI 비서)이 매일 뽑은 세바음 사이트 개선 지시서를 서울 라임 서버로 바로 보내는 내부 통로입니다. 공개 페이지·약관·개인정보처리방침과는 무관하고, `/api/(.*)` 의 `X-Robots-Tag: noindex` 와 `robots.txt` Disallow `/api/` 가 그대로 걸립니다.
 
 - `POST /api/lime-task` — 헤더 `X-Lime-Key`(Vercel 환경변수 `LIME_TASK_KEY` 와 상수시간 비교), 본문 JSON `{ site, title, instruction, mode, ref }`.
@@ -60,17 +60,17 @@ vercel.json
 
 ## 디자인 기준
 
-`첫눈-상담서류-4종.html`(상담 브로셔)과 동일한 토큰을 씁니다.
+상담 브로셔와 동일한 디자인 토큰을 씁니다.
 
 - 딥 네이비 `#1E305E`, 웜 아이보리 `#FFFCF8`, 골드 `#B08C42`, 본문 다크 `#182033`, 서브 그레이 `#5B6476`
 - 폰트: Pretendard(본문) + Noto Serif KR(제목)
-- 로고: 브로셔의 눈결정 SVG 심볼 + `AI 에이전시 첫눈 · FIRSTEYE`
+- 로고: `favicon.svg` 의 손 맞잡은 두 친구 심볼(남색·골드, 44×44 아이보리 라운드 타일) + `AI 검색 노출` · `에오메이트 AEOMATE`
 
 ## 무료 진단 폼 접수
 
 `POST /api/inquiry` (JSON) — `company`, `industry`, `phone` 필수, `plan`, `memo` 선택, `website`는 허니팟입니다.
 
-- 접수 내역은 항상 Vercel 함수 로그에 남습니다: Vercel → `firsteye-site` → Logs → `[firsteye:inquiry]` 검색.
+- 접수 내역은 항상 Vercel 함수 로그에 남습니다: Vercel → `firsteye-site` → Logs → `[aeomate:inquiry]` 검색.
 - 다음 두 환경변수를 프로젝트에 넣으면 같은 내용이 라임 수집 서버로도 자동 전달됩니다.
   - `AEO_COLLECT_URL` — 예: `http://158.247.226.251:8787/aeo/event` (서버 → 서버 호출)
   - `AEO_TRACK_SECRET` — 수집 서버가 요구하는 `X-AEO-Secret` 값
@@ -78,7 +78,7 @@ vercel.json
 
 ## 배포
 
-Vercel `chronit` 팀에 `Globalshorts/firsteye-site` 저장소를 Import 하면 그대로 배포됩니다. 도메인 `firsteye.kr`, `www.firsteye.kr`를 프로젝트에 연결하고 가비아 DNS에 Vercel이 안내하는 값을 넣습니다.
+Vercel `chronit` 팀에 `Globalshorts/firsteye-site` 저장소를 Import 하면 그대로 배포됩니다. 도메인 `aeomate.kr`, `www.aeomate.kr`를 프로젝트에 연결하고 가비아 DNS에 Vercel이 안내하는 값을 넣습니다.
 
 ## 수정할 때
 

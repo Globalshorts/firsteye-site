@@ -1,4 +1,4 @@
-// 첫눈(firsteye.kr) 사장님 직접 입력 폼 접수 — /onboarding → 서울 라임 서버 POST /aeo/onboarding
+// 에오메이트(aeomate.kr) 사장님 직접 입력 폼 접수 — /onboarding → 서울 라임 서버 POST /aeo/onboarding
 //
 // 하는 일
 //   1. 브라우저가 보낸 JSON(텍스트 + 1600px JPEG 로 줄인 사진 data URL)을 검사한다.

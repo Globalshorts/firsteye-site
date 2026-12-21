@@ -7,14 +7,14 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="theme-color" content="#1E305E">
-<meta name="description" content="첫눈 팀 전용 영업 DB">
+<meta name="description" content="에오메이트 팀 전용 영업 DB">
 <link rel="manifest" href="/team/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/team/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="첫눈 DB">
+<meta name="apple-mobile-web-app-title" content="에오메이트 DB">
 <style>
 :root{
   --navy:#1E305E; --navy-d:#16264c; --ivory:#FFFCF8; --gold:#B08C42; --gold-l:#e7dcc4;
@@ -282,7 +282,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 <div id="app" hidden>
   <header class="appbar">
     <div class="top">
-      <div class="brand"><img src="/team/icon-192.png" alt=""><b>첫눈 영업 DB</b></div>
+      <div class="brand"><img src="/team/icon-192.png" alt=""><b>에오메이트 영업 DB</b></div>
       <span class="who"><b id="meName">-</b><span id="meRole"></span></span>
       <button class="aibtn" id="quickAuditBtn" type="button" title="DB에 없는 업체를 바로 진단">+ <span class="long">즉석 </span>AI 진단</button>
       <button class="iconbtn" id="onboardBtn" title="사장님 온보딩 접수" aria-label="사장님 온보딩 접수">📝</button>
@@ -369,7 +369,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
       <h2 style="margin:0;flex:1">사장님 온보딩 접수</h2>
       <button class="iconbtn" id="onboardClose" type="button" aria-label="닫기">✕</button>
     </div>
-    <p style="font-size:12.5px;color:#5B6476;margin:0 0 12px;line-height:1.55">firsteye.kr/onboarding 으로 사장님이 직접 입력해 보내신 매장 정보·사진입니다. 같은 업체가 영업 DB에 있으면 카드와 상세에 표시됩니다.</p>
+    <p style="font-size:12.5px;color:#5B6476;margin:0 0 12px;line-height:1.55">aeomate.kr/onboarding 으로 사장님이 직접 입력해 보내신 매장 정보·사진입니다. 같은 업체가 영업 DB에 있으면 카드와 상세에 표시됩니다.</p>
     <div id="onboardList"><div class="ob-empty">불러오는 중…</div></div>
   </div>
 </div>
@@ -389,6 +389,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 <script>
 (function(){
   'use strict';
+  // 브라우저에 이미 저장된 팀 로그인 토큰·캐시를 그대로 쓰도록 저장소 키 이름은 바꾸지 않는다(firsteye_team_*).
   var LS_TOKEN='firsteye_team_token', LS_CACHE='firsteye_team_cache_v1';
   var S={token:'',me:null,statuses:['미접촉','진단 예정','진단전달','상담예약','계약','거절'],actions:['전화','문자','카톡','방문','메일','기타'],
          members:[],all:[],leads:[],q:'',status:'',owner:'',sort:'',open:null,
@@ -566,7 +567,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     return null;
   }
 
-  // ---------------- 사장님 직접 입력(온보딩) 접수 — firsteye.kr/onboarding → /aeo/crm/onboarding
+  // ---------------- 사장님 직접 입력(온보딩) 접수 — aeomate.kr/onboarding → /aeo/crm/onboarding
   function onboardForLead(id){
     var out=[];
     (S.onboardings||[]).forEach(function(s){ if(String(s.lead_id)===String(id)) out.push(s); });
@@ -630,7 +631,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
     var box=$('onboardList');
     var list=S.onboardings||[];
     if(!list.length){
-      box.innerHTML='<div class="ob-empty">아직 사장님 온보딩 접수가 없습니다.<br>사장님이 <b>firsteye.kr/onboarding</b> 으로 입력하시면 여기에 나타납니다.</div>';
+      box.innerHTML='<div class="ob-empty">아직 사장님 온보딩 접수가 없습니다.<br>사장님이 <b>aeomate.kr/onboarding</b> 으로 입력하시면 여기에 나타납니다.</div>';
       return;
     }
     box.innerHTML=list.map(function(s){ return obCardHtml(s,false); }).join('');
