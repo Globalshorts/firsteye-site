@@ -224,6 +224,17 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .au-sales-h{font-size:12.5px;font-weight:800;color:#8a6a1f;margin-bottom:4px}
 .au-sales .au-row{margin:5px 0;font-size:13.5px;color:var(--ink)}
 .au-sales .au-row .k{background:#fff;border:1px solid var(--gold-l);color:#8a6a1f}
+.au-call{background:#f3f6fc;border:1.5px solid #c9d4ea;border-radius:14px;padding:12px 13px;margin:2px 0 12px;min-width:0;overflow-wrap:anywhere}
+.au-call-h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--navy);margin-bottom:8px}
+.au-call-h button{margin-left:auto;flex:none;border:1px solid #c9d4ea;background:#fff;color:var(--navy);border-radius:999px;font:700 12px inherit;padding:5px 11px;cursor:pointer}
+.au-call .lbl{display:block;font-size:11.5px;font-weight:800;color:#5b6a8c;margin:9px 0 2px}
+.au-call p{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink)}
+.au-call ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.au-call ol li{background:#fff;border-radius:10px;padding:9px 11px;font-size:15px;line-height:1.65;color:var(--ink)}
+.au-call ol li b{display:block;font-size:11px;font-weight:800;color:#8a6a1f;margin-bottom:1px}
+.au-call dl{margin:0;display:grid;gap:6px}
+.au-call dt{font-size:13px;font-weight:800;color:var(--navy)}
+.au-call dd{margin:1px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink)}
 .au-row{font-size:13.5px;line-height:1.6;margin:6px 0}
 .au-row .k{display:inline-block;font-size:11px;font-weight:800;color:var(--gray);background:var(--soft);border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:1px}
 .au-copy{width:100%;min-height:168px;font-size:14px;line-height:1.6;margin-top:10px;background:#fff}
@@ -1197,8 +1208,20 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
         (spCause?'<div class="au-row"><span class="k">왜 안 뜨나</span>'+esc(spCause)+'</div>':'')+
         (spPitch?'<div class="au-row"><span class="k">건넬 한 마디</span>'+esc(spPitch)+'</div>':'')+'</div>'
       : '';
+    // 📞 전화할 때 그대로 읽는 카드(팀 내부 전용 — 공개 진단표 r/ 에는 없다). 서버가 측정 결과로 채워 준다.
+    var sc=a.sales_card||(a.summary||{}).sales_card||{}, cs=sc.call_script||{}, tips=sc.objection_tips||[];
+    var steps=[['① 첫 마디',cs.open],['② 이어서',cs.bridge],['③ 마무리',cs.close]].filter(function(x){return x[1];});
+    var scriptText=steps.map(function(x){return x[1];}).join('\n');
+    var callBox=(sc.weakness_easy||steps.length)
+      ? '<div class="au-call"><div class="au-call-h">📞 전화할 때 그대로 읽는 카드'+(steps.length?'<button id="auCopyScript" type="button">대본 복사</button>':'')+'</div>'+
+        (sc.weakness_easy?'<span class="lbl">이 업체의 약점</span><p>'+esc(sc.weakness_easy)+'</p>':'')+
+        (sc.solution_easy?'<span class="lbl">우리가 해 주는 것</span><p>'+esc(sc.solution_easy)+'</p>':'')+
+        (steps.length?'<span class="lbl">전화 대본 (순서대로 읽기)</span><ol>'+steps.map(function(x){return '<li><b>'+x[0]+'</b>'+esc(x[1])+'</li>';}).join('')+'</ol>':'')+
+        (tips.length?'<span class="lbl">이렇게 물으면 이렇게 답해요</span><dl>'+tips.map(function(t){return '<div><dt>“'+esc(t.reaction||'')+'”</dt><dd>→ '+esc(t.reply||'')+'</dd></div>';}).join('')+'</dl>':'')+
+        '</div>'
+      : '';
     $('auditTitle').textContent=a.name+' · AI 진단표';
-    auShow(badge+
+    auShow(badge+callBox+
       '<div class="au-verdict '+(ov.mentioned_any?'yes':'no')+'">'+(ov.mentioned_any?'✓ 추천 답변에 나옴':'✕ 추천 답변에 안 나옴')+'</div>'+
       salesBox+
       '<div class="au-row"><span class="k">질문①</span>“'+esc((a.queries||[])[0]||'')+'”</div>'+
@@ -1214,6 +1237,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
           (canRefresh?'↻ 다시 측정':'↻ 다시 측정은 '+esc(when(a.refresh_available_at))+' 이후')+'</button>'+
       '</div>'+
       '<div class="au-hint">측정: '+esc(labels)+' 웹 검색 · '+esc(a.created_by||'')+(a.created_by?'님이 만듦':'')+'</div>');
+    if($('auCopyScript')) $('auCopyScript').onclick=function(){ copyText(scriptText,'전화 대본을 복사했어요'); };
     $('auCopyKakao').onclick=function(){ copyText(a.kakao_copy||'','카톡 멘트를 복사했어요'); };
     $('auCopyLink').onclick=function(){ copyText(a.share_url,'진단표 링크를 복사했어요'); };
     $('auRefresh').onclick=function(){ if(canRefresh) auRequest(true); };
