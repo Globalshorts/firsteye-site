@@ -179,6 +179,65 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
 .off{opacity:.5}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;background:var(--navy);color:var(--ivory);padding:11px 16px;border-radius:999px;font-size:13.5px;max-width:90vw;text-align:center;box-shadow:0 8px 22px rgba(22,38,76,.3)}
 .toast.bad{background:var(--red)}
+/* ---- 2026-12-23 개편: 목록 카드 압축 · 상세 시트(전화 전 → 통화 중 → 통화 후) ---- */
+.card{padding:11px 13px;margin-bottom:8px}
+.card h3{flex:1 1 auto}
+.card .sum{font-size:14px;color:var(--ink);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .sum.quiet{color:var(--gray)}
+.card .last{font-size:12.5px;color:var(--gray);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.card .tags:empty{display:none}
+.card .r2{margin-top:8px;flex-wrap:nowrap}
+.card .r2 .tel{padding:5px 10px;font-size:13px;flex:0 0 auto}
+.card .r2 .owner{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tg{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;line-height:1.5;color:#4a5568;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tg.bad{color:var(--red);background:#fcebea;border-color:#f1d5d2}
+.tg.good{color:#2b6a4c;background:#e7f4ed;border-color:#cbe5d6}
+.tg.due{color:#8a6a1f;background:#fbf3e2;border-color:#f0e2c0}
+.tg.ob{color:#8a6a1f;background:#fbf3e2;border-color:#f0e2c0}
+.tg.ai{color:#1c5fae;background:#e6f1fd;border-color:#c9dff8}
+.sh-top{display:flex;align-items:flex-start;gap:8px}
+.sh-top h2{font-size:20px;color:var(--navy);line-height:1.25;flex:1;min-width:0;word-break:break-word}
+.sh-meta{font-size:13.5px;color:var(--gray);margin-top:3px;overflow-wrap:anywhere}
+.sh-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.sh-status{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;padding:6px 11px;border-radius:999px;background:var(--st-bg,#f1f2f4);color:var(--st-fg,#5B6476);border:1px solid var(--st-bd,#e3e5e9)}
+.sh-status:disabled{opacity:1}
+.sh-hours{font-size:13px;color:#4a5568;min-width:0;overflow-wrap:anywhere}
+.sh-next{font-size:12.5px;font-weight:700;color:#8a6a1f}
+.sh-next.over{color:var(--red)}
+.sh-stbox{margin-top:8px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.sh-stbox .tag-line{margin-bottom:0}
+.sh-cta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0 4px}
+.sh-cta .cta{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 8px;border-radius:12px;font-size:15px;font-weight:800;text-decoration:none;text-align:center;line-height:1.25}
+.sh-cta .call{background:var(--navy);color:var(--ivory)}
+.sh-cta .call.off{background:#eef0f4;color:var(--gray);pointer-events:none}
+.sh-cta .audit{background:#fff;color:#8a6a1f;border:1.5px solid var(--gold)}
+.sh-hint{font-size:11.5px;color:#8b92a1;line-height:1.5;margin:0 2px 12px}
+.brief{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:13px;margin-bottom:12px;min-width:0}
+.brief-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.brief-h b{font-size:12.5px;color:var(--gray);letter-spacing:.04em;flex:1}
+.brief-h button{flex:none;font-size:12.5px;font-weight:700;color:var(--navy);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.brief .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.brief .tg{font-size:12.5px;padding:3px 10px;white-space:normal}
+.brief h5{font-size:12.5px;font-weight:800;color:var(--gold);margin:10px 0 2px;letter-spacing:.02em}
+.brief h5:first-child{margin-top:0}
+.brief .tx{font-size:15px;line-height:1.65;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}
+.brief .say{margin-top:10px;background:#fdf8ec;border:1px solid var(--gold-l);border-radius:12px;padding:10px 12px}
+.brief .say small{display:block;font-size:11.5px;font-weight:800;color:#8a6a1f;margin-bottom:2px}
+.brief .say p{margin:0;font-size:16px;line-height:1.6;font-weight:700;color:var(--navy);overflow-wrap:anywhere}
+.brief .refline{margin-top:10px;font-size:12.5px;line-height:1.55;color:var(--gray);background:var(--soft);border-radius:8px;padding:7px 9px;white-space:pre-line;overflow-wrap:anywhere}
+.brief .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.brief .links a{display:inline-flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--navy);text-decoration:none;border:1px solid var(--navy);border-radius:999px;padding:7px 13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brief .none{font-size:13.5px;color:var(--gray)}
+.brief .edit{margin-top:12px;padding-top:4px;border-top:1px dashed var(--line)}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:10px}
+.tabs2 button{min-height:42px;border-radius:9px;font-size:14.5px;font-weight:700;color:var(--gray);background:transparent}
+.tabs2 button[aria-selected="true"]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(30,48,94,.14)}
+.rej-toggle{display:inline-block;font-size:12.5px;font-weight:700;color:var(--gray);background:transparent;text-decoration:underline;text-underline-offset:3px;padding:8px 2px 0}
+.sh-foot{display:grid;gap:8px;padding:10px 2px 2px;border-top:1px solid var(--line);margin-top:4px}
+.sh-foot .owner-row{font-size:13px}
+.sh-foot .owner-row select{padding:8px;font-size:13.5px}
+.sh-foot .btn.danger{width:auto;justify-self:start;padding:8px 12px;font-size:12.5px;border-radius:10px}
 .foot-note{text-align:center;font-size:11.5px;color:#9aa0ad;padding:8px 0 20px}
 /* ---------- 사장님 직접 입력(온보딩) 접수 ---------- */
 .ob-flag{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:700;color:#8a6a1f;background:#fbf3e2;border:1px solid #f0e2c0;border-radius:999px;padding:2px 8px}
@@ -397,6 +456,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
 </div>
 
 <script src="/team/filters.js"></script>
+<script src="/team/note.js"></script>
 <script>
 (function(){
   'use strict';
@@ -524,6 +584,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
 
   // 지역·업종은 버튼식 시트(TeamFilters, team/filters.js) — 목록이 바뀌면 버튼 글자만 다시 맞춘다
   var TF=window.TeamFilters;
+  var TN=window.TeamNote;   // 업체 메모 읽기 규칙(team/note.js)
   function buildValueFilters(){
     var rb=$('regionBtn'), cb=$('categoryBtn');
     if(!rb||!cb) return;
@@ -665,26 +726,24 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
       return;
     }
     var html=S.leads.map(function(l){
-      var last=l.last_log;
-      var memo='';
-      if(last){
-        var line=(last.reject_reason? '거절·보류: '+(last.action_type?last.action_type+' · ':'') : (last.action_type?last.action_type+' · ':'')+'')+
-                 (last.reject_reason|| last.content||'');
-        memo='<div class="memo">'+esc(line)+'</div>';
-      }else{
-        memo='<div class="memo quiet">'+(l.note?esc(l.note):'아직 기록 없음')+'</div>';
-      }
-      var nx=l.next_contact_at? '<div class="nextline'+((l.next_contact_at.slice(0,10)<todayStr())?' over':'')+'">다음 연락 '+esc(fmtDay(l.next_contact_at))+'</div>':'',
-          owner=l.owner? '담당 <b>'+esc(l.owner)+'</b>' : '<b>담당 없음</b>';
-      var tel=l.phone? '<a class="tel" href="tel:'+esc(l.phone.replace(/[^0-9+]/g,''))+'">📞 '+esc(l.phone)+'</a>' : '<span class="tel" style="background:#f1f2f4;color:#5B6476">번호 없음</span>';
+      var last=l.last_log, pn=TN.parseNote(l.note);
+      // 한 줄 핵심 요약: 메모의 '아까운 점:'(없으면 첫 줄). 메모가 없으면 마지막 상담 기록.
+      var lastLine=last? ((last.reject_reason?'거절·보류 · ':'')+(last.action_type?last.action_type+' · ':'')+(last.reject_reason||last.content||'')).replace(/\s+/g,' ') : '';
+      var sum=pn.summary? '<div class="sum">'+esc(pn.summary)+'</div>'
+        : (lastLine? '<div class="sum">'+esc(lastLine)+'</div>' : '<div class="sum quiet">아직 기록 없음</div>');
+      var lastHtml=(pn.summary&&lastLine)? '<div class="last">최근 · '+esc(lastLine)+'</div>':'';
       var obs=onboardForLead(l.id);
+      var tags=pn.badges.slice(0,4).map(function(b){ return '<span class="tg '+b.tone+'">'+esc(b.text)+'</span>'; }).join('')+
+        (l.next_contact_at? '<span class="tg '+((l.next_contact_at.slice(0,10)<todayStr())?'bad':'due')+'">다음 연락 '+esc(fmtDay(l.next_contact_at))+'</span>':'')+
+        (obs.length? '<span class="tg ob">📝 사장님 입력</span>':'')+
+        (hasAudit(l.id)? '<span class="tg ai">📄 진단표</span>':'');
+      var owner=l.owner? '담당 <b>'+esc(l.owner)+'</b>' : '<b>담당 없음</b>';
+      var tel=l.phone? '<a class="tel" href="tel:'+esc(l.phone.replace(/[^0-9+]/g,''))+'">📞 '+esc(l.phone)+'</a>' : '<span class="tel" style="background:#f1f2f4;color:#5B6476">번호 없음</span>';
       return '<article class="card" data-id="'+l.id+'">'+
         '<div class="r1"><h3>'+esc(l.name)+'</h3><span class="badge '+esc(stCls(l.status))+'">'+esc(l.status)+'</span></div>'+
         '<div class="meta">'+esc([l.category,l.region].filter(Boolean).join(' · ')||'업종·지역 미입력')+'</div>'+
-        (l.hours? '<div><span class="hours">⏰ '+esc(l.hours)+'</span></div>':'')+
-        ((obs.length||hasAudit(l.id))? '<div>'+(obs.length?'<span class="ob-flag">📝 사장님 입력 접수 · 사진 '+(obs[0].photo_count||0)+'장</span>':'')+
-          (hasAudit(l.id)?'<span class="ai-flag">📄 AI 진단표 있음</span>':'')+'</div>':'')+
-        nx+memo+
+        sum+lastHtml+
+        '<div class="tags">'+tags+'</div>'+
         '<div class="r2">'+tel+'<span class="owner'+(l.owner?'':' none')+'">'+owner+'</span><span class="cnt">로그 '+l.log_count+'</span></div>'+
       '</article>';
     }).join('');
@@ -701,7 +760,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
   function openLead(id){
     var lead=findLead(id);
     if(!lead) return;
-    S.open={lead:lead, logs:null, loading:true};
+    S.open={lead:lead, logs:null, loading:true, ui:{edit:false,tab:'',st:false,rej:false}};
     draft={act:'전화',content:'',reject:'',next:'',note:lead.note||''};
     renderSheet(false);     // 새 리드 열 때는 이전 DOM 입력값을 가져오지 않는다
     openSheet();
@@ -786,44 +845,83 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
       '</div>';
     }).join('');
 
+    var ui=S.open.ui||(S.open.ui={edit:false,tab:'',st:false,rej:false});
+    if(!ui.tab) ui.tab=editable?'log':'hist';
+    // 거절·보류 사유 칸: 지금 상태가 거절(보류)이거나 이미 적은 내용이 있을 때만 바로 보이고, 아니면 작은 토글로 접어 둔다.
+    var rejShow=ui.rej || /거절|보류/.test(lead.status||'') || !!(draft.reject||'').trim();
     var form=editable? (
-      '<div class="sect"><h4>상담 기록 남기기</h4>'+
+      '<div class="sect">'+
       '<div class="tag-line">'+S.actions.map(function(a){return '<button type="button" class="chip" data-act="'+esc(a)+'" aria-pressed="'+(a===draft.act?'true':'false')+'">'+esc(a)+'</button>';}).join('')+'</div>'+
       '<textarea class="input" id="logContent" placeholder="무슨 이야기를 했는지 (예: 원장님 부재, 내일 오전 재통화)">'+esc(draft.content)+'</textarea>'+
-      '<textarea class="input" id="logReject" style="margin-top:8px" placeholder="안 됐으면 왜 — 거절·보류 사유 (예: 예산 없음, 내년 3월 재접촉)">'+esc(draft.reject)+'</textarea>'+
-      '<div class="field" style="margin:8px 0 10px"><label for="logNext">다음 연락일 (선택)</label><input id="logNext" class="input" type="date" value="'+esc(draft.next)+'"></div>'+
+      '<div id="rejBox"'+(rejShow?'':' hidden')+'><textarea class="input" id="logReject" style="margin-top:8px" placeholder="안 됐으면 왜 — 거절·보류 사유 (예: 예산 없음, 내년 3월 재접촉)">'+esc(draft.reject)+'</textarea></div>'+
+      (rejShow?'':'<button type="button" class="rej-toggle" id="rejToggle">+ 거절/보류 사유 추가</button>')+
+      '<div class="field" style="margin:10px 0 10px"><label for="logNext">다음 연락일 (선택)</label><input id="logNext" class="input" type="date" value="'+esc(draft.next)+'"></div>'+
       '<button class="btn" id="logSave">기록 저장</button></div>'
-    ) : '';
-    var del=admin? '<div class="sect" style="border-color:#f0d8d4"><h4>관리자</h4><button class="btn danger" id="delBtn">이 업체 삭제</button></div>':'';
+    ) : '<div class="sect"><div style="font-size:13.5px;color:#8a6a1f;background:#fbf3e2;border-radius:8px;padding:9px 10px">내 담당 업체만 기록을 남길 수 있습니다</div></div>';
     var obs=onboardForLead(lead.id);
     var obSection=obs.length? '<div class="sect ob-sec"><h4>📝 사장님 직접 입력 (온보딩) '+obs.length+'건</h4>'+obs.map(function(s){ return obCardHtml(s,true); }).join('')+'</div>':'';
 
-    $('sheetBody').innerHTML=
-      '<div class="head"><h2>'+esc(lead.name)+'</h2><button class="iconbtn" id="sheetClose" type="button">✕</button></div>'+
-      '<div class="sub">'+esc([lead.category,lead.region].filter(Boolean).join(' · ')||'업종·지역 미입력')+' · 등록 '+esc(when(lead.created_at))+'</div>'+
-      '<div class="sect"><a class="call-big" href="tel:'+esc((lead.phone||'').replace(/[^0-9+]/g,''))+'">📞 '+esc(lead.phone||'번호 없음')+'</a>'+
-        (editable?'<div class="edit-hint">전화번호</div><div class="phone-edit"><input id="phoneInput" class="input" type="tel" inputmode="tel" maxlength="20" value="'+esc(lead.phone||'')+'" placeholder="전화번호 (예: 042-000-0000)" aria-label="전화번호"><button class="btn small" id="phoneSave" type="button">저장</button></div>':'')+
-        (editable?'<div class="edit-hint">영업시간</div><div class="phone-edit"><input id="hoursInput" class="input" maxlength="60" value="'+esc(lead.hours||'')+'" placeholder="예: 09:00~21:00 · 월-토 10:00~20:00" aria-label="영업시간"><button class="btn small" id="hoursSave" type="button">저장</button></div>':'')+
-        (!editable && lead.hours?'<div class="edit-hint">영업시간</div><div style="font-size:14px;color:#182033">⏰ '+esc(lead.hours)+'</div>':'')+
-        (editable?'<div class="edit-hint">업체 메모</div><div class="note-edit"><textarea id="noteInput" class="input" placeholder="업체 기본 메모 (예: 원장님 성향, 방문하기 좋은 시간대)" aria-label="업체 메모">'+esc(draft.note||'')+'</textarea><button class="btn small" id="noteSave" type="button">저장</button></div>':'')+
-        (!editable && lead.note?'<div style="font-size:13.5px;color:#5B6476;margin-top:10px">'+esc(lead.note)+'</div>':'')+'</div>'+
-      '<div class="sect"><h4>상태</h4><div class="tag-line" id="statusBtns">'+statusBtns+'</div>'+
-        (!editable?'<div style="font-size:12.5px;color:#8a6a1f;background:#fbf3e2;border-radius:8px;padding:7px 9px;margin-top:6px">내 담당 업체만 상태를 바꿀 수 있습니다</div>':'')+
-        next+'</div>'+
-      '<div class="sect"><h4>담당자</h4><div class="owner-row">'+ownerCtl+'</div></div>'+
-      obSection+
-      '<div class="sect"><h4>AI 무료 진단표</h4>'+
-        '<button class="btn '+(hasAudit(lead.id)?'ghost':'gold')+'" id="auditOpen" type="button">'+(hasAudit(lead.id)?'📄 AI 진단표 보기':'🔍 AI 진단표 만들기')+'</button>'+
-        '<div class="au-hint">ChatGPT에 이 업체를 실제로 물어보고 원장님께 보낼 링크·카톡 멘트를 만들어요. 한 번 만든 진단표는 다시 눌러도 추가 비용 없이 바로 열려요.</div></div>'+
-      form+
-      '<div class="sect"><h4>상담 이력 '+(S.open.loading?'':logs.length)+'</h4>'+timeline+'</div>'+
-      del+
-      '<div class="foot-note">서버 기록 · 새로고침해도 그대로 남습니다</div>';
+    // ---- 핵심 브리핑(읽기 전용): 메모를 소제목·뱃지로 나눠 보여 준다. 자유 메모는 그대로.
+    var pn=TN.parseNote(lead.note), briefBody='';
+    if(pn.badges.length) briefBody+='<div class="tags">'+pn.badges.map(function(b){return '<span class="tg '+b.tone+'">'+esc(b.text)+'</span>';}).join('')+'</div>';
+    if(pn.pain) briefBody+='<h5>아까운 점</h5><div class="tx">'+esc(pn.pain)+'</div>';
+    if(pn.poke) briefBody+='<h5>찔릴 곳</h5><div class="tx">'+esc(pn.poke)+'</div>';
+    if(pn.opener) briefBody+='<div class="say"><small>첫 한 마디 — 그대로 읽기</small><p>“'+esc(pn.opener)+'”</p></div>';
+    if(pn.rest) briefBody+=(pn.structured?'<h5>메모</h5>':'')+'<div class="tx">'+esc(pn.rest)+'</div>';
+    if(pn.ref) briefBody+='<div class="refline">ⓘ '+esc(pn.ref)+'</div>';
+    if(pn.links.length) briefBody+='<div class="links">'+pn.links.map(function(u,i){
+      return '<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+(i?esc(u.replace(/^https?:\/\//,'').split('/')[0]):'홈페이지 열기')+' ↗</a>';}).join('')+'</div>';
+    if(!briefBody) briefBody='<div class="none">아직 메모가 없습니다.'+(editable?' ✏️ 정보 수정에서 적어 두면 전화 전에 여기서 바로 읽을 수 있어요.':'')+'</div>';
+    var editBox=(editable&&ui.edit)? (
+      '<div class="edit">'+
+      '<div class="edit-hint">전화번호</div><div class="phone-edit"><input id="phoneInput" class="input" type="tel" inputmode="tel" maxlength="20" value="'+esc(lead.phone||'')+'" placeholder="전화번호 (예: 042-000-0000)" aria-label="전화번호"><button class="btn small" id="phoneSave" type="button">저장</button></div>'+
+      '<div class="edit-hint">영업시간</div><div class="phone-edit"><input id="hoursInput" class="input" maxlength="60" value="'+esc(lead.hours||'')+'" placeholder="예: 09:00~21:00 · 월-토 10:00~20:00" aria-label="영업시간"><button class="btn small" id="hoursSave" type="button">저장</button></div>'+
+      '<div class="edit-hint">업체 메모 <span style="font-weight:500">— 뱃지: / 아까운 점: / 찔릴 곳: / 첫 한 마디: / 참고: / 링크: 로 줄을 시작하면 위에 나눠 보여요</span></div>'+
+      '<div class="note-edit"><textarea id="noteInput" class="input" placeholder="뱃지: 홈페이지 ❌ | 블로그 ✅&#10;아까운 점: &#10;찔릴 곳: &#10;첫 한 마디: &#10;참고: &#10;링크: " aria-label="업체 메모">'+esc(draft.note||'')+'</textarea><button class="btn small" id="noteSave" type="button">저장</button></div>'+
+      '</div>') : '';
+    var telHref=(lead.phone||'').replace(/[^0-9+]/g,'');
+    var metaLine=[lead.category,lead.region,lead.phone].filter(Boolean).join(' · ')||'업종·지역 미입력';
+    var nextTop=nxd?'<span class="sh-next'+((String(nxd).slice(0,10)<todayStr())?' over':'')+'">다음 연락 '+esc(fmtDay(nxd))+'</span>':'';
 
+    $('sheetBody').innerHTML=
+      // 1) 헤더
+      '<div class="sh-top"><h2>'+esc(lead.name)+'</h2><button class="iconbtn" id="sheetClose" type="button" aria-label="닫기">✕</button></div>'+
+      '<div class="sh-meta">'+esc(metaLine)+'</div>'+
+      '<div class="sh-line"><button type="button" class="sh-status '+esc(stCls(lead.status))+'" id="stToggle"'+(editable?' aria-expanded="'+(ui.st?'true':'false')+'"':' disabled')+'>'+esc(lead.status||'상태 없음')+(editable?' ▾':'')+'</button>'+
+        (lead.hours?'<span class="sh-hours">⏰ '+esc(lead.hours)+'</span>':'')+nextTop+'</div>'+
+      ((editable&&ui.st)?'<div class="sh-stbox"><div class="tag-line" id="statusBtns">'+statusBtns+'</div></div>':'')+
+      // 2) 핵심 버튼 2개
+      '<div class="sh-cta">'+
+        (telHref?'<a class="cta call" href="tel:'+esc(telHref)+'">📞 전화 걸기</a>':'<span class="cta call off">📞 번호 없음</span>')+
+        '<button class="cta audit" id="auditOpen" type="button">'+(hasAudit(lead.id)?'📄 AI 진단표 보기':'🔍 AI 진단표 만들기')+'</button>'+
+      '</div>'+
+      '<div class="sh-hint">진단표는 ChatGPT·Gemini·Perplexity 3개 AI에 실제로 물어보고 원장님께 보낼 링크·카톡 멘트를 만들어요. 한 번 만든 진단표는 다시 눌러도 추가 비용 없이 바로 열려요.</div>'+
+      // 3) 핵심 브리핑
+      '<div class="brief"><div class="brief-h"><b>핵심 브리핑</b>'+(editable?'<button type="button" id="editToggle" aria-expanded="'+(ui.edit?'true':'false')+'">'+(ui.edit?'닫기':'✏️ 정보 수정')+'</button>':'')+'</div>'+
+        briefBody+editBox+'</div>'+
+      // 4) 탭
+      '<div class="tabs2" role="tablist"><button type="button" role="tab" data-tab="log" aria-selected="'+(ui.tab==='log'?'true':'false')+'">기록 남기기</button>'+
+        '<button type="button" role="tab" data-tab="hist" aria-selected="'+(ui.tab==='hist'?'true':'false')+'">이력 ('+(S.open.loading?'…':logs.length)+')</button></div>'+
+      '<div id="tabLog"'+(ui.tab==='log'?'':' hidden')+'>'+form+'</div>'+
+      '<div id="tabHist"'+(ui.tab==='hist'?'':' hidden')+'><div class="sect">'+timeline+'</div>'+obSection+'</div>'+
+      // 5) 푸터
+      '<div class="sh-foot"><div class="owner-row">'+ownerCtl+'</div>'+
+        (admin?'<button class="btn danger" id="delBtn" type="button">이 업체 삭제</button>':'')+'</div>'+
+      '<div class="foot-note">등록 '+esc(when(lead.created_at))+' · 서버 기록 · 새로고침해도 그대로 남습니다</div>';
+
+    if($('stToggle')&&editable) $('stToggle').onclick=function(){ ui.st=!ui.st; renderSheet(); };
+    if($('editToggle')) $('editToggle').onclick=function(){
+      if(ui.edit) captureDraft(); else draft.note=lead.note||'';
+      ui.edit=!ui.edit; renderSheet();
+    };
+    [].forEach.call($('sheetBody').querySelectorAll('[data-tab]'),function(b){
+      b.onclick=function(){ ui.tab=b.dataset.tab; renderSheet(); };
+    });
+    if($('rejToggle')) $('rejToggle').onclick=function(){ ui.rej=true; renderSheet(); var r=$('logReject'); if(r) r.focus(); };
     $('sheetClose').onclick=closeSheet;
     hydratePhotos($('sheetBody'));
     [].forEach.call($('sheetBody').querySelectorAll('[data-st]'),function(b){
-      b.onclick=function(){ if(!editable) return; patchLead(lead.id,{status:b.dataset.st},'상태를 바꿨습니다'); };
+      b.onclick=function(){ if(!editable) return; ui.st=false; patchLead(lead.id,{status:b.dataset.st},'상태를 바꿨습니다'); };
     });
     var ownerSel=$('ownerSel');
     if(ownerSel){ ownerSel.onchange=function(){ patchLead(lead.id,{owner:ownerSel.value},'담당자를 바꿨습니다'); };}
@@ -1137,7 +1235,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
       '<div class="field"><label for="auCat">업종</label><input id="auCat" class="input" maxlength="40" value="'+esc(v.category)+'" placeholder="예: 피아노학원" list="catList"></div>'+
       '<div class="au-q" id="auPreview"></div>'+
       '<button class="btn gold" id="auStart" type="button">🔍 진단 시작</button>'+
-      '<div class="au-hint">ChatGPT 웹 검색으로 질문 2개만 물어봐요(보통 30초~1분). 같은 업체를 다시 재는 건 24시간 뒤부터 돼요.</div>');
+      '<div class="au-hint">ChatGPT·Gemini·Perplexity에 질문 2개씩 물어봐요(보통 1분 안팎). 같은 업체를 다시 재는 건 24시간 뒤부터 돼요.</div>');
     var upd=function(){
       var n=$('auName').value.trim()||'상호', h=$('auHood').value.trim()||'동네', c=$('auCat').value.trim()||'업종';
       $('auPreview').innerHTML='물어볼 질문<br>① <b>“'+esc(h+' '+c+' 추천해줘')+'”</b><br>② <b>“'+esc(n+' 어떤 곳이야?')+'”</b>';
@@ -1166,13 +1264,14 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
   function auHandle(a){
     AU.audit=a;
     if(a.status==='running'){
-      auShow('<div class="au-spin"><i></i>ChatGPT에 물어보는 중… 보통 30초~1분</div>'+
+      auShow('<div class="au-spin"><i></i>AI에 물어보는 중… 보통 1분 안팎</div>'+
         '<div class="au-q">① <b>“'+esc((a.queries||[])[0]||'')+'”</b><br>② <b>“'+esc((a.queries||[])[1]||'')+'”</b></div>'+
         '<div class="au-hint">창을 닫아도 서버에서 계속 진행돼요. 나중에 다시 열면 결과가 보여요.</div>');
       AU.tries=0; auPoll(a.id); return;
     }
     if(a.status==='failed'){
       auShow('<div class="au-hint" style="color:#9a3b34;font-size:14px">측정이 실패했어요. 잠시 뒤 다시 해 주세요.</div>'+
+        (a.error?'<div class="au-hint" style="word-break:break-all">사유: '+esc(String(a.error).slice(0,200))+'</div>':'')+
         '<div class="au-actions"><button class="btn gold wide" id="auRetry" type="button">다시 시도</button></div>');
       $('auRetry').onclick=function(){ auRequest(false); }; return;
     }
