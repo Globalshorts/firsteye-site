@@ -84,13 +84,27 @@
 
   // ------------------------------------------------------------------ 첫 마디(오프닝) 후보 — 맞춤(업체 메모) / A / B / C
   var DIRECTOR = /학원|교습소|공부방|의원|병원|치과|한의원|클리닉|유치원|어린이집|미용|헤어|네일|피부|에스테틱|필라테스|요가|스튜디오/;
+  // 오프닝 {업종}: 업체의 category를 입으로 말하기 좋은 다섯 말(치과·한의원·학원·병원·업체)로 줄인다. 순서 중요(한의원→치과→학원→병원)
+  var INDUSTRY = [
+    [/한의원|한의|한방/, '한의원'],
+    [/치과/, '치과'],
+    [/학원|교습소|공부방|독서실/, '학원'],
+    [/병원|의원|클리닉/, '병원']
+  ];
+  function industryOf(category) {
+    var c = String(category || '');
+    for (var i = 0; i < INDUSTRY.length; i++) { if (INDUSTRY[i][0].test(c)) return INDUSTRY[i][1]; }
+    return '업체';
+  }
   function openers(lead, custom) {
-    var hon = DIRECTOR.test(String(lead.category || '')) ? '원장님' : '대표님';
+    var cat = String(lead.category || '');
+    var hon = DIRECTOR.test(cat) ? '원장님' : '대표님';
+    var ind = industryOf(cat);
     var list = [];
     if (custom) list.push({ id: 'custom', label: '맞춤', text: custom });
-    list.push({ id: 'A', label: 'A', text: '안녕하세요 ' + hon + ', 에오메이트입니다. AI 검색에 어떻게 나오시는지 무료로 확인해 드리려고 연락드렸습니다.' });
-    list.push({ id: 'B', label: 'B', text: '안녕하세요 ' + hon + ', 에오메이트입니다. 요즘 손님들이 ChatGPT에 먼저 물어본다는 얘기, 들어 보셨어요?' });
-    list.push({ id: 'C', label: 'C', text: '바쁘신데 죄송합니다, 에오메이트입니다. 무료 AI 진단표 안내인데 30초만 괜찮으실까요?' });
+    list.push({ id: 'A', label: 'A', text: hon + ', ' + ind + ' 이름이 AI에 안 뜨는 거 아셨어요? 에오메이트입니다, 30초만요.' });
+    list.push({ id: 'B', label: 'B', text: hon + ', 요즘 손님들이 AI에 ' + ind + ' 물어보는 거 느끼세요? 에오메이트입니다, 한 가지만 여쭤볼게요.' });
+    list.push({ id: 'C', label: 'C', text: hon + ', ' + ind + ' 홍보는 블로그만 해도 된다고 생각하시죠? 저는 좀 다르게 봐서 연락드렸어요, 에오메이트입니다.' });
     return list;
   }
   // 맞춤 문구가 있으면 그것부터. 없으면 A → B → C 를 통화마다 돌려 가며 기본으로(유형별 표본이 고르게 쌓이게)
