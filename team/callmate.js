@@ -87,13 +87,22 @@
   }
   function setState(text, cls) { var el = $('cmState'); if (el) { el.textContent = text; el.className = 'cm-state' + (cls ? ' ' + cls : ''); } }
   function note(text) { var el = $('cmNote'); if (el) el.textContent = text || ''; }
-  function showSuggest(m) {
+  function setText(id, text) { var el = $(id); if (el && el.textContent !== text) el.textContent = text; }   // 같은 글자면 건드리지 않는다(깜빡임 방지)
+  function sec(ms) { return (ms / 1000).toFixed(1) + '초'; }
+  // 추천 카드 — 글자가 오는 대로(suggest_part) 채우고, 완성본(suggest)으로 마무리한다. 지난 추천의 조각은 버린다.
+  function showSuggest(m, partial) {
     if (!$('cmAns')) return;
-    $('cmAns').textContent = m.answer || '';
-    $('cmQ').textContent = m.question || '';
-    $('cmSrc').textContent = m.end ? '정중히 마무리' : (m.source === 'quick' ? '추천 답변 · 빠른 응답' : '추천 답변 · AI');
-    $('cmMs').textContent = m.source === 'llm' && m.ms ? (m.ms / 1000).toFixed(1) + '초' : '';
-    $('cmCard').className = 'cm-card' + (m.end ? ' end' : '');
+    var seq = Number(m.seq) || 0;
+    if (seq && seq < C.seq) return;
+    if (seq) C.seq = seq;
+    setText('cmAns', m.answer || '');
+    setText('cmQ', m.question || '');
+    setText('cmSrc', m.end ? '정중히 마무리' : (m.source === 'quick' ? '추천 답변 · 빠른 응답' : '추천 답변 · AI'));
+    var t = '';
+    if (m.source === 'llm') t = partial ? (m.ttft_ms ? '첫 글자 ' + sec(m.ttft_ms) + ' …' : '') : ((m.ttft_ms ? '첫 글자 ' + sec(m.ttft_ms) + ' · ' : '') + (m.ms ? '완료 ' + sec(m.ms) : ''));
+    setText('cmMs', t);
+    var cls = 'cm-card' + (m.end ? ' end' : '');
+    if ($('cmCard').className !== cls) $('cmCard').className = cls;
   }
   function showCaption(m) {
     var who = m.who === 'me' ? 'me' : 'them';
@@ -141,7 +150,7 @@
     ensureDom();
     var quick = true;
     try { quick = localStorage.getItem('cm_quick') !== '0'; } catch (e) { /* 기본값 사용 */ }
-    C = { lead: lead, ctx: ctx, quick: quick, opener: ctx.opener || '', caps: [], live: { me: '', them: '' }, muted: false, ended: false, nodes: [], gate: {} };
+    C = { lead: lead, ctx: ctx, quick: quick, opener: ctx.opener || '', caps: [], live: { me: '', them: '' }, seq: 0, muted: false, ended: false, nodes: [], gate: {} };
     drawCall();
     $('cmModal').hidden = false;
     // 아이폰은 '누른 순간'에만 소리 장치를 켤 수 있어서 가장 먼저 한다
@@ -216,7 +225,8 @@
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.type === 'ready') { C.wsReady = true; if (!m.stt) note('받아쓰기를 쓸 수 없어 추천이 나오지 않아요. 통화는 그대로 하세요.'); }
       else if (m.type === 'transcript') showCaption(m);
-      else if (m.type === 'suggest') showSuggest(m);
+      else if (m.type === 'suggest_part') showSuggest(m, true);
+      else if (m.type === 'suggest') showSuggest(m, false);
       else if (m.type === 'notice' || m.type === 'error') note(m.message);
       else if (m.type === 'summary') { C.summary = m; if (C.onSummary) C.onSummary(); }
     };
