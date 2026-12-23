@@ -9,6 +9,7 @@
   var HANG_MS = 900;           // 말이 멈춘 뒤 이만큼 더 보내고(문장 끝 판정용) 전송을 멈춘다
   var VAD = { me: 0.016, them: 0.010 };   // 이 크기보다 작은 소리(무음·잡음)는 보내지 않는다
   var C = null;                // 진행 중인 통화 1건
+  var SIP_STOP = { timer: null, at: 0, ua: null, done: true, after: [] };   // SIP 소켓은 BYE/CANCEL 이 나갈 시간을 주고 닫는다
 
   function base() { return String(root.CALLMATE_URL || '').replace(/\/+$/, ''); }
   function enabled() { return /^https:\/\//.test(base()) || /^http:\/\/(127\.0\.0\.1|localhost)/.test(base()); }
@@ -259,8 +260,15 @@
     try { var AC = root.AudioContext || root.webkitAudioContext; C.actx = new AC(); if (C.actx.resume) C.actx.resume(); } catch (e) { C.actx = null; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fail('이 브라우저는 마이크를 쓸 수 없어요. 일반 전화 버튼을 써 주세요.');
     setState('마이크 확인 중…');
+    root.addEventListener('pagehide', onPageHide);
+    root.addEventListener('beforeunload', onPageHide);
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false })
-      .then(function (stream) { if (!C) { stopStream(stream); return; } C.local = stream; setState('연결 준비 중…'); return Promise.all([fetchToken(), loadJsSIP()]); },
+      .then(function (stream) {
+        if (!C) { stopStream(stream); return; }
+        C.local = stream;
+        if (!micLive()) throw new Error(MIC_DENIED);      // 트랙이 비었거나 live 가 아니면 ua.call() 까지 가지 않는다
+        setState('연결 준비 중…'); return Promise.all([fetchToken(), loadJsSIP()]);
+      },
             function () { throw new Error('마이크 사용을 허용해 주세요 (브라우저 주소창 왼쪽 설정)'); })
       .then(function (res) { if (res && C && !C.ended) dial(res[0]); })
       .catch(function (e) { fail(e.message || '연결하지 못했어요'); });
@@ -268,7 +276,14 @@
   }
 
   // ------------------------------------------------------------------ 발신(JsSIP)
+  var MIC_DENIED = '마이크 권한이 허용되지 않았어요. 다시 시도해 주세요.';
+  function micLive() {
+    var tracks = (C && C.local && C.local.getAudioTracks) ? C.local.getAudioTracks() : [];
+    for (var i = 0; i < tracks.length; i++) { if (tracks[i].readyState === 'live') return true; }
+    return false;
+  }
   function dial(tok) {
+    if (!micLive()) return fail(MIC_DENIED);            // 다이얼 직전 한 번 더 확인
     var p = jwtPayload(tok.token);
     if (!p || !p.ws_url || !p.sip_username || !p.realm) return fail('전화 회선 정보를 읽지 못했어요');
     var allowed = (p.allowed_caller_ids || []).map(function (n) { return String(n).replace(/[^0-9+]/g, ''); });
@@ -277,9 +292,11 @@
     try {
       C.ua = new J.UA({ sockets: [new J.WebSocketInterface(p.ws_url)], uri: 'sip:' + p.sip_username + '@' + p.realm, password: p.sip_password, register: false, session_timers: false });
     } catch (e) { return fail('전화 회선에 연결하지 못했어요'); }
+    beginSipStop(C.ua);
     var called = false;
     C.ua.on('connected', function () {
       if (called || !C || C.ended) return; called = true;
+      if (!micLive()) { fail(MIC_DENIED); return; }      // 통화 직전 트랙 live 재확인
       setState('신호 가는 중…');
       C.rtc = C.ua.call('sip:' + tok.to + '@' + p.realm, {
         mediaStream: C.local, mediaConstraints: { audio: true, video: false }, fromUserName: from,
@@ -287,8 +304,8 @@
         eventHandlers: {
           progress: function () { setState('신호 가는 중…'); },
           confirmed: onAnswered,
-          ended: function (e) { finish(cause(e)); },
-          failed: function (e) { finish(cause(e)); }
+          ended: function (e) { onRtcDone(); finish(cause(e)); },
+          failed: function (e) { onRtcDone(); finish(cause(e)); }
         }
       });
       var pc = C.rtc && C.rtc.connection;
@@ -389,20 +406,67 @@
   }
 
   // ------------------------------------------------------------------ 끝내기 → 요약 초안
+  // SIP 소켓(ua.stop)은 BYE/CANCEL 이 실제로 나갈 시간을 주고 닫는다: terminate 후 900ms(최대 1200ms), ended/failed 가 먼저 오면 250ms 뒤.
+  function beginSipStop(ua) {
+    if (SIP_STOP.timer) clearTimeout(SIP_STOP.timer);
+    SIP_STOP = { timer: null, at: 0, ua: ua, done: false, after: [] };
+  }
+  function armSipStop(at) {
+    if (SIP_STOP.done || !SIP_STOP.ua) return;
+    if (SIP_STOP.at && SIP_STOP.at <= at) return;        // 이미 더 이른 예약이 있으면 그대로
+    SIP_STOP.at = at;
+    if (SIP_STOP.timer) clearTimeout(SIP_STOP.timer);
+    SIP_STOP.timer = setTimeout(flushSipStop, Math.max(0, at - Date.now()));
+  }
+  function flushSipStop() {
+    if (SIP_STOP.done) return;
+    SIP_STOP.done = true;
+    if (SIP_STOP.timer) { clearTimeout(SIP_STOP.timer); SIP_STOP.timer = null; }
+    try { if (SIP_STOP.ua) SIP_STOP.ua.stop(); } catch (e) { /* 무시 */ }
+    var cbs = SIP_STOP.after; SIP_STOP.after = [];
+    cbs.forEach(function (f) { try { f(); } catch (e) { /* 무시 */ } });
+  }
+  function afterSipStop(fn) { if (SIP_STOP.done) fn(); else SIP_STOP.after.push(fn); }
+  function closePc() {
+    var pc = C && C.rtc && C.rtc.connection;
+    if (pc && pc.signalingState !== 'closed') { try { pc.close(); } catch (e) { /* 무시 */ } }   // 오디오 스트림 즉시 차단
+  }
+  function onRtcDone() {
+    closePc();
+    if (!SIP_STOP.done && SIP_STOP.ua) armSipStop(Date.now() + 250);   // BYE 교환 끝 → 250ms 뒤 SIP 소켓 닫기
+  }
+  function onPageHide() { if (C && !C.ended && C.rtc) hangup('화면 닫음'); }
   function hangup(why) {
     if (!C || C.ended) return;
-    try { if (C.rtc && !C.rtc.isEnded()) C.rtc.terminate(); } catch (e) { /* 이미 끝남 */ }
+    var rtc = C.rtc;
+    if (rtc && !rtc.isEnded()) {
+      C.byeAt = Date.now();
+      try { rtc.terminate(); C.byeSent = true; }
+      catch (e) { C.byeError = String((e && e.message) || e); try { if (root.console) root.console.warn('[callmate] BYE failed', e); } catch (e2) { /* 무시 */ } }
+      closePc();
+      if (C.local) stopStream(C.local);
+      armSipStop(C.byeAt + 900);          // BYE/CANCEL 이 나갈 시간을 주고 SIP 소켓을 닫는다(최대 1200ms 안)
+    } else {
+      flushSipStop();                     // 보낼 BYE 가 없으면 바로 닫는다
+    }
     finish(why);
   }
   function stopStream(s) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* 무시 */ } }
   function release() {
+    if (!C) return;
     if (C.timer) clearInterval(C.timer);
     C.nodes.forEach(function (n) { try { n.disconnect(); } catch (e) { /* 무시 */ } });
+    C.nodes = [];
     if (C.local) stopStream(C.local);
-    try { if (C.ua) C.ua.stop(); } catch (e) { /* 무시 */ }
+    C.local = null;
     try { if (C.actx && C.actx.close) C.actx.close(); } catch (e) { /* 무시 */ }
+    C.actx = null;
     try { if (C.wake) C.wake.release(); } catch (e) { /* 무시 */ }
+    C.wake = null;
     var au = $('cmAudio'); if (au) au.srcObject = null;
+    root.removeEventListener('pagehide', onPageHide);
+    root.removeEventListener('beforeunload', onPageHide);
+    if (!SIP_STOP.done && !C.byeAt) flushSipStop();   // 거는 중 실패·상대 종료처럼 보낼 BYE 가 없을 때만 즉시 닫는다
   }
   function fail(message) {
     if (!C) return;
@@ -428,7 +492,7 @@
         ? { result: '재통화', lines: ['(자동 요약을 받지 못했어요)', '통화 내용을 직접 적어 주세요', ''], next_contact: '', ai: false }
         : { result: '부재', lines: [why + ' — 연결되지 않았어요', '', ''], next_contact: '', ai: false });
       try { if (C.ws) C.ws.close(); } catch (e) { /* 무시 */ }
-      release();
+      afterSipStop(release);        // BYE/CANCEL 이 SIP 소켓으로 나갈 시간을 주고 정리한다(0ms 릴리스 레이스 제거)
       drawSummary(s, secs, why);
     };
     if (answered && C.ws && C.ws.readyState === 1) { C.onSummary = show; wsSend({ type: 'stop' }); setTimeout(show, 9000); }
@@ -461,6 +525,9 @@
   function close() {
     if (!C) return;
     if (!C.ended) { hangup('내가 끊음'); return; }
+    flushSipStop();                 // BYE 대기 중이어도 사용자가 닫으면 바로 정리(release 콜백 포함)
+    root.removeEventListener('pagehide', onPageHide);
+    root.removeEventListener('beforeunload', onPageHide);
     $('cmModal').hidden = true; $('cmBody').innerHTML = '';
     var ctx = C.ctx; C = null;
     if (ctx.onClose) ctx.onClose();
