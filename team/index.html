@@ -212,6 +212,8 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
 .sh-cta .call{background:var(--navy);color:var(--ivory)}
 .sh-cta .call.off{background:#eef0f4;color:var(--gray);pointer-events:none}
 .sh-cta .audit{background:#fff;color:#8a6a1f;border:1.5px solid var(--gold)}
+.cm-open{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 8px;width:100%;min-height:48px;margin:6px 0 4px;padding:6px 10px;border-radius:12px;background:#fff;border:1.5px solid var(--navy);color:var(--navy);font-size:15px;font-weight:800}
+.cm-open small{font-size:11.5px;font-weight:600;color:var(--gray)}
 .sh-hint{font-size:11.5px;color:#8b92a1;line-height:1.5;margin:0 2px 12px}
 .brief{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:13px;margin-bottom:12px;min-width:0}
 .brief-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -457,6 +459,9 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
 
 <script src="/team/filters.js"></script>
 <script src="/team/note.js"></script>
+<!-- 콜메이트(AI 코칭 통화): 코파일럿 서버 주소. 비어 있으면 버튼이 나오지 않는다. 예: https://copilot.aeomate.kr -->
+<script>window.CALLMATE_URL='';</script>
+<script src="/team/callmate.js"></script>
 <script>
 (function(){
   'use strict';
@@ -895,6 +900,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
         (telHref?'<a class="cta call" href="tel:'+esc(telHref)+'">📞 전화 걸기</a>':'<span class="cta call off">📞 번호 없음</span>')+
         '<button class="cta audit" id="auditOpen" type="button">'+(hasAudit(lead.id)?'📄 AI 진단표 보기':'🔍 AI 진단표 만들기')+'</button>'+
       '</div>'+
+      ((window.Callmate&&Callmate.enabled()&&telHref&&editable)?'<button type="button" class="cm-open" id="cmOpen">🎧 AI 코칭 통화 <small>앱 전환 없이 걸고, 추천 답변 보기</small></button>':'')+
       '<div class="sh-hint">진단표는 ChatGPT·Gemini·Perplexity 3개 AI에 실제로 물어보고 원장님께 보낼 링크·카톡 멘트를 만들어요. 한 번 만든 진단표는 다시 눌러도 추가 비용 없이 바로 열려요.</div>'+
       // 3) 핵심 브리핑
       '<div class="brief"><div class="brief-h"><b>핵심 브리핑</b>'+(editable?'<button type="button" id="editToggle" aria-expanded="'+(ui.edit?'true':'false')+'">'+(ui.edit?'닫기':'✏️ 정보 수정')+'</button>':'')+'</div>'+
@@ -909,6 +915,15 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
         (admin?'<button class="btn danger" id="delBtn" type="button">이 업체 삭제</button>':'')+'</div>'+
       '<div class="foot-note">등록 '+esc(when(lead.created_at))+' · 서버 기록 · 새로고침해도 그대로 남습니다</div>';
 
+    if($('cmOpen')) $('cmOpen').onclick=function(){
+      Callmate.open({id:lead.id,name:lead.name,phone:lead.phone}, {
+        token:S.token, opener:pn.opener, toast:toast,
+        saveLog:function(body){ return api('leads/'+lead.id+'/logs',{method:'POST',body:body}).then(function(d){
+          if(d&&d.lead){ var l=findLead(lead.id); if(l){ Object.keys(d.lead).forEach(function(k){ l[k]=d.lead[k]; }); applyFilters(); saveCache(); } }
+          return d; }); },
+        onClose:function(){ if(S.open && String(S.open.lead.id)===String(lead.id)) openLead(lead.id); }
+      });
+    };
     if($('stToggle')&&editable) $('stToggle').onclick=function(){ ui.st=!ui.st; renderSheet(); };
     if($('editToggle')) $('editToggle').onclick=function(){
       if(ui.edit) captureDraft(); else draft.note=lead.note||'';

@@ -1,0 +1,356 @@
+// 콜메이트(CALLMATE) — /team 안에서 바로 거는 AI 코칭 통화(2026-12-23, 1단계 MVP)
+// 브라우저(JsSIP) → 한국AI통신으로 발신, 양측 소리를 따로 코파일럿 서버로 보내 자막·추천 답변을 받는다.
+// window.CALLMATE_URL 이 비어 있으면 아무것도 하지 않는다(버튼도 안 보인다). 기존 tel: 전화 버튼과는 별개다.
+(function (root) {
+  'use strict';
+
+  var JSSIP_SRC = '/team/vendor/jssip-3.10.1.min.js';
+  var RATE = 16000;            // 서버(Deepgram)로 보내는 표본화 주파수
+  var HANG_MS = 900;           // 말이 멈춘 뒤 이만큼 더 보내고(문장 끝 판정용) 전송을 멈춘다
+  var VAD = { me: 0.016, them: 0.010 };   // 이 크기보다 작은 소리(무음·잡음)는 보내지 않는다
+  var C = null;                // 진행 중인 통화 1건
+
+  function base() { return String(root.CALLMATE_URL || '').replace(/\/+$/, ''); }
+  function enabled() { return /^https:\/\//.test(base()) || /^http:\/\/(127\.0\.0\.1|localhost)/.test(base()); }
+  function $(id) { return document.getElementById(id); }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  var CSS = '' +
+    '.cm{position:fixed;inset:0;z-index:80;background:rgba(24,32,51,.55);display:flex;align-items:flex-end;justify-content:center}' +
+    '.cm[hidden]{display:none}' +
+    '.cm-box{width:100%;max-width:640px;max-height:96dvh;overflow-y:auto;overflow-x:hidden;background:#FFFCF8;border-radius:18px 18px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}' +
+    '@media(min-width:760px){.cm{align-items:center}.cm-box{border-radius:18px}}' +
+    '.cm-top{display:flex;align-items:center;gap:10px;min-width:0}' +
+    '.cm-top h2{flex:1;min-width:0;font-size:17px;color:#1E305E;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.cm-state{flex:none;font-size:13px;font-weight:800;color:#8a6a1f;background:#fbf3e2;border-radius:999px;padding:4px 10px;font-variant-numeric:tabular-nums}' +
+    '.cm-state.on{color:#2b6a4c;background:#e7f4ed}.cm-state.bad{color:#9a3b34;background:#fcebea}' +
+    '.cm-card{background:#1E305E;color:#FFFCF8;border-radius:16px;padding:14px 15px;min-height:128px;min-width:0}' +
+    '.cm-card small{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#e7dcc4;letter-spacing:.03em;margin-bottom:4px}' +
+    '.cm-card small i{font-style:normal;margin-left:auto;font-weight:700;color:#b9c3dc}' +
+    '.cm-ans{font-size:21px;line-height:1.45;font-weight:800;overflow-wrap:anywhere;margin:0}' +
+    '.cm-q{font-size:17px;line-height:1.5;font-weight:700;color:#f3e6c6;overflow-wrap:anywhere;margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)}' +
+    '.cm-q:empty{display:none}' +
+    '.cm-card.end{background:#7c2f29}' +
+    '.cm-cap{background:#fff;border:1px solid #e7e2d8;border-radius:12px;padding:9px 11px;min-height:78px;font-size:14px;line-height:1.55;color:#182033;overflow-wrap:anywhere}' +
+    '.cm-cap div{margin:1px 0}.cm-cap b{font-size:11.5px;color:#8b92a1;margin-right:5px}.cm-cap .me{color:#8b92a1}.cm-cap .live{opacity:.6}' +
+    '.cm-cap:empty::before{content:"상대가 말하면 여기에 받아쓴 글이 나와요";color:#9aa0ad;font-size:13px}' +
+    '.cm-note{font-size:12.5px;line-height:1.5;color:#8a6a1f;background:#fbf3e2;border-radius:10px;padding:7px 10px}' +
+    '.cm-note:empty{display:none}' +
+    '.cm-ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}' +
+    '.cm-btn{min-height:52px;border-radius:14px;font-size:15.5px;font-weight:800;border:1px solid #e7e2d8;background:#fff;color:#1E305E}' +
+    '.cm-btn.hang{background:#b3392f;border-color:#b3392f;color:#fff}.cm-btn.on{background:#1E305E;color:#fff;border-color:#1E305E}' +
+    '.cm-btn.gold{background:#B08C42;border-color:#B08C42;color:#fff}.cm-btn:disabled{opacity:.5}' +
+    '.cm-opt{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5B6476}' +
+    '.cm-opt input{width:18px;height:18px;accent-color:#1E305E}' +
+    '.cm-fine{font-size:11.5px;line-height:1.5;color:#9aa0ad;text-align:center}' +
+    '.cm-sum h3{font-size:15px;color:#1E305E;margin:0 0 8px}' +
+    '.cm-res{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}' +
+    '.cm-res button{padding:8px 13px;border-radius:999px;border:1px solid #e7e2d8;background:#fff;font-size:13.5px;font-weight:700;color:#5B6476}' +
+    '.cm-res button[aria-pressed="true"]{background:#1E305E;border-color:#1E305E;color:#fff}' +
+    '.cm-sum textarea,.cm-sum input{width:100%;border:1px solid #e7e2d8;border-radius:12px;background:#fff;padding:11px 12px;font-size:16px;line-height:1.5;color:#182033;-webkit-appearance:none;appearance:none}' +
+    '.cm-sum textarea{min-height:118px;resize:vertical}.cm-sum input{height:48px;margin-top:4px}' +
+    '.cm-sum label{display:block;font-size:12.5px;font-weight:700;color:#5B6476;margin:10px 0 0}' +
+    '.cm-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px;margin-top:12px}';
+
+  function ensureDom() {
+    if ($('cmModal')) return;
+    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    var el = document.createElement('div');
+    el.className = 'cm'; el.id = 'cmModal'; el.hidden = true;
+    el.innerHTML = '<div class="cm-box" role="dialog" aria-modal="true" aria-label="AI 코칭 통화"><div id="cmBody"></div>' +
+      '<audio id="cmAudio" autoplay playsinline></audio></div>';
+    document.body.appendChild(el);
+  }
+
+  // ------------------------------------------------------------------ 화면
+  function drawCall() {
+    $('cmBody').innerHTML =
+      '<div style="display:flex;flex-direction:column;gap:10px">' +
+      '<div class="cm-top"><h2>' + esc(C.lead.name) + '</h2><span class="cm-state" id="cmState">준비 중…</span></div>' +
+      '<div class="cm-card" id="cmCard"><small><span id="cmSrc">첫 한 마디</span><i id="cmMs"></i></small>' +
+        '<p class="cm-ans" id="cmAns">' + esc(C.opener || '연결되면 인사부터 하세요. 상대가 말하면 추천 답변이 여기에 떠요.') + '</p><p class="cm-q" id="cmQ"></p></div>' +
+      '<div class="cm-cap" id="cmCap"></div>' +
+      '<div class="cm-note" id="cmNote"></div>' +
+      '<div class="cm-ctl"><button type="button" class="cm-btn" id="cmMute">🎙 음소거</button>' +
+        '<button type="button" class="cm-btn hang" id="cmHang">끊기</button></div>' +
+      '<label class="cm-opt"><input type="checkbox" id="cmQuick"' + (C.quick ? ' checked' : '') + '> 단골 반론은 AI 없이 바로 띄우기</label>' +
+      '<div class="cm-fine">이어폰을 끼고, 통화 중에는 화면을 켜 두세요. 통화 내용은 코칭용으로 실시간 받아쓰기만 하고 녹음·저장하지 않아요.</div>' +
+      '</div>';
+    $('cmMute').onclick = toggleMute;
+    $('cmHang').onclick = function () { hangup('내가 끊음'); };
+    $('cmQuick').onchange = function () {
+      C.quick = $('cmQuick').checked;
+      try { localStorage.setItem('cm_quick', C.quick ? '1' : '0'); } catch (e) { /* 저장 못 해도 무관 */ }
+      wsSend({ type: 'quick', on: C.quick });
+    };
+  }
+  function setState(text, cls) { var el = $('cmState'); if (el) { el.textContent = text; el.className = 'cm-state' + (cls ? ' ' + cls : ''); } }
+  function note(text) { var el = $('cmNote'); if (el) el.textContent = text || ''; }
+  function showSuggest(m) {
+    if (!$('cmAns')) return;
+    $('cmAns').textContent = m.answer || '';
+    $('cmQ').textContent = m.question || '';
+    $('cmSrc').textContent = m.end ? '정중히 마무리' : (m.source === 'quick' ? '추천 답변 · 빠른 응답' : '추천 답변 · AI');
+    $('cmMs').textContent = m.source === 'llm' && m.ms ? (m.ms / 1000).toFixed(1) + '초' : '';
+    $('cmCard').className = 'cm-card' + (m.end ? ' end' : '');
+  }
+  function showCaption(m) {
+    var who = m.who === 'me' ? 'me' : 'them';
+    if (m.final) { C.caps.push({ who: who, text: m.text }); C.live[who] = ''; if (C.caps.length > 3) C.caps.shift(); }
+    else C.live[who] = m.text;
+    var rows = C.caps.map(function (c) { return '<div class="' + c.who + '"><b>' + (c.who === 'me' ? '나' : '상대') + '</b>' + esc(c.text) + '</div>'; });
+    if (C.live.them) rows.push('<div class="them live"><b>상대</b>' + esc(C.live.them) + '</div>');
+    if ($('cmCap')) $('cmCap').innerHTML = rows.slice(-3).join('');
+  }
+  function tick() {
+    if (!C || !C.startedAt) return;
+    var s = Math.floor((Date.now() - C.startedAt) / 1000);
+    setState('통화 중 ' + pad(Math.floor(s / 60)) + ':' + pad(s % 60), 'on');
+  }
+
+  // ------------------------------------------------------------------ 준비: 마이크·토큰·JsSIP
+  function loadJsSIP() {
+    if (root.JsSIP) return Promise.resolve();
+    return new Promise(function (ok, fail) {
+      var s = document.createElement('script'); s.src = JSSIP_SRC; s.onload = function () { root.JsSIP ? ok() : fail(new Error('통화 모듈을 불러오지 못했어요')); };
+      s.onerror = function () { fail(new Error('통화 모듈을 불러오지 못했어요')); }; document.head.appendChild(s);
+    });
+  }
+  function jwtPayload(token) {
+    try {
+      var b = String(token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      return JSON.parse(decodeURIComponent(Array.prototype.map.call(atob(b), function (c) { return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2); }).join('')));
+    } catch (e) { return null; }
+  }
+  function fetchToken() {
+    return fetch(base() + '/copilot/sip-token', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Team-Token': C.ctx.token }, cache: 'no-store',
+      body: JSON.stringify({ lead_id: C.lead.id })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error(d.error || ('연결 준비 실패 (' + r.status + ')'));
+        return d;
+      });
+    }, function () { throw new Error('코파일럿 서버에 연결하지 못했어요'); });
+  }
+
+  function open(lead, ctx) {
+    if (!enabled() || C) return;
+    ensureDom();
+    var quick = true;
+    try { quick = localStorage.getItem('cm_quick') !== '0'; } catch (e) { /* 기본값 사용 */ }
+    C = { lead: lead, ctx: ctx, quick: quick, opener: ctx.opener || '', caps: [], live: { me: '', them: '' }, muted: false, ended: false, nodes: [], gate: {} };
+    drawCall();
+    $('cmModal').hidden = false;
+    // 아이폰은 '누른 순간'에만 소리 장치를 켤 수 있어서 가장 먼저 한다
+    try { var AC = root.AudioContext || root.webkitAudioContext; C.actx = new AC(); if (C.actx.resume) C.actx.resume(); } catch (e) { C.actx = null; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fail('이 브라우저는 마이크를 쓸 수 없어요. 일반 전화 버튼을 써 주세요.');
+    setState('마이크 확인 중…');
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false })
+      .then(function (stream) { if (!C) { stopStream(stream); return; } C.local = stream; setState('연결 준비 중…'); return Promise.all([fetchToken(), loadJsSIP()]); },
+            function () { throw new Error('마이크 사용을 허용해 주세요 (브라우저 주소창 왼쪽 설정)'); })
+      .then(function (res) { if (res && C && !C.ended) dial(res[0]); })
+      .catch(function (e) { fail(e.message || '연결하지 못했어요'); });
+    if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (l) { if (C) C.wake = l; else l.release(); }).catch(function () {});
+  }
+
+  // ------------------------------------------------------------------ 발신(JsSIP)
+  function dial(tok) {
+    var p = jwtPayload(tok.token);
+    if (!p || !p.ws_url || !p.sip_username || !p.realm) return fail('전화 회선 정보를 읽지 못했어요');
+    var allowed = (p.allowed_caller_ids || []).map(function (n) { return String(n).replace(/[^0-9+]/g, ''); });
+    var from = allowed.indexOf(tok.from_number) >= 0 ? tok.from_number : (allowed[0] || tok.from_number);
+    var J = root.JsSIP;
+    try {
+      C.ua = new J.UA({ sockets: [new J.WebSocketInterface(p.ws_url)], uri: 'sip:' + p.sip_username + '@' + p.realm, password: p.sip_password, register: false, session_timers: false });
+    } catch (e) { return fail('전화 회선에 연결하지 못했어요'); }
+    var called = false;
+    C.ua.on('connected', function () {
+      if (called || !C || C.ended) return; called = true;
+      setState('신호 가는 중…');
+      C.rtc = C.ua.call('sip:' + tok.to + '@' + p.realm, {
+        mediaStream: C.local, mediaConstraints: { audio: true, video: false }, fromUserName: from,
+        pcConfig: { iceServers: tok.ice_servers || [] },
+        eventHandlers: {
+          progress: function () { setState('신호 가는 중…'); },
+          confirmed: onAnswered,
+          ended: function (e) { finish(cause(e)); },
+          failed: function (e) { finish(cause(e)); }
+        }
+      });
+      var pc = C.rtc && C.rtc.connection;
+      if (pc) pc.addEventListener('track', function (ev) {
+        var stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
+        C.remote = stream; $('cmAudio').srcObject = stream;
+        var pl = $('cmAudio').play(); if (pl && pl.catch) pl.catch(function () {});
+        if (C.answered) startCapture();
+      });
+    });
+    C.ua.on('disconnected', function () { if (C && !C.answered && !C.ended) fail('전화 회선 연결이 끊겼어요'); });
+    C.ua.start();
+  }
+  function cause(e) {
+    var c = String((e && e.cause) || '');
+    if (/Busy/i.test(c)) return '통화 중';
+    if (/No Answer|Request Timeout|Unavailable/i.test(c)) return '받지 않음';
+    if (/Rejected|Not Found|Address Incomplete/i.test(c)) return '연결 안 됨';
+    if (/Canceled|Terminated|BYE/i.test(c)) return C && C.answered ? '통화 종료' : '취소';
+    return c || '통화 종료';
+  }
+  function onAnswered() {
+    if (!C || C.answered) return;
+    C.answered = true; C.startedAt = Date.now(); C.timer = setInterval(tick, 500); tick();
+    openStream();
+    startCapture();
+  }
+
+  // ------------------------------------------------------------------ 코파일럿 서버(WebSocket): 소리 보내고 자막·추천 받기
+  function openStream() {
+    try { C.ws = new WebSocket(base().replace(/^http/, 'ws') + '/copilot/stream'); } catch (e) { note('코칭 서버에 연결하지 못했어요. 통화는 계속됩니다.'); return; }
+    C.ws.binaryType = 'arraybuffer';
+    C.ws.onopen = function () { wsSend({ type: 'start', token: C.ctx.token, lead_id: C.lead.id, quick: C.quick }); };
+    C.ws.onmessage = function (ev) {
+      if (!C) return;
+      var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type === 'ready') { C.wsReady = true; if (!m.stt) note('받아쓰기를 쓸 수 없어 추천이 나오지 않아요. 통화는 그대로 하세요.'); }
+      else if (m.type === 'transcript') showCaption(m);
+      else if (m.type === 'suggest') showSuggest(m);
+      else if (m.type === 'notice' || m.type === 'error') note(m.message);
+      else if (m.type === 'summary') { C.summary = m; if (C.onSummary) C.onSummary(); }
+    };
+    C.ws.onclose = function () { if (C) { C.wsReady = false; if (!C.ended) note('코칭 연결이 끊겼어요. 통화는 계속됩니다.'); if (C.onSummary) C.onSummary(); } };
+  }
+  function wsSend(obj) { if (C && C.ws && C.ws.readyState === 1) { try { C.ws.send(JSON.stringify(obj)); } catch (e) { /* 끊김 */ } } }
+
+  function startCapture() {
+    if (!C || !C.actx || !C.local) return;
+    tap(C.local, 'me', 0);
+    if (C.remote) tap(C.remote, 'them', 1);   // 상대 소리가 나중에 오면 track 이벤트에서 다시 불러 준다
+  }
+  function tap(stream, who, ch) {
+    if (C.gate[who]) return;
+    var ctx = C.actx, src, proc, mute;
+    try {
+      src = ctx.createMediaStreamSource(stream); proc = ctx.createScriptProcessor(4096, 1, 1); mute = ctx.createGain(); mute.gain.value = 0;
+      src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+    } catch (e) { note('이 기기에서는 받아쓰기를 쓸 수 없어요. 통화는 계속됩니다.'); return; }
+    var g = C.gate[who] = { until: 0, on: false, prev: null };
+    var ratio = ctx.sampleRate / RATE;
+    proc.onaudioprocess = function (ev) {
+      if (!C || C.ended || !C.wsReady) return;
+      var input = ev.inputBuffer.getChannelData(0), n = Math.floor(input.length / ratio), out = new Int16Array(n), sum = 0, i, j, a, b, v;
+      for (i = 0; i < n; i++) {
+        a = Math.floor(i * ratio); b = Math.min(input.length, Math.floor((i + 1) * ratio)); v = 0;
+        for (j = a; j < b; j++) v += input[j];
+        v = b > a ? v / (b - a) : 0; sum += v * v;
+        out[i] = Math.max(-32768, Math.min(32767, v * 32767));
+      }
+      if (who === 'me' && C.muted) { g.prev = null; return; }
+      var now = Date.now(), loud = Math.sqrt(sum / Math.max(1, n)) > VAD[who];
+      if (loud) g.until = now + HANG_MS;
+      if (now < g.until) {
+        if (!g.on && g.prev) frame(ch, g.prev);     // 말머리가 잘리지 않게 직전 조각부터
+        g.on = true; frame(ch, out);
+      } else if (g.on) {
+        g.on = false; wsSend({ type: 'pause', who: who });
+      }
+      g.prev = out;
+    };
+    C.nodes.push(src, proc, mute);
+  }
+  function frame(ch, pcm) {
+    if (!C || !C.ws || C.ws.readyState !== 1) return;
+    var buf = new Uint8Array(1 + pcm.byteLength); buf[0] = ch; buf.set(new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength), 1);
+    try { C.ws.send(buf.buffer); } catch (e) { /* 끊김 */ }
+  }
+
+  function toggleMute() {
+    if (!C || !C.local) return;
+    C.muted = !C.muted;
+    C.local.getAudioTracks().forEach(function (t) { t.enabled = !C.muted; });
+    $('cmMute').textContent = C.muted ? '🔇 음소거 중' : '🎙 음소거';
+    $('cmMute').className = 'cm-btn' + (C.muted ? ' on' : '');
+  }
+
+  // ------------------------------------------------------------------ 끝내기 → 요약 초안
+  function hangup(why) {
+    if (!C || C.ended) return;
+    try { if (C.rtc && !C.rtc.isEnded()) C.rtc.terminate(); } catch (e) { /* 이미 끝남 */ }
+    finish(why);
+  }
+  function stopStream(s) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* 무시 */ } }
+  function release() {
+    if (C.timer) clearInterval(C.timer);
+    C.nodes.forEach(function (n) { try { n.disconnect(); } catch (e) { /* 무시 */ } });
+    if (C.local) stopStream(C.local);
+    try { if (C.ua) C.ua.stop(); } catch (e) { /* 무시 */ }
+    try { if (C.actx && C.actx.close) C.actx.close(); } catch (e) { /* 무시 */ }
+    try { if (C.wake) C.wake.release(); } catch (e) { /* 무시 */ }
+    var au = $('cmAudio'); if (au) au.srcObject = null;
+  }
+  function fail(message) {
+    if (!C) return;
+    C.ended = true; release();
+    setState('연결 실패', 'bad');
+    $('cmBody').innerHTML = '<div class="cm-top"><h2>' + esc(C.lead.name) + '</h2><span class="cm-state bad">연결 실패</span></div>' +
+      '<div class="cm-note" style="margin:10px 0">' + esc(message) + '</div>' +
+      '<div class="cm-fine" style="margin-bottom:10px">일반 📞 전화 걸기 버튼은 그대로 쓸 수 있어요.</div>' +
+      '<button type="button" class="cm-btn" id="cmClose" style="width:100%">닫기</button>';
+    $('cmClose').onclick = close;
+  }
+  function finish(why) {
+    if (!C || C.ended) return;
+    C.ended = true;
+    var secs = C.startedAt ? Math.round((Date.now() - C.startedAt) / 1000) : 0, answered = !!C.answered;
+    if (C.timer) clearInterval(C.timer);
+    setState(answered ? '정리 중…' : why, answered ? '' : 'bad');
+    if ($('cmHang')) $('cmHang').disabled = true;
+    var done = false;
+    var show = function () {
+      if (done || !C) return; done = true;
+      var s = C.summary || (answered
+        ? { result: '재통화', lines: ['(자동 요약을 받지 못했어요)', '통화 내용을 직접 적어 주세요', ''], next_contact: '', ai: false }
+        : { result: '부재', lines: [why + ' — 연결되지 않았어요', '', ''], next_contact: '', ai: false });
+      try { if (C.ws) C.ws.close(); } catch (e) { /* 무시 */ }
+      release();
+      drawSummary(s, secs, why);
+    };
+    if (answered && C.ws && C.ws.readyState === 1) { C.onSummary = show; wsSend({ type: 'stop' }); setTimeout(show, 9000); }
+    else show();
+  }
+  function drawSummary(s, secs, why) {
+    var results = ['관심', '재통화', '거절', '부재'], picked = results.indexOf(s.result) >= 0 ? s.result : '재통화';
+    var text = (s.lines || []).filter(Boolean).map(function (l) { return '· ' + l; }).join('\n');
+    $('cmBody').innerHTML = '<div class="cm-sum">' +
+      '<div class="cm-top" style="margin-bottom:10px"><h2>' + esc(C.lead.name) + '</h2><span class="cm-state">' + (secs ? '통화 ' + pad(Math.floor(secs / 60)) + ':' + pad(secs % 60) : esc(why)) + '</span></div>' +
+      '<h3>통화 정리 ' + (s.ai ? '(AI 초안 — 고쳐서 저장하세요)' : '') + '</h3>' +
+      '<div class="cm-res" id="cmRes">' + results.map(function (r) { return '<button type="button" data-r="' + r + '" aria-pressed="' + (r === picked) + '">' + r + '</button>'; }).join('') + '</div>' +
+      '<textarea id="cmText" aria-label="통화 요약">' + esc(text) + '</textarea>' +
+      '<label for="cmNext">다음 연락일 (선택)</label><input id="cmNext" type="date" value="' + esc(s.next_contact || '') + '">' +
+      '<div class="cm-row"><button type="button" class="cm-btn" id="cmClose">저장 안 함</button><button type="button" class="cm-btn gold" id="cmSave">CRM 이력에 저장</button></div>' +
+      '<div class="cm-fine" style="margin-top:8px">저장을 눌러야만 이력에 남아요. 받아쓴 원문은 저장되지 않아요.</div></div>';
+    [].forEach.call($('cmRes').querySelectorAll('button'), function (b) {
+      b.onclick = function () { picked = b.dataset.r; [].forEach.call($('cmRes').querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); };
+    });
+    $('cmClose').onclick = close;
+    $('cmSave').onclick = function () {
+      var body = $('cmText').value.trim();
+      if (!body) { C.ctx.toast('요약을 한 줄이라도 적어 주세요', true); return; }
+      $('cmSave').disabled = true;
+      var log = { action_type: '전화', content: '[AI 코칭 통화 · ' + picked + ']\n' + body, reject_reason: picked === '거절' ? body.split('\n')[0].replace(/^·\s*/, '') : '', next_action_at: picked === '거절' ? '' : ($('cmNext').value || '') };
+      Promise.resolve(C.ctx.saveLog(log)).then(function () { C.ctx.toast('이력에 저장했어요'); close(); },
+        function (e) { $('cmSave').disabled = false; C.ctx.toast((e && e.message) || '저장하지 못했어요', true); });
+    };
+  }
+  function close() {
+    if (!C) return;
+    if (!C.ended) { hangup('내가 끊음'); return; }
+    $('cmModal').hidden = true; $('cmBody').innerHTML = '';
+    var ctx = C.ctx; C = null;
+    if (ctx.onClose) ctx.onClose();
+  }
+
+  root.Callmate = { enabled: enabled, open: open, busy: function () { return !!C; } };
+})(window);
