@@ -916,7 +916,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
       '<div class="foot-note">등록 '+esc(when(lead.created_at))+' · 서버 기록 · 새로고침해도 그대로 남습니다</div>';
 
     if($('cmOpen')) $('cmOpen').onclick=function(){
-      Callmate.open({id:lead.id,name:lead.name,phone:lead.phone}, {
+      Callmate.open({id:lead.id,name:lead.name,phone:lead.phone,category:lead.category,note:lead.note}, {
         token:S.token, opener:pn.opener, toast:toast,
         saveLog:function(body){ return api('leads/'+lead.id+'/logs',{method:'POST',body:body}).then(function(d){
           if(d&&d.lead){ var l=findLead(lead.id); if(l){ Object.keys(d.lead).forEach(function(k){ l[k]=d.lead[k]; }); applyFilters(); saveCache(); } }

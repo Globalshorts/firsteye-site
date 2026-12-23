@@ -31,6 +31,14 @@
     '@media(prefers-reduced-motion:reduce){.cm-state.on .dot{animation:none}}' +
     '.cm-call{display:flex;flex-direction:column;gap:10px;min-height:calc(96dvh - 34px - env(safe-area-inset-bottom))}' +
     '.cm-goal{align-self:flex-start;max-width:100%;font-size:12px;font-weight:700;color:#5B6476;background:#f1ede4;border-radius:999px;padding:4px 11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.cm-ops{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;font-weight:700;color:#8b92a1;min-width:0}' +
+    '.cm-ops button{min-height:28px;padding:2px 10px;border-radius:999px;border:1px solid #e7e2d8;background:#fff;font-size:12px;font-weight:700;color:#5B6476}' +
+    '.cm-ops button[aria-pressed="true"]{background:#1E305E;border-color:#1E305E;color:#fff}' +
+    '.cm-ops.fixed button{display:none}.cm-ops.fixed button[aria-pressed="true"]{display:inline-block;pointer-events:none;background:#f1ede4;border-color:#f1ede4;color:#5B6476}' +
+    '.cm-meta{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;min-width:0}' +
+    '.cm-ov{font-size:11.5px;font-weight:800;color:#5a4300;background:#ffd95a;border-radius:999px;padding:3px 9px;white-space:nowrap}' +
+    '.cm-ov[hidden]{display:none}' +
+    '.cm-ov:not([hidden])~.cm-speed{display:none}' +      // 좁은 화면에서 넘치지 않게, 겹침 배지가 뜬 동안 속도 표시는 잠시 숨긴다
     '.cm-card{flex:1 1 auto;background:#1E305E;color:#fff;border-radius:18px;padding:16px 17px 18px;min-height:44dvh;min-width:0;display:flex;flex-direction:column}' +
     '.cm-row1{display:flex;align-items:center;gap:8px;margin-bottom:10px;min-height:24px}' +
     '.cm-pill{display:inline-flex;align-items:center;font-size:12px;font-weight:800;color:#3a2c08;background:#d9b962;border-radius:999px;padding:3px 10px;white-space:nowrap}' +
@@ -74,6 +82,34 @@
     '.cm-sum label{display:block;font-size:12.5px;font-weight:700;color:#5B6476;margin:10px 0 0}' +
     '.cm-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px;margin-top:12px}';
 
+  // ------------------------------------------------------------------ 첫 마디(오프닝) 후보 — 맞춤(업체 메모) / A / B / C
+  var DIRECTOR = /학원|교습소|공부방|의원|병원|치과|한의원|클리닉|유치원|어린이집|미용|헤어|네일|피부|에스테틱|필라테스|요가|스튜디오/;
+  function openers(lead, custom) {
+    var hon = DIRECTOR.test(String(lead.category || '')) ? '원장님' : '대표님';
+    var list = [];
+    if (custom) list.push({ id: 'custom', label: '맞춤', text: custom });
+    list.push({ id: 'A', label: 'A', text: '안녕하세요 ' + hon + ', 에오메이트입니다. AI 검색에 어떻게 나오시는지 무료로 확인해 드리려고 연락드렸습니다.' });
+    list.push({ id: 'B', label: 'B', text: '안녕하세요 ' + hon + ', 에오메이트입니다. 요즘 손님들이 ChatGPT에 먼저 물어본다는 얘기, 들어 보셨어요?' });
+    list.push({ id: 'C', label: 'C', text: '바쁘신데 죄송합니다, 에오메이트입니다. 무료 AI 진단표 안내인데 30초만 괜찮으실까요?' });
+    return list;
+  }
+  // 맞춤 문구가 있으면 그것부터. 없으면 A → B → C 를 통화마다 돌려 가며 기본으로(유형별 표본이 고르게 쌓이게)
+  function defaultOpener(list) {
+    if (list[0].id === 'custom') return 'custom';
+    var n = 0;
+    try { n = (parseInt(localStorage.getItem('cm_op_turn') || '0', 10) || 0) % 3; localStorage.setItem('cm_op_turn', String(n + 1)); } catch (e) { n = 0; }
+    return ['A', 'B', 'C'][n];
+  }
+  function pickOpener(id) {
+    if (!C) return;
+    var hit = C.openers.filter(function (o) { return o.id === id; })[0];
+    if (!hit) return;
+    C.openerId = id; C.opener = hit.text;
+    [].forEach.call(document.querySelectorAll('#cmOps button'), function (b) { b.setAttribute('aria-pressed', b.dataset.op === id ? 'true' : 'false'); });
+    if (!C.suggested) setText('cmAns', hit.text);        // 추천이 뜬 뒤에는 카드 문장을 건드리지 않는다
+    wsSend({ type: 'opener', id: id });
+  }
+
   function ensureDom() {
     if ($('cmModal')) return;
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -89,9 +125,10 @@
     $('cmBody').innerHTML =
       '<div class="cm-call">' +
       '<div class="cm-top"><h2>' + esc(C.lead.name) + '</h2><span class="cm-state" id="cmState"><i class="dot" aria-hidden="true"></i><span id="cmStateT">연결 중…</span></span></div>' +
-      '<div class="cm-goal">목표: 무료 진단표 문자 동의</div>' +
-      '<div class="cm-card" id="cmCard"><div class="cm-row1"><span class="cm-pill" id="cmSrc">① 지금 읽을 말</span><span class="cm-speed" id="cmMs"></span></div>' +
-        '<p class="cm-ans" id="cmAns">' + esc(C.opener || '연결되면 인사부터 하세요. 상대가 말하면 읽을 말이 여기에 떠요.') + '</p>' +
+      '<div class="cm-meta"><div class="cm-goal">목표: 무료 진단표 문자 동의</div>' +
+        '<div class="cm-ops" id="cmOps">오프닝 ·' + C.openers.map(function (o) { return '<button type="button" data-op="' + o.id + '" aria-pressed="' + (o.id === C.openerId) + '">' + o.label + '</button>'; }).join('') + '</div></div>' +
+      '<div class="cm-card" id="cmCard"><div class="cm-row1"><span class="cm-pill" id="cmSrc">① 지금 읽을 말</span><span class="cm-ov" id="cmOv" hidden>말 겹침 · 먼저 듣기</span><span class="cm-speed" id="cmMs"></span></div>' +
+        '<p class="cm-ans" id="cmAns">' + esc(C.opener) + '</p>' +
         '<div class="cm-qwrap" id="cmQWrap" hidden><span class="cm-pill">② 이어서 질문</span><p class="cm-q" id="cmQ"></p></div></div>' +
       '<div class="cm-cap" id="cmCap"></div>' +
       '<div class="cm-foot">' +
@@ -101,6 +138,7 @@
       '<div class="cm-ctl"><button type="button" class="cm-btn" id="cmMute">🎙 음소거</button>' +
         '<button type="button" class="cm-btn hang" id="cmHang">끊기</button></div>' +
       '</div></div>';
+    [].forEach.call(document.querySelectorAll('#cmOps button'), function (b) { b.onclick = function () { pickOpener(b.dataset.op); }; });
     $('cmMute').onclick = toggleMute;
     $('cmHang').onclick = function () { hangup('내가 끊음'); };
     $('cmQuick').onchange = function () {
@@ -125,6 +163,7 @@
     var seq = Number(m.seq) || 0;
     if (seq && seq < C.seq) return;
     if (seq) C.seq = seq;
+    if (!C.suggested) { C.suggested = true; var ops = $('cmOps'); if (ops) ops.className = 'cm-ops fixed'; }   // 첫 추천이 뜨면 오프닝 선택은 접는다
     setText('cmAns', m.answer || '');
     setText('cmQ', m.question || '');
     var qw = $('cmQWrap'), noQ = !(m.question || '');
@@ -189,7 +228,11 @@
     ensureDom();
     var quick = true;
     try { quick = localStorage.getItem('cm_quick') !== '0'; } catch (e) { /* 기본값 사용 */ }
-    C = { lead: lead, ctx: ctx, quick: quick, opener: ctx.opener || '', caps: [], live: { me: '', them: '' }, seq: 0, muted: false, ended: false, nodes: [], gate: {} };
+    // 업체 메모의 '첫 한 마디:' 를 바로 읽을 말로 채운다(넘겨받은 값이 없으면 메모에서 직접 읽는다)
+    var custom = String(ctx.opener || '').trim();
+    if (!custom && lead.note && root.TeamNote) { try { custom = root.TeamNote.parseNote(lead.note).opener || ''; } catch (e) { custom = ''; } }
+    var ops = openers(lead, custom), opId = defaultOpener(ops);
+    C = { lead: lead, ctx: ctx, quick: quick, openers: ops, openerId: opId, opener: ops.filter(function (o) { return o.id === opId; })[0].text, suggested: false, caps: [], live: { me: '', them: '' }, seq: 0, muted: false, ended: false, nodes: [], gate: {} };
     drawCall();
     $('cmModal').hidden = false;
     // 아이폰은 '누른 순간'에만 소리 장치를 켤 수 있어서 가장 먼저 한다
@@ -259,12 +302,13 @@
   function openStream() {
     try { C.ws = new WebSocket(base().replace(/^http/, 'ws') + '/copilot/stream'); } catch (e) { note('코칭 서버에 연결하지 못했어요. 통화는 계속됩니다.'); return; }
     C.ws.binaryType = 'arraybuffer';
-    C.ws.onopen = function () { wsSend({ type: 'start', token: C.ctx.token, lead_id: C.lead.id, quick: C.quick }); };
+    C.ws.onopen = function () { wsSend({ type: 'start', token: C.ctx.token, lead_id: C.lead.id, quick: C.quick, opener_id: C.openerId }); };
     C.ws.onmessage = function (ev) {
       if (!C) return;
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.type === 'ready') { C.wsReady = true; if (!m.stt) note('받아쓰기를 쓸 수 없어 추천이 나오지 않아요. 통화는 그대로 하세요.'); }
       else if (m.type === 'transcript') showCaption(m);
+      else if (m.type === 'overlap') { var ov = $('cmOv'); if (ov) ov.hidden = !m.on; }      // 배지만 켜고 끈다 — 카드 문장은 그대로
       else if (m.type === 'suggest_part') showSuggest(m, true);
       else if (m.type === 'suggest') showSuggest(m, false);
       else if (m.type === 'notice' || m.type === 'error') note(m.message);
