@@ -550,6 +550,9 @@
     '.cs-badge{flex:none;font-size:12px;font-weight:800;color:#fff;background:#1E305E;border-radius:999px;padding:4px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}' +
     '.cs-fix{flex:none;font-size:12px;font-weight:800;color:#8a6a1f;background:#fbf0cf;border-radius:999px;padding:4px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}' +
     '.cs-mini{flex:none;min-height:30px;padding:2px 10px;border-radius:999px;border:1px solid #e7e2d8;background:#fff;font-size:12px;font-weight:700;color:#5B6476}' +
+    '.cs-auto{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:2px 9px;border-radius:999px;border:1px solid #e7e2d8;background:#fff;font-size:12px;font-weight:800;color:#5B6476;white-space:nowrap;cursor:pointer;user-select:none}' +
+    '.cs-auto input{width:14px;height:14px;margin:0;accent-color:#1E305E;cursor:pointer}' +
+    '.cs-auto.on{background:#EAEFF7;border-color:#CBD7EC;color:#1E305E}' +
     '.cs-audit{flex:none;font-size:11.5px;color:#5B6476;background:#f5f1e9;border-radius:9px;padding:5px 9px;line-height:1.45;overflow-wrap:anywhere}' +
     '.cs-audit:empty{display:none}' +
     '.cs-card{flex:none;background:#1E305E;color:#fff;border-radius:16px;padding:12px 14px 14px;min-width:0}' +
@@ -575,11 +578,12 @@
     '.cs-who{flex:none;display:flex;border:1px solid #e7e2d8;border-radius:10px;overflow:hidden;background:#fff}' +
     '.cs-who button{padding:8px 9px;font-size:12.5px;font-weight:800;color:#5B6476;background:#fff}' +
     '.cs-who button[aria-pressed="true"]{background:#1E305E;color:#fff}' +
+    '.cs-who button:disabled{opacity:.4;cursor:default}' +
     '.cs-form input{flex:1;min-width:0;height:40px;border:1px solid #e7e2d8;border-radius:10px;background:#fff;padding:8px 10px;font-size:15px}' +
     '.cs-send{flex:none;height:40px;padding:0 12px;border-radius:10px;background:#B08C42;color:#fff;font-size:14px;font-weight:800}' +
     '.cs-note{flex:none;font-size:11.5px;line-height:1.4;color:#8a6a1f;background:#fbf3e2;border-radius:9px;padding:5px 9px;overflow-wrap:anywhere}' +
     '.cs-note:empty{display:none}' +
-    '@media(max-width:400px){.cs-ans{font-size:17.5px}.cs-chips button{font-size:11.5px;padding:5px 8px}.cs-who button{padding:8px 7px}.cs-form input{font-size:14px}.cs-mini{padding:2px 8px}}';
+    '@media(max-width:400px){.cs-ans{font-size:17.5px}.cs-chips button{font-size:11.5px;padding:5px 8px}.cs-who button{padding:8px 7px}.cs-form input{font-size:14px}.cs-mini{padding:2px 8px}.cs-auto{padding:2px 7px}}';
 
   function simEnsureDom() {
     if (!$('csStyle')) { var st = document.createElement('style'); st.id = 'csStyle'; st.textContent = SIM_CSS; document.head.appendChild(st); }
@@ -590,6 +594,7 @@
       '<div class="cs-box" role="dialog" aria-modal="true" aria-label="콜메이트 채팅 테스트">' +
         '<div class="cs-top"><h2 id="csName">업체</h2><button type="button" class="cs-mini" id="csClose">닫기</button></div>' +
         '<div class="cs-meta"><span class="cs-badge" id="csStage">S0 · 연결</span><span class="cs-fix" id="csFix">교체=0</span>' +
+          '<label class="cs-auto on" id="csAutoWrap" for="csAutoMe"><input type="checkbox" id="csAutoMe" checked>자동 [나]</label>' +
           '<button type="button" class="cs-mini" id="csReset">초기화</button></div>' +
         '<div class="cs-audit" id="csAudit"></div>' +
         '<div class="cs-card" id="csCard">' +
@@ -618,8 +623,19 @@
   function simSetSpeed(t) { setText('csSpeed', t || ''); }
   function simSetWho(who) {
     if (!SIM) return;
+    if (SIM.autoMe) who = 'them';            // 자동 [나]가 ON이면 입력은 항상 상대 말
     SIM.who = who === 'me' ? 'me' : 'them';
     [].forEach.call(document.querySelectorAll('#csModal .cs-who button'), function (b) { b.setAttribute('aria-pressed', b.dataset.who === SIM.who ? 'true' : 'false'); });
+    var inp = $('csInput'); if (inp) inp.placeholder = SIM.who === 'me' ? '나(내가 할 말) 입력…' : '상대 말 입력…';
+  }
+  function simSetAutoMe(on) {
+    if (!SIM) return;
+    SIM.autoMe = !!on;
+    try { localStorage.setItem('cs_autome', SIM.autoMe ? '1' : '0'); } catch (e) { /* 저장 못 해도 무관 */ }
+    var cb = $('csAutoMe'); if (cb && cb.checked !== SIM.autoMe) cb.checked = SIM.autoMe;
+    var wrap = $('csAutoWrap'); if (wrap) wrap.className = 'cs-auto' + (SIM.autoMe ? ' on' : '');
+    [].forEach.call(document.querySelectorAll('#csModal .cs-who button'), function (b) { b.disabled = SIM.autoMe; });
+    simSetWho(SIM.autoMe ? 'them' : SIM.who);
   }
   function simAppend(who, text) {
     var log = $('csLog'); if (!log) return;
@@ -642,17 +658,41 @@
       if (m.stage) simSetStage(m.stage);
       setText('csPill', m.end ? '정중히 마무리' : '① 지금 읽을 말');
       $('csCard').className = 'cs-card' + (m.end ? ' end' : '');
+      // 자동 [나]가 다음 상대 말 직전에 보낼 추천(답변 + 이어서 질문). 새 추천이 오면 덮어쓴다.
+      var pt = String(m.answer || '').replace(/\s+/g, ' ').trim(), pq = String(m.question || '').replace(/\s+/g, ' ').trim();
+      SIM.pending = { text: (pt + ' ' + pq).trim(), end: !!m.end };
     }
     if (typeof m.fixes === 'number') simSetFix(m.fixes);
     if (partial) simSetSpeed(m.source === 'quick' ? '0ms quick' : ((m.ttft_ms || m.ms || 0) + 'ms llm …'));
     else simSetSpeed((Number(m.ms) || 0) + 'ms ' + (m.source || ''));
   }
+  function simSayMe(text) {   // 자동 [나] — 말풍선을 먼저 그리고 say 전송(서버가 되돌려 주는 transcript echo 는 simOnMessage 가 걸러 낸다)
+    if (!SIM) return false;
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!t) return false;
+    SIM.opt.push(t);
+    simAppend('me', t);
+    simWsSend({ type: 'say', who: 'me', text: t });
+    return true;
+  }
   function simSendSay(who, text) {
     if (!SIM) return false;
-    var t = String(text == null ? '' : text).trim();
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
     if (!t) return false;
     if (!SIM.ready) { simNote('연결을 기다리는 중이에요…'); return false; }
-    simWsSend({ type: 'say', who: who === 'me' ? 'me' : 'them', text: t });
+    if (who === 'me') {                          // 수동 [나] — 직접 쓴 말은 직전 추천을 대신하므로 pending 비움
+      SIM.pending = null;
+      simWsSend({ type: 'say', who: 'me', text: t });
+      return true;
+    }
+    if (SIM.pending) {                           // 상대 말 직전에 직전 추천(아직 로그에 없는 것)을 자동 [나]로 먼저 보낸다
+      var p = SIM.pending; SIM.pending = null;
+      if (SIM.autoMe && p.text) {
+        simSayMe(p.text);
+        if (p.end) { simNote('마무리 인사를 [나]로 보냈어요. 계속하려면 초기화를 눌러 주세요.'); return true; }
+      }
+    }
+    simWsSend({ type: 'say', who: 'them', text: t });
     return true;
   }
   function simWsSend(obj) { if (SIM && SIM.ws && SIM.ws.readyState === 1) { try { SIM.ws.send(JSON.stringify(obj)); } catch (e) { /* 끊김 */ } } }
@@ -664,8 +704,11 @@
       simSetStage(m.stage || 'S0'); simSetFix(typeof m.fixes === 'number' ? m.fixes : 0);
       setText('csAudit', m.audit_summary ? 'AI 진단: ' + m.audit_summary : '');
       simNote('');
+      if (SIM.autoMe && SIM.greet) simSayMe(SIM.greet);     // 첫 오프닝 인사를 [나]로 자동 전송
     } else if (m.type === 'transcript') {
-      simAppend(m.who, m.text);
+      var et = String(m.text == null ? '' : m.text).replace(/\s+/g, ' ').trim();
+      if (m.who === 'me' && m.final && SIM.opt.length && SIM.opt[0] === et) SIM.opt.shift();   // 이미 그린 자동 [나] 말풍선의 echo
+      else simAppend(m.who, m.text);
     } else if (m.type === 'suggest_part') {
       simShowSuggest(m, true);
     } else if (m.type === 'suggest') {
@@ -684,11 +727,11 @@
   }
   function simReset() {
     if (!SIM) return;
-    SIM.ready = false; SIM.seq = 0;
+    SIM.ready = false; SIM.seq = 0; SIM.pending = null; SIM.opt = [];
     $('csLog').innerHTML = '';
     setText('csAns', '초기화했어요. 상대 말을 보내 주세요.'); setText('csQ', ''); $('csQWrap').hidden = true;
     setText('csSpeed', ''); setText('csPill', '① 지금 읽을 말'); $('csCard').className = 'cs-card';
-    simSetStage('S0'); simSetFix(0); simNote('초기화 중…');
+    simSetStage('S0'); simSetFix(0); simSetWho('them'); simNote('초기화 중…');
     simWsSend({ type: 'reset' });
   }
   function onSimPageHide() { if (SIM) simClose(); }
@@ -705,7 +748,10 @@
   function openSim(lead, ctx) {
     if (!enabled() || SIM) return;
     simEnsureDom();
-    SIM = { lead: lead, ctx: ctx || {}, ws: null, ready: false, stage: 'S0', fixes: 0, seq: 0, who: 'them', ended: false };
+    var autoMe = true;                     // 자동 [나] — 기본 ON
+    try { autoMe = localStorage.getItem('cs_autome') !== '0'; } catch (e) { /* 기본값 사용 */ }
+    SIM = { lead: lead, ctx: ctx || {}, ws: null, ready: false, stage: 'S0', fixes: 0, seq: 0, who: 'them', ended: false,
+            autoMe: autoMe, pending: null, opt: [], greet: greeting(lead) };
     setText('csName', lead.name || '업체');
     setText('csStage', 'S0 · 연결'); setText('csFix', '교체=0'); setText('csAudit', '');
     setText('csAns', '아래에서 상대 말을 보내면 추천이 여기에 나와요.');
@@ -714,6 +760,8 @@
     $('csChips').innerHTML = SIM_CHIPS.map(function (t) { return '<button type="button">' + esc(t) + '</button>'; }).join('');
     [].forEach.call($('csChips').querySelectorAll('button'), function (b) { b.onclick = function () { simSendSay('them', b.textContent); }; });
     [].forEach.call(document.querySelectorAll('#csModal .cs-who button'), function (b) { b.onclick = function () { simSetWho(b.dataset.who); }; });
+    $('csAutoMe').onchange = function () { simSetAutoMe($('csAutoMe').checked); };
+    simSetAutoMe(autoMe);
     simSetWho('them');
     $('csSend').onclick = function () { if (simSendSay(SIM ? SIM.who : 'them', $('csInput').value)) $('csInput').value = ''; };
     $('csInput').onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('csSend').onclick(); } };
