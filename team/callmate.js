@@ -85,7 +85,9 @@
     '.cm-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px;margin-top:12px}';
 
   // ------------------------------------------------------------------ 첫 마디(오프닝) 후보 — 맞춤(업체 메모) / A / B / C
-  var DIRECTOR = /학원|교습소|공부방|의원|병원|치과|한의원|클리닉|유치원|어린이집|미용|헤어|네일|피부|에스테틱|필라테스|요가|스튜디오/;
+  // 업종별 호칭 — 병원·치과·한의원·피부과·안과·의원·클리닉·학원·유치원 → 원장님, 세무·법무·노무·인테리어·건축·컨설팅·부동산 → 대표님, 그 밖(네일·미용·카페·식당·헬스·PT·공방·매장) → 사장님
+  var HONOR_DIRECTOR = /병원|의원|치과|한의원|한의|한방|클리닉|피부과|안과|이비인후과|정형외과|내과|외과|소아과|산부인과|비뇨기과|재활의학|정신건강|요양|학원|교습소|공부방|독서실|유치원|어린이집/;
+  var HONOR_REP = /세무|회계|법무|법률|변호사|노무|특허|감정평가|관세|컨설팅|인테리어|건설|건축|시공|제조|공장|부동산|공인중개/;
   // 오프닝 {업종}: 업체의 category를 입으로 말하기 좋은 다섯 말(치과·한의원·학원·병원·업체)로 줄인다. 순서 중요(한의원→치과→학원→병원)
   var INDUSTRY = [
     [/한의원|한의|한방/, '한의원'],
@@ -98,7 +100,12 @@
     for (var i = 0; i < INDUSTRY.length; i++) { if (INDUSTRY[i][0].test(c)) return INDUSTRY[i][1]; }
     return '업체';
   }
-  function honorOf(lead) { return DIRECTOR.test(String(lead.category || '')) ? '원장님' : '대표님'; }
+  function honorOf(lead) {
+    var c = String((lead && lead.category) || '');
+    if (HONOR_DIRECTOR.test(c)) return '원장님';
+    if (HONOR_REP.test(c)) return '대표님';
+    return '사장님';
+  }
   // ① 연결 직후 인사 + 통화 허락 — 담백하게, 쿠션어 없이
   function greeting(lead) {
     return honorOf(lead) + ', 안녕하세요. 에오메이트입니다. 잠시 통화 가능하실까요?';
@@ -551,7 +558,12 @@
 
   // ------------------------------------------------------------------ 💬 채팅 테스트(모의 상담) — 전화·Deepgram 없이 서버 /copilot/sim 으로 같은 흐름을 글로 돌린다
   var SIM = null;                // 진행 중인 채팅 테스트 1건
-  var SIM_CHIPS = ['여보세요? 누구세요?', '네, 말씀하세요', '어떻게 나와요?', '뭐 하는 곳인데요?', '인스타로 다 오는데요', '얼마예요?'];
+  var SIM_CHIPS = ['여보세요?', '네, 말씀하세요', '어떻게 나와요?', '뭐 하는 곳인데요?', '인스타로 다 오는데요', '얼마예요?'];
+  function simIsGreet(t) {          // 상대가 받으며 하는 첫 인사 — '여보세요?'·'네, 말씀하세요' 같은 말에만 [나] 업종별 오프닝이 나간다
+    var n = String(t || '').replace(/[\s?.,!~]+/g, '');
+    return /^(?:여보세요|여보셔요|여보세여|여보새요|안녕하세요|안녕하세여|안녕하십니까|네|예|넵|네네|예예)(?:말씀하세요|말씀하세여)?$/.test(n);
+  }
+  var SIM_HINT = "상대가 '여보세요?'라고 먼저 말하도록 입력해 보세요.";
   var SIM_STAGE = { S0: '연결', S1: '이유', S2: '확인', S3: '제안', S4: '확정', END: '마무리' };
   var SIM_CSS = '' +
     '.cs{position:fixed;inset:0;z-index:85;background:rgba(24,32,51,.55);display:flex;align-items:flex-end;justify-content:center}' +
@@ -724,6 +736,17 @@
       simWsSend({ type: 'say', who: 'me', text: t });
       return true;
     }
+    // 실제 전화처럼 — 상대가 첫 '여보세요?' 하고 받은 직후에 [나] 업종별 오프닝이 나간다(먼저 나가 있지 않는다)
+    if (SIM.greetPending) {
+      SIM.greetPending = false;
+      if (SIM.autoMe && SIM.greet && simIsGreet(t)) {
+        simWsSend({ type: 'say', who: 'them', text: t });
+        simSayMe(SIM.greet);
+        simNote('');
+        return true;
+      }
+      simNote('');
+    }
     // v4.3: 완성된 추천은 도착 즉시 자동 [나]로 이미 보냈으므로, 상대 말만 그대로 보낸다(중복 없음)
     simWsSend({ type: 'say', who: 'them', text: t });
     return true;
@@ -736,8 +759,7 @@
       if (m.lead_name) setText('csName', m.lead_name);
       simSetStage(m.stage || 'S0'); simSetFix(typeof m.fixes === 'number' ? m.fixes : 0);
       setText('csAudit', m.audit_summary ? 'AI 진단: ' + m.audit_summary : '');
-      simNote('');
-      if (SIM.autoMe && SIM.greet) simSayMe(SIM.greet);     // 첫 오프닝 인사를 [나]로 자동 전송
+      simNote(SIM.greetPending ? SIM_HINT : '');             // 빈 대화창으로 시작 — 상대가 '여보세요?' 하면 그때 [나] 오프닝
     } else if (m.type === 'transcript') {
       var et = String(m.text == null ? '' : m.text).replace(/\s+/g, ' ').trim();
       if (m.who === 'me' && m.final && SIM.opt.length && SIM.opt[0] === et) SIM.opt.shift();   // 이미 그린 자동 [나] 말풍선의 echo
@@ -762,7 +784,7 @@
   }
   function simReset() {
     if (!SIM) return;
-    SIM.ready = false; SIM.seq = 0; SIM.ans = 0; SIM.pending = null; SIM.opt = [];
+    SIM.ready = false; SIM.seq = 0; SIM.ans = 0; SIM.pending = null; SIM.opt = []; SIM.greetPending = true;
     $('csLog').innerHTML = '';
     var csAnsEl = $('csAns'); if (csAnsEl) csAnsEl.className = 'cs-ans';
     setText('csAns', '초기화했어요. 상대 말을 보내 주세요.'); setText('csQ', ''); $('csQWrap').hidden = true; $('csQ').hidden = false; $('csQEmpty').hidden = true;
@@ -787,7 +809,7 @@
     var autoMe = true;                     // 자동 [나] — 기본 ON
     try { autoMe = localStorage.getItem('cs_autome') !== '0'; } catch (e) { /* 기본값 사용 */ }
     SIM = { lead: lead, ctx: ctx || {}, ws: null, ready: false, stage: 'S0', fixes: 0, seq: 0, ans: 0, who: 'them', ended: false,
-            autoMe: autoMe, pending: null, opt: [], greet: greeting(lead) };
+            autoMe: autoMe, pending: null, opt: [], greet: greeting(lead), greetPending: true };
     setText('csName', lead.name || '업체');
     setText('csStage', 'S0 · 연결'); setText('csFix', '교체=0'); setText('csAudit', '');
     var csAnsInit = $('csAns'); if (csAnsInit) csAnsInit.className = 'cs-ans';
