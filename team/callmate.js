@@ -96,15 +96,21 @@
     for (var i = 0; i < INDUSTRY.length; i++) { if (INDUSTRY[i][0].test(c)) return INDUSTRY[i][1]; }
     return '업체';
   }
+  function honorOf(lead) { return DIRECTOR.test(String(lead.category || '')) ? '원장님' : '대표님'; }
+  // ① 연결 직후 인사 + 통화 허락 — 담백하게, 쿠션어 없이
+  function greeting(lead) {
+    return honorOf(lead) + ', 안녕하세요. 에오메이트입니다. 잠시 통화 가능하실까요?';
+  }
+  // ② 업무 얘기 꺼낼 때 — 쿠션어 + 브리핑 훅(맞춤은 '첫 한 마디' 앞에 쿠션어만 붙인다)
   function openers(lead, custom) {
     var cat = String(lead.category || '');
-    var hon = DIRECTOR.test(cat) ? '원장님' : '대표님';
+    var hon = honorOf(lead);
     var ind = industryOf(cat);
     var list = [];
-    if (custom) list.push({ id: 'custom', label: '맞춤', text: custom });
-    list.push({ id: 'A', label: 'A', text: hon + ', ' + ind + ' 이름이 AI에 안 뜨는 거 아셨어요? 에오메이트입니다, 30초만요.' });
-    list.push({ id: 'B', label: 'B', text: hon + ', 요즘 손님들이 AI에 ' + ind + ' 물어보는 거 느끼세요? 에오메이트입니다, 한 가지만 여쭤볼게요.' });
-    list.push({ id: 'C', label: 'C', text: hon + ', ' + ind + ' 홍보는 블로그만 해도 된다고 생각하시죠? 저는 좀 다르게 봐서 연락드렸어요, 에오메이트입니다.' });
+    if (custom) list.push({ id: 'custom', label: '맞춤', text: '제가 이런 걸 왜 여쭤보냐면요 — ' + custom });
+    list.push({ id: 'A', label: 'A', text: '혹시 ' + hon + ', ' + ind + ' 이름이 AI에 안 뜨는 거 아셨어요?' });
+    list.push({ id: 'B', label: 'B', text: '제가 이런 걸 왜 여쭤보냐면요 — 요즘 손님들이 AI에 ' + ind + ' 물어보는 거 느끼세요?' });
+    list.push({ id: 'C', label: 'C', text: '부담 없으시면 여쭤볼게요. ' + ind + ' 홍보는 블로그만 해도 된다고 생각하시죠? 저는 좀 다르게 봐서 연락드렸어요.' });
     return list;
   }
   // 맞춤 문구가 있으면 그것부터. 없으면 A → B → C 를 통화마다 돌려 가며 기본으로(유형별 표본이 고르게 쌓이게)
@@ -120,7 +126,7 @@
     if (!hit) return;
     C.openerId = id; C.opener = hit.text;
     [].forEach.call(document.querySelectorAll('#cmOps button'), function (b) { b.setAttribute('aria-pressed', b.dataset.op === id ? 'true' : 'false'); });
-    if (!C.suggested) setText('cmAns', hit.text);        // 추천이 뜬 뒤에는 카드 문장을 건드리지 않는다
+    if (!C.suggested) { var qw = $('cmQWrap'); if (qw) qw.hidden = false; setText('cmQ', hit.text); }   // ① 인사는 그대로, ② 업무 전환 문구만 바뀌다
     wsSend({ type: 'opener', id: id });
   }
 
@@ -142,8 +148,8 @@
       '<div class="cm-meta"><div class="cm-goal">목표: 무료 진단표 문자 동의</div>' +
         '<div class="cm-ops" id="cmOps">오프닝 ·' + C.openers.map(function (o) { return '<button type="button" data-op="' + o.id + '" aria-pressed="' + (o.id === C.openerId) + '">' + o.label + '</button>'; }).join('') + '</div></div>' +
       '<div class="cm-card" id="cmCard"><div class="cm-row1"><span class="cm-pill" id="cmSrc">① 지금 읽을 말</span><span class="cm-ov" id="cmOv" hidden>말 겹침 · 먼저 듣기</span><span class="cm-speed" id="cmMs"></span></div>' +
-        '<p class="cm-ans" id="cmAns">' + esc(C.opener) + '</p>' +
-        '<div class="cm-qwrap" id="cmQWrap" hidden><span class="cm-pill">② 이어서 질문</span><p class="cm-q" id="cmQ"></p></div></div>' +
+        '<p class="cm-ans" id="cmAns">' + esc(C.greet) + '</p>' +
+        '<div class="cm-qwrap" id="cmQWrap"><span class="cm-pill">② 이어서 질문</span><p class="cm-q" id="cmQ">' + esc(C.opener) + '</p></div></div>' +
       '<div class="cm-cap" id="cmCap"></div>' +
       '<div class="cm-foot">' +
       '<div class="cm-note" id="cmNote"></div>' +
@@ -246,7 +252,7 @@
     var custom = String(ctx.opener || '').trim();
     if (!custom && lead.note && root.TeamNote) { try { custom = root.TeamNote.parseNote(lead.note).opener || ''; } catch (e) { custom = ''; } }
     var ops = openers(lead, custom), opId = defaultOpener(ops);
-    C = { lead: lead, ctx: ctx, quick: quick, openers: ops, openerId: opId, opener: ops.filter(function (o) { return o.id === opId; })[0].text, suggested: false, caps: [], live: { me: '', them: '' }, seq: 0, muted: false, ended: false, nodes: [], gate: {} };
+    C = { lead: lead, ctx: ctx, quick: quick, openers: ops, openerId: opId, greet: greeting(lead), opener: ops.filter(function (o) { return o.id === opId; })[0].text, suggested: false, caps: [], live: { me: '', them: '' }, seq: 0, muted: false, ended: false, nodes: [], gate: {} };
     drawCall();
     $('cmModal').hidden = false;
     // 아이폰은 '누른 순간'에만 소리 장치를 켤 수 있어서 가장 먼저 한다
