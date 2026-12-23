@@ -46,6 +46,7 @@
     '.cm-speed{margin-left:auto;font-size:11.5px;font-weight:700;color:#dfe5f3;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}' +
     '.cm-speed:empty{display:none}' +
     '.cm-ans{font-size:22.5px;line-height:1.45;font-weight:800;color:#fff;overflow-wrap:anywhere;margin:0}' +
+    '.cm-ans.cm-bridge,.cs-ans.cm-bridge{opacity:.72;color:#c6cde0;font-weight:700}' +
     '.cm-qwrap{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}' +
     '.cm-qwrap[hidden]{display:none}' +
     '.cm-qwrap .cm-pill{font-size:11.5px;padding:2px 9px;margin-bottom:6px}' +
@@ -181,10 +182,11 @@
   // 추천 카드 — 글자가 오는 대로(suggest_part) 채우고, 완성본(suggest)으로 마무리한다. 지난 추천의 조각은 버린다.
   function showSuggest(m, partial) {
     if (!$('cmAns')) return;
-    var seq = Number(m.seq) || 0;
-    if (seq && seq < C.seq) return;
-    if (seq) C.seq = seq;
+    var rv = Number(m.req_version != null ? m.req_version : m.seq) || 0;
+    if (rv && rv < C.seq) return;                       // 지난 버전 메시지는 최신 화면을 덮지 않는다
+    if (rv) { C.seq = rv; C.ans = rv; }
     if (!C.suggested) { C.suggested = true; var ops = $('cmOps'); if (ops) ops.className = 'cm-ops fixed'; }   // 첫 추천이 뜨면 오프닝 선택은 접는다
+    var ansEl = $('cmAns'); if (ansEl && ansEl.className !== 'cm-ans') ansEl.className = 'cm-ans';   // 브리지 배지 즉시 교체
     setText('cmAns', m.answer || '');
     setText('cmQ', m.question || '');
     var qw = $('cmQWrap'), noQ = !(m.question || '');
@@ -199,6 +201,19 @@
     setText('cmMs', t);
     var cls = 'cm-card' + (m.end ? ' end' : '');
     if ($('cmCard').className !== cls) $('cmCard').className = cls;
+  }
+  // v6.1: 본 답변이 늦을 때 서버가 먼저 보내는 0.3초 리액션(bridge) — 화면에만 흐린 회색으로 먼저 띄운다(말풍선·say 아님)
+  function showBridge(m) {
+    if (!$('cmAns')) return;
+    var rv = Number(m.req_version != null ? m.req_version : m.seq) || 0;
+    if (rv && rv < C.seq) return;                       // 구버전 브리지 무시
+    if (rv && C.ans >= rv) return;                      // 이미 본 답변이 온 버전이면 브리지로 덮지 않는다
+    var t = String(m.text == null ? '' : m.text).trim();
+    if (!t) return;
+    if (rv) C.seq = rv;
+    setText('cmAns', t);
+    var el = $('cmAns'); if (el) el.className = 'cm-ans cm-bridge';
+    setText('cmMs', '');                               // 지난 답변 속도는 브리지 동안 치운다
   }
   function showCaption(m) {
     var who = m.who === 'me' ? 'me' : 'them';
@@ -253,7 +268,7 @@
     var custom = String(ctx.opener || '').trim();
     if (!custom && lead.note && root.TeamNote) { try { custom = root.TeamNote.parseNote(lead.note).opener || ''; } catch (e) { custom = ''; } }
     var ops = openers(lead, custom), opId = defaultOpener(ops);
-    C = { lead: lead, ctx: ctx, quick: quick, openers: ops, openerId: opId, greet: greeting(lead), opener: ops.filter(function (o) { return o.id === opId; })[0].text, suggested: false, caps: [], live: { me: '', them: '' }, seq: 0, muted: false, ended: false, nodes: [], gate: {} };
+    C = { lead: lead, ctx: ctx, quick: quick, openers: ops, openerId: opId, greet: greeting(lead), opener: ops.filter(function (o) { return o.id === opId; })[0].text, suggested: false, caps: [], live: { me: '', them: '' }, seq: 0, ans: 0, muted: false, ended: false, nodes: [], gate: {} };
     drawCall();
     $('cmModal').hidden = false;
     // 아이폰은 '누른 순간'에만 소리 장치를 켤 수 있어서 가장 먼저 한다
@@ -346,6 +361,7 @@
       if (m.type === 'ready') { C.wsReady = true; if (!m.stt) note('받아쓰기를 쓸 수 없어 추천이 나오지 않아요. 통화는 그대로 하세요.'); }
       else if (m.type === 'transcript') showCaption(m);
       else if (m.type === 'overlap') { var ov = $('cmOv'); if (ov) ov.hidden = !m.on; }      // 배지만 켜고 끈다 — 카드 문장은 그대로
+      else if (m.type === 'bridge') showBridge(m);
       else if (m.type === 'suggest_part') showSuggest(m, true);
       else if (m.type === 'suggest') showSuggest(m, false);
       else if (m.type === 'notice' || m.type === 'error') note(m.message);
@@ -562,6 +578,7 @@
     '.cs-speed{margin-left:auto;font-size:11.5px;font-weight:700;color:#dfe5f3;background:rgba(255,255,255,.14);border-radius:999px;padding:2px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}' +
     '.cs-speed:empty{display:none}' +
     '.cs-ans{font-size:19px;line-height:1.42;font-weight:800;color:#fff;overflow-wrap:anywhere;margin:0}' +
+    '.cs-ans.cm-bridge{opacity:.72;color:#c6cde0;font-weight:700}' +
     '.cs-qwrap{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18)}' +
     '.cs-qwrap[hidden]{display:none}' +
     '.cs-q{font-size:15.5px;line-height:1.45;font-weight:700;color:#f3e6c6;overflow-wrap:anywhere;margin:4px 0 0}' +
@@ -650,9 +667,10 @@
   }
   function simShowSuggest(m, partial) {
     if (!$('csAns') || !SIM) return;
-    var seq = Number(m.seq) || 0;
-    if (seq && seq < SIM.seq) return;
-    if (seq) SIM.seq = seq;
+    var rv = Number(m.req_version != null ? m.req_version : m.seq) || 0;
+    if (rv && rv < SIM.seq) return;                     // 지난 버전 메시지는 최신 화면을 덮지 않는다
+    if (rv) { SIM.seq = rv; SIM.ans = rv; }
+    var ansEl = $('csAns'); if (ansEl && ansEl.className !== 'cs-ans') ansEl.className = 'cs-ans';   // 브리지 배지 즉시 교체
     setText('csAns', m.answer || '');
     if (!partial) {
       var pt = String(m.answer || '').replace(/\s+/g, ' ').trim(), pq = String(m.question || '').replace(/\s+/g, ' ').trim();
@@ -673,6 +691,19 @@
     if (typeof m.fixes === 'number') simSetFix(m.fixes);
     if (partial) simSetSpeed(m.source === 'quick' ? '0ms quick' : ((m.ttft_ms || m.ms || 0) + 'ms llm …'));
     else simSetSpeed((Number(m.ms) || 0) + 'ms ' + (m.source || ''));
+  }
+  // v6.1: 채팅 테스트에서도 bridge 를 ① 칸에 흐린 회색으로 먼저 표시 — [나] 말풍선·say 에는 절대 넣지 않는다
+  function simShowBridge(m) {
+    if (!$('csAns') || !SIM) return;
+    var rv = Number(m.req_version != null ? m.req_version : m.seq) || 0;
+    if (rv && rv < SIM.seq) return;
+    if (rv && SIM.ans >= rv) return;
+    var t = String(m.text == null ? '' : m.text).trim();
+    if (!t) return;
+    if (rv) SIM.seq = rv;
+    setText('csAns', t);
+    var el = $('csAns'); if (el) el.className = 'cs-ans cm-bridge';
+    simSetSpeed('');
   }
   function simSayMe(text) {   // 자동 [나] — 말풍선을 먼저 그리고 say 전송(서버가 되돌려 주는 transcript echo 는 simOnMessage 가 걸러 낸다)
     if (!SIM) return false;
@@ -711,6 +742,8 @@
       var et = String(m.text == null ? '' : m.text).replace(/\s+/g, ' ').trim();
       if (m.who === 'me' && m.final && SIM.opt.length && SIM.opt[0] === et) SIM.opt.shift();   // 이미 그린 자동 [나] 말풍선의 echo
       else simAppend(m.who, m.text);
+    } else if (m.type === 'bridge') {
+      simShowBridge(m);
     } else if (m.type === 'suggest_part') {
       simShowSuggest(m, true);
     } else if (m.type === 'suggest') {
@@ -729,8 +762,9 @@
   }
   function simReset() {
     if (!SIM) return;
-    SIM.ready = false; SIM.seq = 0; SIM.pending = null; SIM.opt = [];
+    SIM.ready = false; SIM.seq = 0; SIM.ans = 0; SIM.pending = null; SIM.opt = [];
     $('csLog').innerHTML = '';
+    var csAnsEl = $('csAns'); if (csAnsEl) csAnsEl.className = 'cs-ans';
     setText('csAns', '초기화했어요. 상대 말을 보내 주세요.'); setText('csQ', ''); $('csQWrap').hidden = true; $('csQ').hidden = false; $('csQEmpty').hidden = true;
     setText('csSpeed', ''); setText('csPill', '① 지금 읽을 말'); $('csCard').className = 'cs-card';
     simSetStage('S0'); simSetFix(0); simSetWho('them'); simNote('초기화 중…');
@@ -752,10 +786,11 @@
     simEnsureDom();
     var autoMe = true;                     // 자동 [나] — 기본 ON
     try { autoMe = localStorage.getItem('cs_autome') !== '0'; } catch (e) { /* 기본값 사용 */ }
-    SIM = { lead: lead, ctx: ctx || {}, ws: null, ready: false, stage: 'S0', fixes: 0, seq: 0, who: 'them', ended: false,
+    SIM = { lead: lead, ctx: ctx || {}, ws: null, ready: false, stage: 'S0', fixes: 0, seq: 0, ans: 0, who: 'them', ended: false,
             autoMe: autoMe, pending: null, opt: [], greet: greeting(lead) };
     setText('csName', lead.name || '업체');
     setText('csStage', 'S0 · 연결'); setText('csFix', '교체=0'); setText('csAudit', '');
+    var csAnsInit = $('csAns'); if (csAnsInit) csAnsInit.className = 'cs-ans';
     setText('csAns', '아래에서 상대 말을 보내면 추천이 여기에 나와요.');
     setText('csQ', ''); setText('csSpeed', ''); setText('csPill', '① 지금 읽을 말'); setText('csNote', '연결 중…');
     $('csQWrap').hidden = true; $('csQ').hidden = false; $('csQEmpty').hidden = true; $('csLog').innerHTML = ''; $('csInput').value = ''; $('csCard').className = 'cs-card';
