@@ -533,5 +533,195 @@
     if (ctx.onClose) ctx.onClose();
   }
 
-  root.Callmate = { enabled: enabled, open: open, busy: function () { return !!C; } };
+  // ------------------------------------------------------------------ 💬 채팅 테스트(모의 상담) — 전화·Deepgram 없이 서버 /copilot/sim 으로 같은 흐름을 글로 돌린다
+  var SIM = null;                // 진행 중인 채팅 테스트 1건
+  var SIM_CHIPS = ['여보세요? 누구세요?', '네, 말씀하세요', '어떻게 나와요?', '뭐 하는 곳인데요?', '인스타로 다 오는데요', '얼마예요?'];
+  var SIM_STAGE = { S0: '연결', S1: '이유', S2: '확인', S3: '제안', S4: '확정', END: '마무리' };
+  var SIM_CSS = '' +
+    '.cs{position:fixed;inset:0;z-index:85;background:rgba(24,32,51,.55);display:flex;align-items:flex-end;justify-content:center}' +
+    '.cs[hidden]{display:none}' +
+    '.cs-box{width:100%;max-width:640px;height:min(96dvh,880px);overflow:hidden;background:#FFFCF8;border-radius:18px 18px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}' +
+    '@media(min-width:760px){.cs{align-items:center}.cs-box{border-radius:18px;height:min(90dvh,860px)}}' +
+    '.cs *{min-width:0}' +
+    '.cs-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}' +
+    '.cs-top h2{flex:1 1 110px;min-width:0;font-size:16.5px;color:#1E305E;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.cs-badge{flex:none;font-size:12px;font-weight:800;color:#fff;background:#1E305E;border-radius:999px;padding:4px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}' +
+    '.cs-fix{flex:none;font-size:12px;font-weight:800;color:#8a6a1f;background:#fbf0cf;border-radius:999px;padding:4px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}' +
+    '.cs-mini{flex:none;min-height:30px;padding:2px 10px;border-radius:999px;border:1px solid #e7e2d8;background:#fff;font-size:12px;font-weight:700;color:#5B6476}' +
+    '.cs-audit{flex:none;font-size:11.5px;color:#5B6476;background:#f5f1e9;border-radius:9px;padding:5px 9px;line-height:1.45;overflow-wrap:anywhere}' +
+    '.cs-audit:empty{display:none}' +
+    '.cs-card{flex:none;background:#1E305E;color:#fff;border-radius:16px;padding:12px 14px 14px;min-width:0}' +
+    '.cs-card.end{background:#7c2f29}' +
+    '.cs-row1{display:flex;align-items:center;gap:6px;margin-bottom:6px}' +
+    '.cs-pill{display:inline-flex;font-size:11.5px;font-weight:800;color:#3a2c08;background:#d9b962;border-radius:999px;padding:2px 9px;white-space:nowrap}' +
+    '.cs-speed{margin-left:auto;font-size:11.5px;font-weight:700;color:#dfe5f3;background:rgba(255,255,255,.14);border-radius:999px;padding:2px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}' +
+    '.cs-speed:empty{display:none}' +
+    '.cs-ans{font-size:19px;line-height:1.42;font-weight:800;color:#fff;overflow-wrap:anywhere;margin:0}' +
+    '.cs-qwrap{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18)}' +
+    '.cs-qwrap[hidden]{display:none}' +
+    '.cs-q{font-size:15.5px;line-height:1.45;font-weight:700;color:#f3e6c6;overflow-wrap:anywhere;margin:4px 0 0}' +
+    '.cs-log{flex:1 1 auto;min-height:70px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px 0;overscroll-behavior:contain}' +
+    '.cs-log:empty::before{content:"상대 말을 보내면 여기에 [나]·[상대] 대화가 쌓여요.";color:#9aa0ad;font-size:12.5px;padding:4px 2px}' +
+    '.cs-b{max-width:88%;display:flex;flex-direction:column;align-items:flex-start}' +
+    '.cs-b.me{align-self:flex-end;align-items:flex-end}' +
+    '.cs-b small{font-size:10.5px;font-weight:700;color:#9aa0ad;margin:0 6px 1px}' +
+    '.cs-b span{font-size:13.5px;line-height:1.45;color:#182033;background:#F1F2F4;border-radius:13px 13px 13px 4px;padding:6px 10px;overflow-wrap:anywhere}' +
+    '.cs-b.me span{background:#EAEFF7;border-radius:13px 13px 4px 13px}' +
+    '.cs-chips{flex:none;display:flex;flex-wrap:wrap;gap:5px}' +
+    '.cs-chips button{font-size:12px;font-weight:700;color:#1E305E;background:#fff;border:1px solid #d6d3ca;border-radius:999px;padding:5px 10px;line-height:1.3}' +
+    '.cs-form{flex:none;display:flex;align-items:center;gap:6px}' +
+    '.cs-who{flex:none;display:flex;border:1px solid #e7e2d8;border-radius:10px;overflow:hidden;background:#fff}' +
+    '.cs-who button{padding:8px 9px;font-size:12.5px;font-weight:800;color:#5B6476;background:#fff}' +
+    '.cs-who button[aria-pressed="true"]{background:#1E305E;color:#fff}' +
+    '.cs-form input{flex:1;min-width:0;height:40px;border:1px solid #e7e2d8;border-radius:10px;background:#fff;padding:8px 10px;font-size:15px}' +
+    '.cs-send{flex:none;height:40px;padding:0 12px;border-radius:10px;background:#B08C42;color:#fff;font-size:14px;font-weight:800}' +
+    '.cs-note{flex:none;font-size:11.5px;line-height:1.4;color:#8a6a1f;background:#fbf3e2;border-radius:9px;padding:5px 9px;overflow-wrap:anywhere}' +
+    '.cs-note:empty{display:none}' +
+    '@media(max-width:400px){.cs-ans{font-size:17.5px}.cs-chips button{font-size:11.5px;padding:5px 8px}.cs-who button{padding:8px 7px}.cs-form input{font-size:14px}.cs-mini{padding:2px 8px}}';
+
+  function simEnsureDom() {
+    if (!$('csStyle')) { var st = document.createElement('style'); st.id = 'csStyle'; st.textContent = SIM_CSS; document.head.appendChild(st); }
+    if ($('csModal')) return;
+    var el = document.createElement('div');
+    el.className = 'cs'; el.id = 'csModal'; el.hidden = true;
+    el.innerHTML =
+      '<div class="cs-box" role="dialog" aria-modal="true" aria-label="콜메이트 채팅 테스트">' +
+        '<div class="cs-top"><h2 id="csName">업체</h2>' +
+          '<span class="cs-badge" id="csStage">S0 · 연결</span><span class="cs-fix" id="csFix">교체=0</span>' +
+          '<button type="button" class="cs-mini" id="csReset">초기화</button>' +
+          '<button type="button" class="cs-mini" id="csClose">닫기</button></div>' +
+        '<div class="cs-audit" id="csAudit"></div>' +
+        '<div class="cs-card" id="csCard">' +
+          '<div class="cs-row1"><span class="cs-pill" id="csPill">① 지금 읽을 말</span><span class="cs-speed" id="csSpeed"></span></div>' +
+          '<p class="cs-ans" id="csAns">아래에서 상대 말을 보내면 추천이 여기에 나와요.</p>' +
+          '<div class="cs-qwrap" id="csQWrap" hidden><span class="cs-pill">② 이어서 질문</span><p class="cs-q" id="csQ"></p></div>' +
+        '</div>' +
+        '<div class="cs-log" id="csLog" aria-live="polite"></div>' +
+        '<div class="cs-chips" id="csChips"></div>' +
+        '<div class="cs-form">' +
+          '<div class="cs-who" role="group" aria-label="말하는 쪽"><button type="button" data-who="them" aria-pressed="true">상대</button><button type="button" data-who="me" aria-pressed="false">나</button></div>' +
+          '<input id="csInput" type="text" autocomplete="off" placeholder="상대 말을 입력하거나 칩을 누르세요" aria-label="대화 입력">' +
+          '<button type="button" class="cs-send" id="csSend">전송</button>' +
+        '</div>' +
+        '<div class="cs-note" id="csNote"></div>' +
+      '</div>';
+    document.body.appendChild(el);
+  }
+  function simNote(t) { setText('csNote', t || ''); }
+  function simSetStage(stage) {
+    if (SIM) SIM.stage = stage || 'S0';
+    var s = stage || 'S0';
+    setText('csStage', s + (SIM_STAGE[s] ? ' · ' + SIM_STAGE[s] : ''));
+  }
+  function simSetFix(n) { if (SIM) SIM.fixes = Number(n) || 0; setText('csFix', '교체=' + (Number(n) || 0)); }
+  function simSetSpeed(t) { setText('csSpeed', t || ''); }
+  function simSetWho(who) {
+    if (!SIM) return;
+    SIM.who = who === 'me' ? 'me' : 'them';
+    [].forEach.call(document.querySelectorAll('#csModal .cs-who button'), function (b) { b.setAttribute('aria-pressed', b.dataset.who === SIM.who ? 'true' : 'false'); });
+  }
+  function simAppend(who, text) {
+    var log = $('csLog'); if (!log) return;
+    var b = document.createElement('div');
+    b.className = 'cs-b ' + (who === 'me' ? 'me' : 'them');
+    var small = document.createElement('small'); small.textContent = who === 'me' ? '나' : '상대';
+    var span = document.createElement('span'); span.textContent = text || '';
+    b.appendChild(small); b.appendChild(span); log.appendChild(b);
+    log.scrollTop = log.scrollHeight;
+  }
+  function simShowSuggest(m, partial) {
+    if (!$('csAns') || !SIM) return;
+    var seq = Number(m.seq) || 0;
+    if (seq && seq < SIM.seq) return;
+    if (seq) SIM.seq = seq;
+    setText('csAns', m.answer || '');
+    if (!partial) {
+      setText('csQ', m.question || '');
+      $('csQWrap').hidden = !(m.question || '');
+      if (m.stage) simSetStage(m.stage);
+      setText('csPill', m.end ? '정중히 마무리' : '① 지금 읽을 말');
+      $('csCard').className = 'cs-card' + (m.end ? ' end' : '');
+    }
+    if (typeof m.fixes === 'number') simSetFix(m.fixes);
+    if (partial) simSetSpeed(m.source === 'quick' ? '0ms quick' : ((m.ttft_ms || m.ms || 0) + 'ms llm …'));
+    else simSetSpeed((Number(m.ms) || 0) + 'ms ' + (m.source || ''));
+  }
+  function simSendSay(who, text) {
+    if (!SIM) return false;
+    var t = String(text == null ? '' : text).trim();
+    if (!t) return false;
+    if (!SIM.ready) { simNote('연결을 기다리는 중이에요…'); return false; }
+    simWsSend({ type: 'say', who: who === 'me' ? 'me' : 'them', text: t });
+    return true;
+  }
+  function simWsSend(obj) { if (SIM && SIM.ws && SIM.ws.readyState === 1) { try { SIM.ws.send(JSON.stringify(obj)); } catch (e) { /* 끊김 */ } } }
+  function simOnMessage(m) {
+    if (!SIM) return;
+    if (m.type === 'ready') {
+      SIM.ready = true; SIM.seq = 0;
+      if (m.lead_name) setText('csName', m.lead_name);
+      simSetStage(m.stage || 'S0'); simSetFix(typeof m.fixes === 'number' ? m.fixes : 0);
+      setText('csAudit', m.audit_summary ? 'AI 진단: ' + m.audit_summary : '');
+      simNote('');
+    } else if (m.type === 'transcript') {
+      simAppend(m.who, m.text);
+    } else if (m.type === 'suggest_part') {
+      simShowSuggest(m, true);
+    } else if (m.type === 'suggest') {
+      simShowSuggest(m, false);
+    } else if (m.type === 'notice' || m.type === 'error') {
+      simNote(m.message || '문제가 생겼어요');
+    }
+  }
+  function simConnect() {
+    if (!SIM) return;
+    try { SIM.ws = new WebSocket(base().replace(/^http/, 'ws') + '/copilot/sim'); }
+    catch (e) { simNote('테스트 서버에 연결하지 못했어요'); return; }
+    SIM.ws.onopen = function () { simWsSend({ type: 'start', mode: 'sim', token: SIM.ctx.token || '', lead_id: SIM.lead.id }); };
+    SIM.ws.onmessage = function (ev) { if (!SIM) return; var m; try { m = JSON.parse(ev.data); } catch (e) { return; } simOnMessage(m); };
+    SIM.ws.onclose = function () { if (SIM && !SIM.ended) { SIM.ready = false; simNote('테스트 연결이 끊겼어요. 닫았다가 다시 열어 주세요.'); } };
+  }
+  function simReset() {
+    if (!SIM) return;
+    SIM.ready = false; SIM.seq = 0;
+    $('csLog').innerHTML = '';
+    setText('csAns', '초기화했어요. 상대 말을 보내 주세요.'); setText('csQ', ''); $('csQWrap').hidden = true;
+    setText('csSpeed', ''); setText('csPill', '① 지금 읽을 말'); $('csCard').className = 'cs-card';
+    simSetStage('S0'); simSetFix(0); simNote('초기화 중…');
+    simWsSend({ type: 'reset' });
+  }
+  function onSimPageHide() { if (SIM) simClose(); }
+  function simClose() {
+    if (!SIM) return;
+    SIM.ended = true;
+    simWsSend({ type: 'stop' });
+    try { if (SIM.ws) SIM.ws.close(); } catch (e) { /* 무시 */ }
+    root.removeEventListener('pagehide', onSimPageHide);
+    $('csModal').hidden = true;
+    var ctx = SIM.ctx; SIM = null;
+    if (ctx && ctx.onClose) ctx.onClose();
+  }
+  function openSim(lead, ctx) {
+    if (!enabled() || SIM) return;
+    simEnsureDom();
+    SIM = { lead: lead, ctx: ctx || {}, ws: null, ready: false, stage: 'S0', fixes: 0, seq: 0, who: 'them', ended: false };
+    setText('csName', lead.name || '업체');
+    setText('csStage', 'S0 · 연결'); setText('csFix', '교체=0'); setText('csAudit', '');
+    setText('csAns', '아래에서 상대 말을 보내면 추천이 여기에 나와요.');
+    setText('csQ', ''); setText('csSpeed', ''); setText('csPill', '① 지금 읽을 말'); setText('csNote', '연결 중…');
+    $('csQWrap').hidden = true; $('csLog').innerHTML = ''; $('csInput').value = ''; $('csCard').className = 'cs-card';
+    $('csChips').innerHTML = SIM_CHIPS.map(function (t) { return '<button type="button">' + esc(t) + '</button>'; }).join('');
+    [].forEach.call($('csChips').querySelectorAll('button'), function (b) { b.onclick = function () { simSendSay('them', b.textContent); }; });
+    [].forEach.call(document.querySelectorAll('#csModal .cs-who button'), function (b) { b.onclick = function () { simSetWho(b.dataset.who); }; });
+    simSetWho('them');
+    $('csSend').onclick = function () { if (simSendSay(SIM ? SIM.who : 'them', $('csInput').value)) $('csInput').value = ''; };
+    $('csInput').onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('csSend').onclick(); } };
+    $('csReset').onclick = simReset;
+    $('csClose').onclick = simClose;
+    $('csModal').hidden = false;
+    root.addEventListener('pagehide', onSimPageHide);
+    simConnect();
+  }
+
+  root.Callmate = { enabled: enabled, open: open, openSim: openSim, busy: function () { return !!C || !!SIM; } };
 })(window);
