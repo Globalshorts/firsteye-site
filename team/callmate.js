@@ -23,27 +23,48 @@
     '@media(min-width:760px){.cm{align-items:center}.cm-box{border-radius:18px}}' +
     '.cm-top{display:flex;align-items:center;gap:10px;min-width:0}' +
     '.cm-top h2{flex:1;min-width:0;font-size:17px;color:#1E305E;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-    '.cm-state{flex:none;font-size:13px;font-weight:800;color:#8a6a1f;background:#fbf3e2;border-radius:999px;padding:4px 10px;font-variant-numeric:tabular-nums}' +
-    '.cm-state.on{color:#2b6a4c;background:#e7f4ed}.cm-state.bad{color:#9a3b34;background:#fcebea}' +
-    '.cm-card{background:#1E305E;color:#FFFCF8;border-radius:16px;padding:14px 15px;min-height:128px;min-width:0}' +
-    '.cm-card small{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#e7dcc4;letter-spacing:.03em;margin-bottom:4px}' +
-    '.cm-card small i{font-style:normal;margin-left:auto;font-weight:700;color:#b9c3dc}' +
-    '.cm-ans{font-size:21px;line-height:1.45;font-weight:800;overflow-wrap:anywhere;margin:0}' +
-    '.cm-q{font-size:17px;line-height:1.5;font-weight:700;color:#f3e6c6;overflow-wrap:anywhere;margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)}' +
-    '.cm-q:empty{display:none}' +
+    '.cm-state{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#8a6a1f;background:#fbf0cf;border-radius:999px;padding:5px 11px;font-variant-numeric:tabular-nums}' +
+    '.cm-state .dot{display:none;width:8px;height:8px;border-radius:50%;background:#2f9e62}' +
+    '.cm-state.on{color:#2b6a4c;background:#e7f4ed}.cm-state.on .dot{display:inline-block;animation:cmPulse 1.6s ease-in-out infinite}' +
+    '.cm-state.bad{color:#9a3b34;background:#fcebea}' +
+    '@keyframes cmPulse{50%{opacity:.35}}' +
+    '@media(prefers-reduced-motion:reduce){.cm-state.on .dot{animation:none}}' +
+    '.cm-call{display:flex;flex-direction:column;gap:10px;min-height:calc(96dvh - 34px - env(safe-area-inset-bottom))}' +
+    '.cm-goal{align-self:flex-start;max-width:100%;font-size:12px;font-weight:700;color:#5B6476;background:#f1ede4;border-radius:999px;padding:4px 11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.cm-card{flex:1 1 auto;background:#1E305E;color:#fff;border-radius:18px;padding:16px 17px 18px;min-height:44dvh;min-width:0;display:flex;flex-direction:column}' +
+    '.cm-row1{display:flex;align-items:center;gap:8px;margin-bottom:10px;min-height:24px}' +
+    '.cm-pill{display:inline-flex;align-items:center;font-size:12px;font-weight:800;color:#3a2c08;background:#d9b962;border-radius:999px;padding:3px 10px;white-space:nowrap}' +
+    '.cm-speed{margin-left:auto;font-size:11.5px;font-weight:700;color:#dfe5f3;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}' +
+    '.cm-speed:empty{display:none}' +
+    '.cm-ans{font-size:22.5px;line-height:1.45;font-weight:800;color:#fff;overflow-wrap:anywhere;margin:0}' +
+    '.cm-qwrap{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}' +
+    '.cm-qwrap[hidden]{display:none}' +
+    '.cm-qwrap .cm-pill{font-size:11.5px;padding:2px 9px;margin-bottom:6px}' +
+    '.cm-q{font-size:17px;line-height:1.5;font-weight:700;color:#f3e6c6;overflow-wrap:anywhere;margin:0}' +
     '.cm-card.end{background:#7c2f29}' +
-    '.cm-cap{background:#fff;border:1px solid #e7e2d8;border-radius:12px;padding:9px 11px;min-height:78px;font-size:14px;line-height:1.55;color:#182033;overflow-wrap:anywhere}' +
-    '.cm-cap div{margin:1px 0}.cm-cap b{font-size:11.5px;color:#8b92a1;margin-right:5px}.cm-cap .me{color:#8b92a1}.cm-cap .live{opacity:.6}' +
-    '.cm-cap:empty::before{content:"상대가 말하면 여기에 받아쓴 글이 나와요";color:#9aa0ad;font-size:13px}' +
+    '.cm-cap{display:flex;flex-direction:column;gap:6px;min-height:64px;min-width:0}' +
+    '.cm-cap:empty::before{content:"상대가 말하면 여기에 받아쓴 글이 나와요";color:#9aa0ad;font-size:13px;padding:6px 2px}' +
+    '.cm-b{max-width:86%;min-width:0;display:flex;flex-direction:column;align-items:flex-start}' +
+    '.cm-b.me{align-self:flex-end;align-items:flex-end}' +
+    '.cm-b small{font-size:10.5px;font-weight:700;color:#9aa0ad;margin:0 6px 1px}' +
+    '.cm-b span{font-size:14px;line-height:1.5;color:#182033;background:#F1F2F4;border-radius:14px 14px 14px 4px;padding:7px 11px;overflow-wrap:anywhere}' +
+    '.cm-b.me span{background:#EAEFF7;border-radius:14px 14px 4px 14px}' +
+    '.cm-b.live{opacity:.65}' +
+    '.cm-foot{margin-top:auto;display:flex;flex-direction:column;gap:9px;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:#FFFCF8;padding:8px 0 calc(16px + env(safe-area-inset-bottom));margin-bottom:calc(-16px - env(safe-area-inset-bottom));z-index:1}' +
+    '@media(max-height:640px){.cm-card{min-height:34dvh;padding:13px 15px 14px}.cm-ans{font-size:21px}.cm-cap .cm-b:nth-last-child(n+3){display:none}}' +
     '.cm-note{font-size:12.5px;line-height:1.5;color:#8a6a1f;background:#fbf3e2;border-radius:10px;padding:7px 10px}' +
     '.cm-note:empty{display:none}' +
+    '.cm-sw{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#1E305E;padding:2px 2px}' +
+    '.cm-sw small{font-size:11.5px;font-weight:500;color:#8b92a1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.cm-sw input{-webkit-appearance:none;appearance:none;flex:none;margin:0 0 0 auto;width:48px;height:28px;border-radius:999px;background:#d7dbe3;position:relative;transition:background .18s;cursor:pointer}' +
+    '.cm-sw input::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}' +
+    '.cm-sw input:checked{background:#2f9e62}.cm-sw input:checked::after{transform:translateX(20px)}' +
+    '.cm-sw input:focus-visible{outline:2px solid #B08C42;outline-offset:2px}' +
     '.cm-ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}' +
     '.cm-btn{min-height:52px;border-radius:14px;font-size:15.5px;font-weight:800;border:1px solid #e7e2d8;background:#fff;color:#1E305E}' +
     '.cm-btn.hang{background:#b3392f;border-color:#b3392f;color:#fff}.cm-btn.on{background:#1E305E;color:#fff;border-color:#1E305E}' +
     '.cm-btn.gold{background:#B08C42;border-color:#B08C42;color:#fff}.cm-btn:disabled{opacity:.5}' +
-    '.cm-opt{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5B6476}' +
-    '.cm-opt input{width:18px;height:18px;accent-color:#1E305E}' +
-    '.cm-fine{font-size:11.5px;line-height:1.5;color:#9aa0ad;text-align:center}' +
+    '.cm-fine{font-size:11.5px;line-height:1.5;color:#9aa0ad;text-align:center}.cm-fine[hidden]{display:none}' +
     '.cm-sum h3{font-size:15px;color:#1E305E;margin:0 0 8px}' +
     '.cm-res{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}' +
     '.cm-res button{padding:8px 13px;border-radius:999px;border:1px solid #e7e2d8;background:#fff;font-size:13.5px;font-weight:700;color:#5B6476}' +
@@ -66,17 +87,20 @@
   // ------------------------------------------------------------------ 화면
   function drawCall() {
     $('cmBody').innerHTML =
-      '<div style="display:flex;flex-direction:column;gap:10px">' +
-      '<div class="cm-top"><h2>' + esc(C.lead.name) + '</h2><span class="cm-state" id="cmState">준비 중…</span></div>' +
-      '<div class="cm-card" id="cmCard"><small><span id="cmSrc">첫 한 마디</span><i id="cmMs"></i></small>' +
-        '<p class="cm-ans" id="cmAns">' + esc(C.opener || '연결되면 인사부터 하세요. 상대가 말하면 추천 답변이 여기에 떠요.') + '</p><p class="cm-q" id="cmQ"></p></div>' +
+      '<div class="cm-call">' +
+      '<div class="cm-top"><h2>' + esc(C.lead.name) + '</h2><span class="cm-state" id="cmState"><i class="dot" aria-hidden="true"></i><span id="cmStateT">연결 중…</span></span></div>' +
+      '<div class="cm-goal">목표: 무료 진단표 문자 동의</div>' +
+      '<div class="cm-card" id="cmCard"><div class="cm-row1"><span class="cm-pill" id="cmSrc">① 지금 읽을 말</span><span class="cm-speed" id="cmMs"></span></div>' +
+        '<p class="cm-ans" id="cmAns">' + esc(C.opener || '연결되면 인사부터 하세요. 상대가 말하면 읽을 말이 여기에 떠요.') + '</p>' +
+        '<div class="cm-qwrap" id="cmQWrap" hidden><span class="cm-pill">② 이어서 질문</span><p class="cm-q" id="cmQ"></p></div></div>' +
       '<div class="cm-cap" id="cmCap"></div>' +
+      '<div class="cm-foot">' +
       '<div class="cm-note" id="cmNote"></div>' +
+      '<div class="cm-fine" id="cmFine">이어폰을 끼고, 통화 중에는 화면을 켜 두세요. 통화 내용은 코칭용으로 실시간 받아쓰기만 하고 녹음·저장하지 않아요.</div>' +
+      '<label class="cm-sw" for="cmQuick">⚡ 빠른응답 <small>단골 반론은 바로 띄우기</small><input type="checkbox" role="switch" id="cmQuick"' + (C.quick ? ' checked' : '') + '></label>' +
       '<div class="cm-ctl"><button type="button" class="cm-btn" id="cmMute">🎙 음소거</button>' +
         '<button type="button" class="cm-btn hang" id="cmHang">끊기</button></div>' +
-      '<label class="cm-opt"><input type="checkbox" id="cmQuick"' + (C.quick ? ' checked' : '') + '> 단골 반론은 AI 없이 바로 띄우기</label>' +
-      '<div class="cm-fine">이어폰을 끼고, 통화 중에는 화면을 켜 두세요. 통화 내용은 코칭용으로 실시간 받아쓰기만 하고 녹음·저장하지 않아요.</div>' +
-      '</div>';
+      '</div></div>';
     $('cmMute').onclick = toggleMute;
     $('cmHang').onclick = function () { hangup('내가 끊음'); };
     $('cmQuick').onchange = function () {
@@ -85,7 +109,13 @@
       wsSend({ type: 'quick', on: C.quick });
     };
   }
-  function setState(text, cls) { var el = $('cmState'); if (el) { el.textContent = text; el.className = 'cm-state' + (cls ? ' ' + cls : ''); } }
+  function setState(text, cls) {
+    var el = $('cmState'), t = $('cmStateT');
+    if (!el) return;
+    if (t) setText('cmStateT', text); else el.textContent = text;
+    var c = 'cm-state' + (cls ? ' ' + cls : '');
+    if (el.className !== c) el.className = c;
+  }
   function note(text) { var el = $('cmNote'); if (el) el.textContent = text || ''; }
   function setText(id, text) { var el = $(id); if (el && el.textContent !== text) el.textContent = text; }   // 같은 글자면 건드리지 않는다(깜빡임 방지)
   function sec(ms) { return (ms / 1000).toFixed(1) + '초'; }
@@ -97,9 +127,15 @@
     if (seq) C.seq = seq;
     setText('cmAns', m.answer || '');
     setText('cmQ', m.question || '');
-    setText('cmSrc', m.end ? '정중히 마무리' : (m.source === 'quick' ? '추천 답변 · 빠른 응답' : '추천 답변 · AI'));
+    var qw = $('cmQWrap'), noQ = !(m.question || '');
+    if (qw && qw.hidden !== noQ) qw.hidden = noQ;          // 질문이 없으면 배지·구분선까지 숨긴다
+    setText('cmSrc', m.end ? '정중히 마무리' : '① 지금 읽을 말');
     var t = '';
-    if (m.source === 'llm') t = partial ? (m.ttft_ms ? '첫 글자 ' + sec(m.ttft_ms) + ' …' : '') : ((m.ttft_ms ? '첫 글자 ' + sec(m.ttft_ms) + ' · ' : '') + (m.ms ? '완료 ' + sec(m.ms) : ''));
+    if (m.source === 'quick') t = '⚡ 바로';
+    else if (m.source === 'llm') {
+      if (partial) t = m.ttft_ms ? '첫 ' + sec(m.ttft_ms) + ' …' : '';
+      else t = (m.ttft_ms && m.ms && m.ttft_ms < m.ms) ? '첫 ' + sec(m.ttft_ms) + ' · 완료 ' + sec(m.ms) : (m.ms ? sec(m.ms) : '');
+    }
     setText('cmMs', t);
     var cls = 'cm-card' + (m.end ? ' end' : '');
     if ($('cmCard').className !== cls) $('cmCard').className = cls;
@@ -108,14 +144,17 @@
     var who = m.who === 'me' ? 'me' : 'them';
     if (m.final) { C.caps.push({ who: who, text: m.text }); C.live[who] = ''; if (C.caps.length > 3) C.caps.shift(); }
     else C.live[who] = m.text;
-    var rows = C.caps.map(function (c) { return '<div class="' + c.who + '"><b>' + (c.who === 'me' ? '나' : '상대') + '</b>' + esc(c.text) + '</div>'; });
-    if (C.live.them) rows.push('<div class="them live"><b>상대</b>' + esc(C.live.them) + '</div>');
+    var bubble = function (who, text, live) {
+      return '<div class="cm-b ' + who + (live ? ' live' : '') + '"><small>' + (who === 'me' ? '나' : '상대') + '</small><span>' + esc(text) + '</span></div>';
+    };
+    var rows = C.caps.map(function (c) { return bubble(c.who, c.text, false); });
+    if (C.live.them) rows.push(bubble('them', C.live.them, true));
     if ($('cmCap')) $('cmCap').innerHTML = rows.slice(-3).join('');
   }
   function tick() {
     if (!C || !C.startedAt) return;
     var s = Math.floor((Date.now() - C.startedAt) / 1000);
-    setState('통화 중 ' + pad(Math.floor(s / 60)) + ':' + pad(s % 60), 'on');
+    setState(pad(Math.floor(s / 60)) + ':' + pad(s % 60), 'on');
   }
 
   // ------------------------------------------------------------------ 준비: 마이크·토큰·JsSIP
@@ -211,6 +250,7 @@
   function onAnswered() {
     if (!C || C.answered) return;
     C.answered = true; C.startedAt = Date.now(); C.timer = setInterval(tick, 500); tick();
+    if ($('cmFine')) $('cmFine').hidden = true;      // 연결되면 안내 문구는 접는다(알림은 cmNote 로만)
     openStream();
     startCapture();
   }
