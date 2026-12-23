@@ -565,6 +565,8 @@
     '.cs-qwrap{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18)}' +
     '.cs-qwrap[hidden]{display:none}' +
     '.cs-q{font-size:15.5px;line-height:1.45;font-weight:700;color:#f3e6c6;overflow-wrap:anywhere;margin:4px 0 0}' +
+    '.cs-q-empty{font-size:12.5px;line-height:1.4;font-weight:600;color:#9aa6bf;margin:4px 0 0}' +
+    '.cs-q-empty[hidden]{display:none}' +
     '.cs-log{flex:1 1 auto;min-height:70px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px 0;overscroll-behavior:contain}' +
     '.cs-log:empty::before{content:"상대 말을 보내면 여기에 [나]·[상대] 대화가 쌓여요.";color:#9aa0ad;font-size:12.5px;padding:4px 2px}' +
     '.cs-b{max-width:88%;display:flex;flex-direction:column;align-items:flex-start}' +
@@ -600,7 +602,7 @@
         '<div class="cs-card" id="csCard">' +
           '<div class="cs-row1"><span class="cs-pill" id="csPill">① 지금 읽을 말</span><span class="cs-speed" id="csSpeed"></span></div>' +
           '<p class="cs-ans" id="csAns">아래에서 상대 말을 보내면 추천이 여기에 나와요.</p>' +
-          '<div class="cs-qwrap" id="csQWrap" hidden><span class="cs-pill">② 이어서 질문</span><p class="cs-q" id="csQ"></p></div>' +
+          '<div class="cs-qwrap" id="csQWrap" hidden><span class="cs-pill">② 이어서 질문</span><p class="cs-q" id="csQ"></p><p class="cs-q-empty" id="csQEmpty" hidden>(여백 — 상대 말 기다리기)</p></div>' +
         '</div>' +
         '<div class="cs-log" id="csLog" aria-live="polite"></div>' +
         '<div class="cs-chips" id="csChips"></div>' +
@@ -653,14 +655,20 @@
     if (seq) SIM.seq = seq;
     setText('csAns', m.answer || '');
     if (!partial) {
-      setText('csQ', m.question || '');
-      $('csQWrap').hidden = !(m.question || '');
+      var pt = String(m.answer || '').replace(/\s+/g, ' ').trim(), pq = String(m.question || '').replace(/\s+/g, ' ').trim();
+      setText('csQ', pq);
+      $('csQWrap').hidden = false;
+      $('csQ').hidden = !pq;
+      $('csQEmpty').hidden = !!pq;           // v4.3: 질문이 빈 문자열이면 억지 문구 없이 작은 회색 안내만
       if (m.stage) simSetStage(m.stage);
       setText('csPill', m.end ? '정중히 마무리' : '① 지금 읽을 말');
       $('csCard').className = 'cs-card' + (m.end ? ' end' : '');
-      // 자동 [나]가 다음 상대 말 직전에 보낼 추천(답변 + 이어서 질문). 새 추천이 오면 덮어쓴다.
-      var pt = String(m.answer || '').replace(/\s+/g, ' ').trim(), pq = String(m.question || '').replace(/\s+/g, ' ').trim();
-      SIM.pending = { text: (pt + ' ' + pq).trim(), end: !!m.end };
+      // v4.3: 완성된 추천은 그 즉시 [나] 말풍선 + 서버 say 로 내려보낸다(중복 방지 큐 SIM.opt 가 echo 를 거른다)
+      SIM.pending = null;
+      if (SIM.autoMe && pt) {
+        simSayMe((pt + ' ' + pq).trim());
+        if (m.end) simNote('마무리 인사를 [나]로 보냈어요. 계속하려면 초기화를 눌러 주세요.');
+      }
     }
     if (typeof m.fixes === 'number') simSetFix(m.fixes);
     if (partial) simSetSpeed(m.source === 'quick' ? '0ms quick' : ((m.ttft_ms || m.ms || 0) + 'ms llm …'));
@@ -680,18 +688,12 @@
     var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
     if (!t) return false;
     if (!SIM.ready) { simNote('연결을 기다리는 중이에요…'); return false; }
-    if (who === 'me') {                          // 수동 [나] — 직접 쓴 말은 직전 추천을 대신하므로 pending 비움
+    if (who === 'me') {                          // 수동 [나] — 직접 쓴 말
       SIM.pending = null;
       simWsSend({ type: 'say', who: 'me', text: t });
       return true;
     }
-    if (SIM.pending) {                           // 상대 말 직전에 직전 추천(아직 로그에 없는 것)을 자동 [나]로 먼저 보낸다
-      var p = SIM.pending; SIM.pending = null;
-      if (SIM.autoMe && p.text) {
-        simSayMe(p.text);
-        if (p.end) { simNote('마무리 인사를 [나]로 보냈어요. 계속하려면 초기화를 눌러 주세요.'); return true; }
-      }
-    }
+    // v4.3: 완성된 추천은 도착 즉시 자동 [나]로 이미 보냈으므로, 상대 말만 그대로 보낸다(중복 없음)
     simWsSend({ type: 'say', who: 'them', text: t });
     return true;
   }
@@ -729,7 +731,7 @@
     if (!SIM) return;
     SIM.ready = false; SIM.seq = 0; SIM.pending = null; SIM.opt = [];
     $('csLog').innerHTML = '';
-    setText('csAns', '초기화했어요. 상대 말을 보내 주세요.'); setText('csQ', ''); $('csQWrap').hidden = true;
+    setText('csAns', '초기화했어요. 상대 말을 보내 주세요.'); setText('csQ', ''); $('csQWrap').hidden = true; $('csQ').hidden = false; $('csQEmpty').hidden = true;
     setText('csSpeed', ''); setText('csPill', '① 지금 읽을 말'); $('csCard').className = 'cs-card';
     simSetStage('S0'); simSetFix(0); simSetWho('them'); simNote('초기화 중…');
     simWsSend({ type: 'reset' });
@@ -756,7 +758,7 @@
     setText('csStage', 'S0 · 연결'); setText('csFix', '교체=0'); setText('csAudit', '');
     setText('csAns', '아래에서 상대 말을 보내면 추천이 여기에 나와요.');
     setText('csQ', ''); setText('csSpeed', ''); setText('csPill', '① 지금 읽을 말'); setText('csNote', '연결 중…');
-    $('csQWrap').hidden = true; $('csLog').innerHTML = ''; $('csInput').value = ''; $('csCard').className = 'cs-card';
+    $('csQWrap').hidden = true; $('csQ').hidden = false; $('csQEmpty').hidden = true; $('csLog').innerHTML = ''; $('csInput').value = ''; $('csCard').className = 'cs-card';
     $('csChips').innerHTML = SIM_CHIPS.map(function (t) { return '<button type="button">' + esc(t) + '</button>'; }).join('');
     [].forEach.call($('csChips').querySelectorAll('button'), function (b) { b.onclick = function () { simSendSay('them', b.textContent); }; });
     [].forEach.call(document.querySelectorAll('#csModal .cs-who button'), function (b) { b.onclick = function () { simSetWho(b.dataset.who); }; });
