@@ -543,8 +543,10 @@
     '.cs-box{width:100%;max-width:640px;height:min(96dvh,880px);overflow:hidden;background:#FFFCF8;border-radius:18px 18px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}' +
     '@media(min-width:760px){.cs{align-items:center}.cs-box{border-radius:18px;height:min(90dvh,860px)}}' +
     '.cs *{min-width:0}' +
-    '.cs-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}' +
-    '.cs-top h2{flex:1 1 110px;min-width:0;font-size:16.5px;color:#1E305E;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.cs-top{display:flex;align-items:center;gap:6px;min-width:0}' +
+    '.cs-top h2{flex:1;min-width:0;font-size:16.5px;color:#1E305E;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.cs-meta{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}' +
+    '.cs-meta .cs-mini{margin-left:auto}' +
     '.cs-badge{flex:none;font-size:12px;font-weight:800;color:#fff;background:#1E305E;border-radius:999px;padding:4px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}' +
     '.cs-fix{flex:none;font-size:12px;font-weight:800;color:#8a6a1f;background:#fbf0cf;border-radius:999px;padding:4px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}' +
     '.cs-mini{flex:none;min-height:30px;padding:2px 10px;border-radius:999px;border:1px solid #e7e2d8;background:#fff;font-size:12px;font-weight:700;color:#5B6476}' +
@@ -586,10 +588,9 @@
     el.className = 'cs'; el.id = 'csModal'; el.hidden = true;
     el.innerHTML =
       '<div class="cs-box" role="dialog" aria-modal="true" aria-label="콜메이트 채팅 테스트">' +
-        '<div class="cs-top"><h2 id="csName">업체</h2>' +
-          '<span class="cs-badge" id="csStage">S0 · 연결</span><span class="cs-fix" id="csFix">교체=0</span>' +
-          '<button type="button" class="cs-mini" id="csReset">초기화</button>' +
-          '<button type="button" class="cs-mini" id="csClose">닫기</button></div>' +
+        '<div class="cs-top"><h2 id="csName">업체</h2><button type="button" class="cs-mini" id="csClose">닫기</button></div>' +
+        '<div class="cs-meta"><span class="cs-badge" id="csStage">S0 · 연결</span><span class="cs-fix" id="csFix">교체=0</span>' +
+          '<button type="button" class="cs-mini" id="csReset">초기화</button></div>' +
         '<div class="cs-audit" id="csAudit"></div>' +
         '<div class="cs-card" id="csCard">' +
           '<div class="cs-row1"><span class="cs-pill" id="csPill">① 지금 읽을 말</span><span class="cs-speed" id="csSpeed"></span></div>' +
@@ -600,7 +601,7 @@
         '<div class="cs-chips" id="csChips"></div>' +
         '<div class="cs-form">' +
           '<div class="cs-who" role="group" aria-label="말하는 쪽"><button type="button" data-who="them" aria-pressed="true">상대</button><button type="button" data-who="me" aria-pressed="false">나</button></div>' +
-          '<input id="csInput" type="text" autocomplete="off" placeholder="상대 말을 입력하거나 칩을 누르세요" aria-label="대화 입력">' +
+          '<input id="csInput" type="text" autocomplete="off" placeholder="상대 말 입력…" aria-label="대화 입력">' +
           '<button type="button" class="cs-send" id="csSend">전송</button>' +
         '</div>' +
         '<div class="cs-note" id="csNote"></div>' +
