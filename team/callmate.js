@@ -740,6 +740,8 @@
     if (SIM.greetPending) {
       SIM.greetPending = false;
       if (SIM.autoMe && SIM.greet && simIsGreet(t)) {
+        SIM.optThem.push(t);                 // 상대 말풍선을 먼저 그리고 say 전송 — 서버가 되돌려 주는 transcript echo 는 simOnMessage 가 거른다
+        simAppend('them', t);
         simWsSend({ type: 'say', who: 'them', text: t });
         simSayMe(SIM.greet);
         simNote('');
@@ -763,6 +765,7 @@
     } else if (m.type === 'transcript') {
       var et = String(m.text == null ? '' : m.text).replace(/\s+/g, ' ').trim();
       if (m.who === 'me' && m.final && SIM.opt.length && SIM.opt[0] === et) SIM.opt.shift();   // 이미 그린 자동 [나] 말풍선의 echo
+      else if (m.who === 'them' && m.final && SIM.optThem.length && SIM.optThem[0] === et) SIM.optThem.shift();   // 이미 그린 첫 '여보세요?' 말풍선의 echo
       else simAppend(m.who, m.text);
     } else if (m.type === 'bridge') {
       simShowBridge(m);
@@ -784,7 +787,7 @@
   }
   function simReset() {
     if (!SIM) return;
-    SIM.ready = false; SIM.seq = 0; SIM.ans = 0; SIM.pending = null; SIM.opt = []; SIM.greetPending = true;
+    SIM.ready = false; SIM.seq = 0; SIM.ans = 0; SIM.pending = null; SIM.opt = []; SIM.optThem = []; SIM.greetPending = true;
     $('csLog').innerHTML = '';
     var csAnsEl = $('csAns'); if (csAnsEl) csAnsEl.className = 'cs-ans';
     setText('csAns', '초기화했어요. 상대 말을 보내 주세요.'); setText('csQ', ''); $('csQWrap').hidden = true; $('csQ').hidden = false; $('csQEmpty').hidden = true;
@@ -809,7 +812,7 @@
     var autoMe = true;                     // 자동 [나] — 기본 ON
     try { autoMe = localStorage.getItem('cs_autome') !== '0'; } catch (e) { /* 기본값 사용 */ }
     SIM = { lead: lead, ctx: ctx || {}, ws: null, ready: false, stage: 'S0', fixes: 0, seq: 0, ans: 0, who: 'them', ended: false,
-            autoMe: autoMe, pending: null, opt: [], greet: greeting(lead), greetPending: true };
+            autoMe: autoMe, pending: null, opt: [], optThem: [], greet: greeting(lead), greetPending: true };
     setText('csName', lead.name || '업체');
     setText('csStage', 'S0 · 연결'); setText('csFix', '교체=0'); setText('csAudit', '');
     var csAnsInit = $('csAns'); if (csAnsInit) csAnsInit.className = 'cs-ans';
