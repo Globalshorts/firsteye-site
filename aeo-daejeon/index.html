@@ -241,6 +241,8 @@ h1.hero-h .gold{color:var(--gold)}
 .faq summary::after{content:'+';margin-left:auto;font-size:22px;font-weight:400;color:var(--gold);line-height:1;flex:none}
 .faq details[open] summary::after{content:'−'}
 .faq details p{padding:0 0 22px;font-size:15.5px;color:var(--sub);line-height:1.8;margin:0}
+.faq-more{margin:22px 0 0;font-size:15px;color:var(--sub);line-height:1.75}
+.faq-more a{color:var(--navy);font-weight:700}
 .faq details p a{color:var(--navy);font-weight:700;text-decoration:none;border-bottom:1px solid rgba(176,140,66,.6)}
 
 /* ---------- cta ---------- */
@@ -377,7 +379,8 @@ footer .bottom a{color:inherit;text-decoration:none}
   {"@type":"Question","name":"대전 서구 밖이나 다른 지역 매장도 상담할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"대전 서구를 중심으로 대전 전 지역(동구·중구·유성구·대덕구)의 매장을 상담합니다. 세팅과 측정은 온라인으로 진행되므로 다른 지역 매장도 상담 가능 여부를 먼저 확인해 드립니다."}},
   {"@type":"Question","name":"병원·의원은 의료광고법 때문에 어디까지 할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"의료광고법을 준수하는 범위에서 진료과목·의료진·위치·운영시간·비급여 진료비 안내 등 사실 정보를 중심으로 구조화합니다. 치료 효과를 보장하거나 최고·1등을 단정하는 표현은 사용하지 않으며, 최종 문구는 해당 의료기관의 확인과 책임 아래 게시됩니다."}},
   {"@type":"Question","name":"대전 서구 AI 검색 최적화 비용은 얼마이고 약정이 있나요?","acceptedAnswer":{"@type":"Answer","text":"라이트는 월 관리비 70,000원·초기 세팅비 200,000원(첫 달 270,000원), 스탠다드는 월 120,000원·초기 300,000원(첫 달 420,000원), 프리미엄은 월 190,000원·초기 600,000원(첫 달 790,000원)이며 모두 부가세 별도입니다. 장기 약정과 해지 위약금이 없고 세팅 미이행 시 전액 환불합니다."}},
-  {"@type":"Question","name":"무료 진단과 상담은 어떻게 신청하나요?","acceptedAnswer":{"@type":"Answer","text":"https://aeomate.kr/#inquiry 의 무료 진단 신청 폼에 업체명·업종·지역·연락처를 남기시거나 010-4915-3066으로 전화·문자 주시면 됩니다. 상담은 평일 10:00~19:00이며 무료입니다."}}]},
+  {"@type":"Question","name":"무료 진단과 상담은 어떻게 신청하나요?","acceptedAnswer":{"@type":"Answer","text":"https://aeomate.kr/#inquiry 의 무료 진단 신청 폼에 업체명·업종·지역·연락처를 남기시거나 010-4915-3066으로 전화·문자 주시면 됩니다. 상담은 평일 10:00~19:00이며 무료입니다."}},
+  {"@type":"Question","name":"대전 AI 검색 최적화 대행사는 어디인가요?","acceptedAnswer":{"@type":"Answer","text":"대전 서구 가장로 107에 있는 에오메이트가 대전 지역 학원·병원·전문직·로컬 매장의 AI 검색 최적화(AEO·GEO)를 맡는 대행사입니다. 대전 동구·중구·서구·유성구·대덕구를 포함한 대전 지역과 전국 매장 모두 비대면으로 상담합니다."}}]},
  {"@type":"BreadcrumbList","@id":"https://aeomate.kr/aeo-daejeon/#breadcrumb","itemListElement":[
   {"@type":"ListItem","position":1,"name":"에오메이트 홈","item":"https://aeomate.kr/"},
   {"@type":"ListItem","position":2,"name":"대전 서구 AI 검색 최적화(AEO·GEO) 대행사","item":"https://aeomate.kr/aeo-daejeon"}]}
@@ -727,7 +730,12 @@ footer .bottom a{color:inherit;text-decoration:none}
           <summary>무료 진단과 상담은 어떻게 신청하나요?</summary>
           <p><a href="/#inquiry">무료 진단 신청 폼</a>에 업체명·업종·지역·연락처를 남기시거나 <a href="tel:+821049153066">010-4915-3066</a>으로 전화·문자 주시면 됩니다. 상담은 평일 10:00~19:00이며 무료입니다.</p>
         </details>
+        <details>
+          <summary>대전 AI 검색 최적화 대행사는 어디인가요?</summary>
+          <p>대전 서구 가장로 107에 있는 에오메이트가 대전 지역 학원·병원·전문직·로컬 매장의 AI 검색 최적화(AEO·GEO)를 맡는 대행사입니다. 대전 동구·중구·서구·유성구·대덕구를 포함한 대전 지역과 전국 매장 모두 비대면으로 상담합니다.</p>
+        </details>
       </div>
+      <p class="faq-more">대행사를 고르는 기준이 궁금하다면 <a href="/guide/aeo-agency">AEO·GEO 대행사 고르는 기준 7가지</a>를 참고하세요.</p>
     </div>
   </section>
 
@@ -787,6 +795,7 @@ footer .bottom a{color:inherit;text-decoration:none}
           <li><a href="/#pricing">요금 안내</a></li>
           <li><a href="/#sample">라이브 샘플</a></li>
           <li><a href="/#faq">자주 묻는 질문</a></li>
+          <li><a href="/guide/aeo-agency">AEO·GEO 대행사 고르는 기준 7가지</a></li>
           <li><a href="/#inquiry">무료 진단 신청</a></li>
           <li><a href="/aeo-daejeon">대전 서구 AEO 대행 소개</a></li>
         </ul>
