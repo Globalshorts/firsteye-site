@@ -64,7 +64,7 @@ vercel.json
 
 - 딥 네이비 `#1E305E`, 웜 아이보리 `#FFFCF8`, 골드 `#B08C42`, 본문 다크 `#182033`, 서브 그레이 `#5B6476`
 - 폰트: Pretendard(본문) + Noto Serif KR(제목)
-- 로고: `am` 세리프 합자 모노그램(`assets/aeomate-logo.svg` 네이비 · `assets/aeomate-logo-white.svg` 화이트 · `favicon.svg` · `assets/favicon-512.png`) + `AI 검색 노출` · `에오메이트 AEOMATE`
+- 로고: `am` 세리프 합자 모노그램(`assets/aeomate-logo.svg` 네이비 · `assets/aeomate-logo-white.svg` 화이트 · `favicon.svg` · `assets/favicon-512.png`) + `AI 검색 노출` · `에오메이트` (헤더 lockup에는 영문 AEOMATE 표기 없음)
 
 ## 무료 진단 폼 접수
 
