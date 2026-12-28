@@ -12,7 +12,7 @@ refund.html           환불·해지·청약철회 정책 (PG 심사 대응 — 
 team/                 팀 전용 미니 CRM (/team) — 영업 DB (filters.js: 지역 시/도>시/군/구·통합 업종 규칙)
 r/                    원장님께 보내는 AI 무료 진단표 (/r/?id=…, noindex)
 assets/               사례 스크린샷, OG 이미지
-favicon.svg           브랜드 심볼(손 맞잡은 두 친구 · 남색·골드)
+favicon.svg           브랜드 심볼(am 모노그램 · 네이비 #081e48 · 크림 #fdfbf5 라운드 타일)
 robots.txt            AI 크롤러 허용 + sitemap, /team·/api 는 Disallow
 sitemap.xml
 llms.txt              AI 검색용 요약 (AEO)
@@ -64,7 +64,7 @@ vercel.json
 
 - 딥 네이비 `#1E305E`, 웜 아이보리 `#FFFCF8`, 골드 `#B08C42`, 본문 다크 `#182033`, 서브 그레이 `#5B6476`
 - 폰트: Pretendard(본문) + Noto Serif KR(제목)
-- 로고: `favicon.svg` 의 손 맞잡은 두 친구 심볼(남색·골드, 44×44 아이보리 라운드 타일) + `AI 검색 노출` · `에오메이트 AEOMATE`
+- 로고: `am` 세리프 합자 모노그램(`assets/aeomate-logo.svg` 네이비 · `assets/aeomate-logo-white.svg` 화이트 · `favicon.svg` · `assets/favicon-512.png`) + `AI 검색 노출` · `에오메이트 AEOMATE`
 
 ## 무료 진단 폼 접수
 

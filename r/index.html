@@ -14,6 +14,7 @@
 <meta property="og:description" content="ChatGPT에 실제로 물어본 결과와 대신 소개되는 곳, AI가 모르는 정보를 정리했습니다.">
 <meta property="og:image" content="https://aeomate.kr/assets/og-aeomate.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,7 +35,7 @@ a{color:inherit}
 header{border-bottom:1px solid var(--line);background:rgba(255,252,248,.94)}
 header .wrap{display:flex;align-items:center;gap:9px;height:56px}
 header .home{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;min-width:0}
-header svg{width:30px;height:30px;flex:0 0 auto}
+header .mark{height:22px;width:auto;flex:0 0 auto;display:block}
 header .b1{display:block;font-size:10.5px;color:var(--sub);letter-spacing:.06em;line-height:1.1}
 header .b2{display:block;font-family:var(--serif);font-weight:700;color:var(--navy);font-size:17px;line-height:1.15}
 header .tagx{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--gold-d);background:var(--soft);border:1px solid var(--gold-l);border-radius:999px;padding:3px 9px}
@@ -191,15 +192,7 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
 <body>
 <header><div class="wrap">
   <a class="home" href="https://aeomate.kr/" aria-label="에오메이트 홈으로">
-  <svg viewBox="0 0 44 44" aria-hidden="true">
-    <rect width="44" height="44" rx="10" fill="#FFFCF8"/>
-    <rect x="1" y="1" width="42" height="42" rx="9" fill="none" stroke="#1E305E" stroke-opacity="0.14" stroke-width="1"/>
-    <circle cx="15.8" cy="13.5" r="3.4" fill="#1E305E"/>
-    <circle cx="28.2" cy="13.5" r="3.4" fill="#B08C42"/>
-    <path d="M10.5 33.5 C10.8 24.5 13.5 20.0 17.5 20.0 C19.8 20.0 21.2 21.8 22.0 24.2" fill="none" stroke="#1E305E" stroke-width="3.2" stroke-linecap="round"/>
-    <path d="M33.5 33.5 C33.2 24.5 30.5 20.0 26.5 20.0 C24.2 20.0 22.8 21.8 22.0 24.2" fill="none" stroke="#B08C42" stroke-width="3.2" stroke-linecap="round"/>
-    <circle cx="22.0" cy="24.2" r="2.2" fill="#1E305E"/>
-  </svg>
+  <img class="mark" src="/assets/aeomate-logo.svg" alt="" width="1000" height="589">
   <span><span class="b1">AI 검색 노출</span><span class="b2">에오메이트</span></span>
   </a>
   <span class="tagx">무료 진단표</span>
