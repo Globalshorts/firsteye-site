@@ -13,13 +13,14 @@
 const crypto = require('crypto');
 
 const VAT_RATE = 0.1;
-// 정가 가격표(부가세 별도, 원). public: true 인 상품만 /pricing 에서 상담 없이 결제할 수 있다.
-// 스탠다드·프리미엄을 열 때: public 을 true 로 바꾸고 pricing/index.html 에 결제 버튼·금액 표를 같은 금액으로 추가한다
+// 정가 가격표(부가세 별도, 원). public: true 인 상품만 /pricing·/checkout 에서 상담 없이 결제할 수 있다.
+// 2026-12-31: 라이트·스탠다드·프리미엄 세 플랜 모두 바로 결제를 연다.
+// 금액을 바꿀 때는 pricing/index.html·checkout/index.html 의 화면 금액도 같은 값으로 맞춘다
 // (tests/pay.test.js 가 화면 금액과 이 표가 같은지 확인한다).
 const CATALOG = {
   light: { name: '라이트', setupFee: 200000, monthlyFee: 70000, public: true },
-  standard: { name: '스탠다드', setupFee: 300000, monthlyFee: 120000, public: false },
-  premium: { name: '프리미엄', setupFee: 600000, monthlyFee: 190000, public: false },
+  standard: { name: '스탠다드', setupFee: 300000, monthlyFee: 120000, public: true },
+  premium: { name: '프리미엄', setupFee: 600000, monthlyFee: 190000, public: true },
 };
 const CODE = { light: 'l', standard: 's', premium: 'p' };
 const PRODUCT_OF = { l: 'light', s: 'standard', p: 'premium' };

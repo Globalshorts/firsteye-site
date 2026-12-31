@@ -64,23 +64,35 @@ test('/pricing: Service·Offer 구조화 데이터와 결제 페이지 분리', 
   const h = read('pricing/index.html');
   const svc = ld(h).find((x) => x['@type'] === 'Service');
   assert.deepEqual(svc.offers.map((o) => o.price), ['297000', '462000', '869000']);
-  assert.ok(h.includes('href="/checkout"'));
+  assert.ok(h.includes('href="/checkout?plan=light"') && h.includes('href="/checkout?plan=standard"') && h.includes('href="/checkout?plan=premium"'));
   assert.ok(!h.includes('id="payForm"'));
   assert.ok(!h.includes('https://js.tosspayments.com/v2/standard'));
   assert.ok(h.includes("if (location.hash === '#checkout') location.replace('/checkout');"));
 });
 
-test('/checkout: 독립 결제 페이지 (토스 결제 폼·구조화 데이터·현재 메뉴)', () => {
+test('/checkout: 독립 결제 페이지 (3요금제 선택기·토스 결제 폼·구조화 데이터·현재 메뉴)', () => {
   const c = read('checkout/index.html');
-  assert.ok(c.includes('<title>결제 — 라이트 첫 달 바로 결제 | 에오메이트</title>'));
+  assert.ok(c.includes('<title>결제 — 라이트·스탠다드·프리미엄 첫 달 바로 결제 | 에오메이트</title>'));
   assert.ok(c.includes('<link rel="canonical" href="https://aeomate.kr/checkout">'));
   assert.ok(c.includes('<meta name="robots" content="index,follow'));
   assert.ok(c.includes('<a href="/checkout" aria-current="page">결제</a>'));
   assert.ok(c.includes('<li><a href="/">홈</a></li><li aria-current="page">결제</li>'));
   assert.ok(c.includes('https://js.tosspayments.com/v2/standard'));
   assert.ok(c.includes('id="payForm"'));
+  // 요금제 선택기 3개(라이트 기본 선택)와 플랜별 제공 내용 패널
+  assert.equal((c.match(/type="radio" name="plan"/g) || []).length, 3);
+  for (const k of ['light', 'standard', 'premium']) {
+    assert.ok(c.includes(`type="radio" name="plan" value="${k}"`), k + ' 선택');
+    assert.ok(c.includes(`class="inc-panel" data-plan="${k}"`), k + ' 제공 내용');
+  }
+  assert.ok(c.includes('value="light" data-name="라이트"') && /value="light"[^>]* checked>/.test(c));
   assert.ok(c.includes('297,000원 결제하기'));
-  assert.ok(c.includes('/assets/site.20261231.css') && c.includes('/assets/site.20261231.js') && c.includes('/assets/pay.20261231.js'));
+  assert.ok(c.includes('/assets/site.20261231.css') && c.includes('/assets/checkout.20261231.css') && c.includes('/assets/site.20261231.js') && c.includes('/assets/pay.20261231b.js'));
+  const js = read('assets/pay.20261231b.js');
+  assert.ok(js.includes("new URLSearchParams(location.search).get('plan')"), '?plan= 읽기');
+  assert.ok(js.includes("form.setAttribute('data-product',r.value)"), 'data-product 갱신');
+  assert.ok(js.includes("title.textContent=name+' 첫 달 바로 결제'"), '제목 갱신');
+  assert.ok(js.includes("payNext.textContent='둘째 달부터의 월 관리비(월 '+won(attr('data-next'))"), '다음 달부터 갱신');
   assert.equal((c.match(/<h1[ >]/g) || []).length, 1);
   assert.ok(ld(c).some((x) => x['@type'] === 'BreadcrumbList'));
 });
