@@ -8,11 +8,11 @@
   "scope": "/team",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFFCF8",
-  "theme_color": "#1E305E",
+  "background_color": "#F7F3EA",
+  "theme_color": "#C84323",
   "icons": [
-    { "src": "/team/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/team/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/team/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/team/icon-192-burnt.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/team/icon-512-burnt.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/team/icon-maskable-512-burnt.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

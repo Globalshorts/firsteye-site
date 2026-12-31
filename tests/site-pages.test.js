@@ -135,3 +135,31 @@ test('결제 페이지는 검색에서 빠진다', () => {
   for (const f of ['pay/index.html', 'pay/success/index.html', 'pay/fail/index.html']) assert.ok(read(f).includes('<meta name="robots" content="noindex,nofollow">'), f);
   assert.ok(read('pay/success/index.html').includes('href="/onboarding"'));
 });
+
+test('번트 오렌지 OG 공유 이미지·/team PWA 아이콘(2026-12-31)', () => {
+  // 공개 HTML 은 모두 새 OG 이미지(번트 오렌지 단색 플랫)를 가리키고 옛 파일명은 남지 않는다
+  const htmlFiles = ['index.html', ...SLUGS.map((s) => `${s}/index.html`), 'checkout/index.html', 'aeo-daejeon/index.html', 'guide/aeo-agency/index.html', 'r/index.html'];
+  for (const f of htmlFiles) {
+    const h = read(f);
+    assert.ok(h.includes('https://aeomate.kr/assets/og-aeomate-burnt.png'), `${f} og:image`);
+    assert.ok(!h.includes('og-aeomate.png'), `${f} 옛 OG`);
+  }
+  const png = fs.readFileSync(path.join(root, 'assets/og-aeomate-burnt.png'));
+  assert.equal(png.toString('ascii', 1, 4), 'PNG');
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
+  // og.html 원본은 번트 오렌지 단색·Pretendard 만 (옛 네이비·골드·명조·글로우·워터마크 없음)
+  const og = read('og.html');
+  assert.ok(og.includes('#C84323') && og.includes('aeomate-logo-ivory.svg'));
+  for (const old of ['#1E305E', '#B08C42', 'Noto Serif', 'radial-gradient', 'aeomate-logo.svg']) assert.ok(!og.includes(old), `og.html 옛 요소 ${old}`);
+  // /team PWA 아이콘·manifest 도 번트 오렌지판
+  const m = JSON.parse(read('team/manifest.webmanifest'));
+  assert.equal(m.theme_color, '#C84323');
+  assert.equal(m.background_color, '#F7F3EA');
+  assert.deepEqual(m.icons.map((i) => i.src), ['/team/icon-192-burnt.png', '/team/icon-512-burnt.png', '/team/icon-maskable-512-burnt.png']);
+  for (const i of m.icons) assert.ok(fs.existsSync(path.join(root, i.src.slice(1))), i.src);
+  const team = read('team/index.html');
+  assert.ok(team.includes('href="/team/apple-touch-icon-burnt.png"') && team.includes('src="/team/icon-192-burnt.png"'));
+  assert.ok(!team.includes('/team/icon-192.png') && !team.includes('/team/apple-touch-icon.png'));
+  assert.ok(fs.existsSync(path.join(root, 'team/apple-touch-icon-burnt.png')));
+});
