@@ -24,6 +24,19 @@
 - 본문 `{ company, phone, product: "light"|"standard"|"premium"|"custom", amount, expiresDays? }` — `amount` 는 부가세 포함 원 단위 정수(1,000원 이상, 1억 이하). 공급가 = amount ÷ 1.1(반올림), 부가세 = amount − 공급가, `totalOnly: true` 로 저장되고 `/pay?t=…` 는 '상품 금액/부가세'로 보여 준다. `PAY_ADMIN_KEY` 는 쓰지 않는다.
 - 만료 기본 7일(1~30일). 팀원 한 명이 만든 링크의 사용 로그·결제 확인은 기존 개별 결제 링크와 같다.
 
+## 결제 → 서울 CRM(고객 관리 6테이블) 자동 반영 (2026-12-31)
+- 토스 승인·대조(confirm ④)가 끝나면 `api/_lib/crm-sync.js` 의 `syncPayment(paid)` 가
+  `POST <AEO_COLLECT_URL의 origin>/aeo/crm/billing/paid` 로 결제 1건을 보낸다(헤더 `X-AEO-Secret`, 8초 타임아웃).
+  서울 서버(`CrmApi.billing_paid` → `MemoryStore.crm_record_payment`)가 `stores`(매장)를 찾거나 만들고,
+  `clients`(계약)를 만들거나 갱신하며 **다음 결제일 = 승인일 + 1개월**(말일 보정), `assets` 빈 줄, 시작 `tasks` 3개,
+  `crm_logs` 결제 한 줄을 채운다. 같은 `orderId` 는 한 번만 센다(멱등).
+- 실패해도 결제 승인 응답은 그대로 200 — 주문에 `crmSync: 'failed'` 를 남기고 성공 페이지 새로고침(confirm 재호출) 때
+  `crmSync !== 'ok'` 이면 다시 시도한다. `AEO_COLLECT_URL`·`AEO_TRACK_SECRET` 이 없으면 조용히 건너뛴다(skipped).
+- 주문에 함께 저장되는 값: 정가주문 `setupFee`·`monthlyFee`·`product`, 개별/팀 결제 링크 `setupFee`·`monthlyFee`·`discount`·`totalOnly`.
+  팀 결제 링크(`totalOnly: true`)는 세팅비·월 관리비 구분을 모르므로 `memo: "총액 결제(세팅비·월 관리비 구분 미입력)"`, `monthly_fee: 0` 으로 남긴다.
+- `billing/paid` 는 `api/crm.js` 공개 프록시 허용 목록(SUB)에 없다 — Vercel 함수에서 서울 서버로만 닿는다.
+- 스키마·라임 읽기/쓰기 경로 전체: ai-ceo 저장소 `docs/crm-db.md`.
+
 ## 환경변수 (Vercel > firsteye-site > Settings > Environment Variables)
 | 이름 | 용도 |
 |---|---|

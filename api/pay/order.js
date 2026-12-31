@@ -30,6 +30,7 @@ module.exports = async function handler(req, res) {
       if (Date.parse(link.expiresAt) < Date.now()) return P.send(res, 410, { ok: false, code: 'LINK_EXPIRED', error: '기한이 지난 링크입니다. 담당자에게 새 링크를 요청해 주세요.' });
       const orderId = P.newLinkOrderId();
       const order = { orderId, kind: 'link', token, product: link.plan, orderName: link.orderName, amount: link.total,
+                      setupFee: link.setupFee, monthlyFee: link.monthlyFee, discount: link.discount, totalOnly: link.totalOnly === true,
                       company: link.customer, phone: link.phone, status: 'ready', createdAt: now };
       await store.setJSON(P.K.order(orderId), order, P.ORDER_TTL_SEC);
       console.log('[aeomate:pay:order]', JSON.stringify({ orderId, kind: 'link', amount: order.amount, at: now }));
