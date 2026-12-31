@@ -152,6 +152,7 @@
     $('plTitle').textContent=l.customer+' 결제';
     $('plLead').textContent=l.orderName;
     $('plSetup').textContent=won(l.setupFee);$('plMonthly').textContent=won(l.monthlyFee);
+    if(l.totalOnly){$('plSetup').previousElementSibling.textContent='상품 금액';$('plMonthly').parentNode.hidden=true;$('plVat').previousElementSibling.textContent='부가세';}
     if(l.discount>0){$('plDisc').textContent='−'+won(l.discount);$('plDiscRow').hidden=false;}
     $('plVat').textContent=won(l.vat);$('plTotal').textContent=won(l.total);
     $('plBtn').textContent=won(l.total)+' 결제하기';

@@ -338,6 +338,15 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
 .sheet *,.modal .card-box *{min-width:0}
 .sheet .sect,.sheet .sub,.card,.card *{overflow-wrap:anywhere}
 .pbtn b{white-space:nowrap}
+/* ---------- 결제 링크(2026-12-31) — 상단 작은 버튼 + 모달 하나 ---------- */
+.paybtn{flex:0 0 auto;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;font-size:12.5px;white-space:nowrap}
+.paymini{flex:0 0 auto;margin-left:auto;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:12.5px;font-weight:800;white-space:nowrap}
+#payModal .field{margin-bottom:11px}
+.payurl{display:flex;gap:6px}
+.payurl .input{flex:1;min-width:0;font-size:13px;padding:11px 12px;background:var(--soft)}
+.payurl .btn{flex:0 0 auto;width:auto}
+.pay-meta{font-size:12px;color:var(--gray);margin:0}
+@media(max-width:420px){.paybtn{padding:0 7px;font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -360,6 +369,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
       <div class="brand"><img src="/team/icon-192.png" alt=""><b>에오메이트 영업 DB</b></div>
       <span class="who"><b id="meName">-</b><span id="meRole"></span></span>
       <button class="aibtn" id="quickAuditBtn" type="button" title="DB에 없는 업체를 바로 진단">+ <span class="long">즉석 </span>AI 진단</button>
+      <button class="paybtn" id="payLinkBtn" type="button" title="결제 링크 만들기">결제 링크</button>
       <button class="iconbtn" id="onboardBtn" title="사장님 온보딩 접수" aria-label="사장님 온보딩 접수">📝</button>
       <button class="iconbtn" id="membersBtn" title="팀원 관리" hidden>⚙</button>
       <button class="iconbtn" id="logoutBtn" title="로그아웃">⎋</button>
@@ -435,6 +445,27 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
   </div>
 </div>
 
+<!-- ===================== 결제 링크 (미니멀 모달) ===================== -->
+<div class="modal" id="payModal" hidden>
+  <div class="card-box" style="max-width:420px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <h2 style="margin:0;flex:1">결제 링크</h2>
+      <button class="iconbtn" id="payClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="err" id="payErr" hidden></div>
+    <div class="field"><label for="payCompany">업체명 *</label><input id="payCompany" class="input" maxlength="60" placeholder="예: 김세종한의원" autocomplete="off"></div>
+    <div class="field"><label for="payPhone">연락처 *</label><input id="payPhone" class="input" type="tel" inputmode="tel" maxlength="20" placeholder="예: 042-000-0000" autocomplete="off"></div>
+    <div class="field"><label for="payProduct">상품</label><select id="payProduct" class="input"><option value="light">라이트</option><option value="standard">스탠다드</option><option value="premium">프리미엄</option><option value="custom">직접 입력</option></select></div>
+    <div class="field"><label for="payAmount">결제 금액 (원 · 부가세 포함)</label><input id="payAmount" class="input" type="tel" inputmode="numeric" maxlength="13" placeholder="예: 297,000" autocomplete="off"></div>
+    <div class="field"><label for="payDays">만료 기간</label><select id="payDays" class="input"><option value="1">1일</option><option value="3">3일</option><option value="7" selected>7일</option><option value="14">14일</option><option value="30">30일</option></select></div>
+    <button class="btn" id="paySubmit" type="button">링크 생성</button>
+    <div id="payResult" hidden style="margin-top:12px">
+      <div class="field" style="margin-bottom:8px"><label for="payUrl">결제 링크</label><div class="payurl"><input id="payUrl" class="input" readonly aria-label="생성된 결제 링크"><button class="btn small" id="payCopy" type="button">복사</button></div></div>
+      <p class="pay-meta" id="payMeta"></p>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" hidden></div>
 
 <!-- ===================== 사장님 온보딩 접수 ===================== -->
@@ -476,6 +507,8 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
          onboardings:[],photoCache:{},auditIds:[]};
   var AU={lead:null,audit:null,timer:null,tries:0};
   var draft={act:'전화',content:'',reject:'',next:'',note:''};
+  var PAY_LIST={light:297000,standard:462000,premium:869000};   // 정가 첫 달(부가세 포함) — 서버 가격표와 같아야 한다(tests/team-pay-link.test.js)
+  var payTouched=false;
 
   function $(id){return document.getElementById(id);}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -534,6 +567,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
   function signOut(msg){
     S.token=''; S.me=null; S.all=[]; S.leads=[]; S.open=null; S.onboardings=[]; releasePhotoCache();
     localStorage.removeItem(LS_TOKEN); localStorage.removeItem(LS_CACHE);
+    $('payModal').hidden=true;
     $('app').hidden=true; $('login').hidden=false; $('pin').focus();
     if(msg){$('loginErr').textContent=msg; $('loginErr').hidden=false;}
   }
@@ -896,7 +930,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
       '<div class="sh-top"><h2>'+esc(lead.name)+'</h2><button class="iconbtn" id="sheetClose" type="button" aria-label="닫기">✕</button></div>'+
       '<div class="sh-meta">'+esc(metaLine)+'</div>'+
       '<div class="sh-line"><button type="button" class="sh-status '+esc(stCls(lead.status))+'" id="stToggle"'+(editable?' aria-expanded="'+(ui.st?'true':'false')+'"':' disabled')+'>'+esc(lead.status||'상태 없음')+(editable?' ▾':'')+'</button>'+
-        (lead.hours?'<span class="sh-hours">⏰ '+esc(lead.hours)+'</span>':'')+nextTop+'</div>'+
+        (lead.hours?'<span class="sh-hours">⏰ '+esc(lead.hours)+'</span>':'')+nextTop+'<button type="button" class="paymini" id="payOpen">결제 링크</button></div>'+
       ((editable&&ui.st)?'<div class="sh-stbox"><div class="tag-line" id="statusBtns">'+statusBtns+'</div></div>':'')+
       // 2) 핵심 버튼 2개
       '<div class="sh-cta">'+
@@ -1008,6 +1042,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
     if($('logSave')) $('logSave').onclick=saveLog;
     if($('delBtn')) $('delBtn').onclick=function(){ deleteLead(lead); };
     if($('auditOpen')) $('auditOpen').onclick=function(){ openAuditForLead(lead); };
+    if($('payOpen')) $('payOpen').onclick=function(){ openPayLink(lead); };
   }
 
 
@@ -1378,6 +1413,55 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
     document.body.removeChild(t); return ok;
   }
 
+  // ---------------- 결제 링크(미니멀 모달) — 발급은 서버(/api/team/pay-link)가 팀 토큰을 확인한 뒤 한다
+  function payAmountSet(n){ $('payAmount').value=n?Number(n).toLocaleString('ko-KR'):''; }
+  function payError(msg){ var e=$('payErr'); e.textContent=msg; e.hidden=false; }
+  function openPayLink(lead){
+    $('payErr').hidden=true; $('payResult').hidden=true; $('payUrl').value=''; $('payMeta').textContent='';
+    $('payCompany').value=lead?(lead.name||''):'';
+    $('payPhone').value=lead?(lead.phone||''):'';
+    $('payProduct').value='light';
+    payTouched=false; payAmountSet(PAY_LIST.light);
+    $('payDays').value='7'; $('payCopy').textContent='복사';
+    $('payModal').hidden=false;
+    ($('payCompany').value?$('payAmount'):$('payCompany')).focus();
+  }
+  function closePayLink(){ $('payModal').hidden=true; }
+  function submitPayLink(){
+    $('payErr').hidden=true;
+    var company=$('payCompany').value.trim(), phone=$('payPhone').value.trim();
+    var product=$('payProduct').value||'light';
+    var amount=Number(String($('payAmount').value).replace(/[^0-9]/g,'')), days=Number($('payDays').value)||7;
+    if(!company){ payError('업체명을 적어 주세요'); $('payCompany').focus(); return; }
+    if(!phone){ payError('연락처를 적어 주세요'); $('payPhone').focus(); return; }
+    if(!amount||amount<1000){ payError('결제 금액은 1,000원 이상이어야 합니다'); $('payAmount').focus(); return; }
+    var btn=$('paySubmit'); btn.disabled=true; btn.textContent='만드는 중…';
+    $('payResult').hidden=true;
+    fetch('/api/team/pay-link',{method:'POST',headers:{'Content-Type':'application/json','X-Team-Token':S.token},cache:'no-store',
+      body:JSON.stringify({company:company,phone:phone,product:product,amount:amount,expiresDays:days})})
+      .then(function(r){ return r.json().catch(function(){return {};}).then(function(d){
+        if(r.status===401){ signOut('다시 로그인해 주세요'); throw new Error('login'); }
+        if(!r.ok||!d||!d.ok){ throw new Error((d&&d.error)||('오류 '+r.status)); }
+        return d;
+      });})
+      .then(function(d){
+        $('payUrl').value=d.url; $('payCopy').textContent='복사';
+        $('payMeta').textContent='만료 '+whenFull(d.expiresAt)+' · '+Number(d.total||amount).toLocaleString('ko-KR')+'원 · 한 번만 결제';
+        $('payResult').hidden=false;
+        try{ $('payUrl').focus(); $('payUrl').select(); }catch(e){}
+      })
+      .catch(function(e){ if(e.message!=='login') payError(e.message||'결제 링크를 만들지 못했습니다'); })
+      .then(function(){ btn.disabled=false; btn.textContent='링크 생성'; });
+  }
+  function copyPayLink(){
+    var url=$('payUrl').value; if(!url) return;
+    var b=$('payCopy');
+    var done=function(){ b.textContent='복사됨'; clearTimeout(b._t); b._t=setTimeout(function(){ if(b.textContent==='복사됨') b.textContent='복사'; },1600); toast('결제 링크를 복사했어요'); };
+    var fail=function(){ toast('복사하지 못했어요 — 길게 눌러 복사해 주세요',true); };
+    if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(url).then(done,fail); }
+    else { fallbackCopy(url)?done():fail(); }
+  }
+
   function saveLog(){
     if(!S.open) return;
     var lead=S.open.lead;
@@ -1507,6 +1591,19 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
     $('memberAdd').onclick=addMember;
     $('onboardBtn').onclick=openOnboard;
     $('quickAuditBtn').onclick=openAuditQuick;
+    $('payLinkBtn').onclick=function(){ openPayLink(null); };
+    $('payClose').onclick=closePayLink;
+    $('paySubmit').onclick=submitPayLink;
+    $('payCopy').onclick=copyPayLink;
+    $('payModal').addEventListener('click',function(e){ if(e.target===$('payModal')) closePayLink(); });
+    $('payProduct').onchange=function(){ if(!payTouched) payAmountSet(PAY_LIST[$('payProduct').value]||0); };
+    $('payAmount').addEventListener('input',function(){
+      payTouched=true;
+      var v=String($('payAmount').value).replace(/[^0-9]/g,'').slice(0,11);
+      $('payAmount').value=v?Number(v).toLocaleString('ko-KR'):'';
+    });
+    $('payAmount').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); submitPayLink(); } });
+    $('payUrl').addEventListener('focus',function(){ this.select(); });
     $('regionBtn').onclick=function(){ openPicker('region'); };
     $('categoryBtn').onclick=function(){ openPicker('category'); };
     $('pickScrim').onclick=closePicker;
@@ -1519,7 +1616,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
     $('scrim').onclick=function(){ closeSheet(); if(!$('newModal').hidden) closeNew(); };
     $('newModal').addEventListener('click',function(e){ if(e.target===$('newModal')) closeNew(); });
     $('membersModal').addEventListener('click',function(e){ if(e.target===$('membersModal')) $('membersModal').hidden=true; });
-    document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closePicker(); closeSheet(); closeNew(); $('membersModal').hidden=true; closeOnboard(); closeAudit(); } });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closePicker(); closeSheet(); closeNew(); $('membersModal').hidden=true; closeOnboard(); closeAudit(); closePayLink(); } });
   }
 
   // ---------------- 시작

@@ -19,6 +19,11 @@
 - 한 번 결제되면 `used`. 만료 기본 7일(최대 30일).
 - 저장소(Upstash Redis)가 연결돼 있어야 동작한다. 연결 전에는 503 을 돌려준다.
 
+## 팀 결제 링크 (`/team` 상단 `결제 링크` 버튼·매장 상세 `결제 링크`, 2026-12-31)
+- 발급: `POST /api/team/pay-link`, 헤더 `X-Team-Token`(팀 로그인 토큰 그대로). Vercel 함수가 서울 CRM 서버 `/aeo/crm/me` 에 토큰을 물어 유효한 팀원이면 `api/pay/link.js` 의 `build()` 로 링크를 만들어 Upstash Redis 에 저장한다. 토큰이 없거나 틀리면 401.
+- 본문 `{ company, phone, product: "light"|"standard"|"premium"|"custom", amount, expiresDays? }` — `amount` 는 부가세 포함 원 단위 정수(1,000원 이상, 1억 이하). 공급가 = amount ÷ 1.1(반올림), 부가세 = amount − 공급가, `totalOnly: true` 로 저장되고 `/pay?t=…` 는 '상품 금액/부가세'로 보여 준다. `PAY_ADMIN_KEY` 는 쓰지 않는다.
+- 만료 기본 7일(1~30일). 팀원 한 명이 만든 링크의 사용 로그·결제 확인은 기존 개별 결제 링크와 같다.
+
 ## 환경변수 (Vercel > firsteye-site > Settings > Environment Variables)
 | 이름 | 용도 |
 |---|---|

@@ -4,6 +4,8 @@
 //     본문 { customer, phone?, plan: "light"|"standard"|"premium"|"custom", setupFee?, monthlyFee?, discount?, orderName?, memo?, expiresInDays? }
 //       · plan 이 정가 상품이면 setupFee·monthlyFee 는 가격표 값이 기본이고, discount(부가세 별도 할인액)만 주면 된다.
 //       · 서버가 공급가 = 세팅비 + 월관리비 − 할인액, 부가세 = 공급가의 10%, 최종액 = 공급가 + 부가세 를 계산해 저장한다.
+//       · total(부가세 포함 금액)을 주면 그 금액이 최종 결제액이 된다 — 팀 결제 링크(api/team/pay-link)가 쓴다.
+//         공급가 = total ÷ 1.1(원 단위 반올림), 부가세 = total − 공급가, totalOnly: true 로 저장.
 //     응답 { ok, url, token, link }
 //   GET ?t=토큰 — 결제 페이지(/pay?t=…)가 보여 줄 내용. 저장된 값만 돌려주고, 주소창의 금액은 받지 않는다.
 //
@@ -18,7 +20,7 @@ const P = require('../_lib/pay');
 function publicView(link) {
   const expired = Date.parse(link.expiresAt) < Date.now();
   return { customer: link.customer, orderName: link.orderName, setupFee: link.setupFee, monthlyFee: link.monthlyFee, discount: link.discount,
-           supply: link.supply, vat: link.vat, total: link.total, expiresAt: link.expiresAt,
+           supply: link.supply, vat: link.vat, total: link.total, expiresAt: link.expiresAt, totalOnly: link.totalOnly === true,
            status: link.status === 'used' ? 'used' : expired ? 'expired' : 'open' };
 }
 
@@ -29,14 +31,25 @@ function build(body, now) {
   const base = P.CATALOG[plan];
   if (!base && plan !== 'custom') throw new Error('plan 은 light·standard·premium·custom 중 하나입니다');
   const num = (v, d) => (v === undefined || v === null || v === '' ? d : Number(v));
-  const setupFee = num(body.setupFee, base ? base.setupFee : NaN), monthlyFee = num(body.monthlyFee, base ? base.monthlyFee : 0), discount = num(body.discount, 0);
-  if (![setupFee, monthlyFee, discount].every((n) => Number.isFinite(n) && n >= 0)) throw new Error('setupFee·monthlyFee·discount 는 0 이상의 숫자입니다');
-  const a = P.amounts(setupFee, monthlyFee, discount);
+  const direct = num(body.total, NaN);
+  let a, totalOnly = false;
+  if (Number.isFinite(direct)) {
+    // 부가세 포함 금액을 직접 지정 — 금액이 최종 결제액이 되도록 공급가·부가세를 나눈다.
+    const total = Math.round(direct);
+    if (total < 1000) throw new Error('total(부가세 포함 금액)은 1,000원 이상이어야 합니다');
+    const supply = Math.round(total / (1 + P.VAT_RATE));
+    a = { setupFee: supply, monthlyFee: 0, discount: 0, supply, vat: total - supply, total };
+    totalOnly = true;
+  } else {
+    const setupFee = num(body.setupFee, base ? base.setupFee : NaN), monthlyFee = num(body.monthlyFee, base ? base.monthlyFee : 0), discount = num(body.discount, 0);
+    if (![setupFee, monthlyFee, discount].every((n) => Number.isFinite(n) && n >= 0)) throw new Error('setupFee·monthlyFee·discount 는 0 이상의 숫자입니다');
+    a = P.amounts(setupFee, monthlyFee, discount);
+  }
   const days = Math.min(30, Math.max(1, Math.round(num(body.expiresInDays, 7)) || 7));
   const token = crypto.randomBytes(24).toString('base64url');
   return { token, customer, phone: P.digits(body.phone), plan,
            orderName: P.clean(body.orderName, 90) || `에오메이트 ${base ? base.name : '맞춤'} 첫 달`,
-           ...a, memo: P.clean(body.memo, 300), status: 'open',
+           ...a, ...(totalOnly ? { totalOnly: true } : {}), memo: P.clean(body.memo, 300), status: 'open',
            createdAt: new Date(now).toISOString(), expiresAt: new Date(now + days * 86400000).toISOString(), ttlSec: days * 86400 + 86400 };
 }
 
