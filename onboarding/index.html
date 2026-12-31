@@ -6,10 +6,10 @@
 <title>매장 정보 입력 | 에오메이트</title>
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
-<meta name="theme-color" content="#1E305E">
+<meta name="theme-color" content="#C84323">
 <meta name="description" content="에오메이트 사장님 직접 입력 폼 — 매장 정보·영업시간·FAQ·사진을 1~2분이면 보내 주세요.">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/favicon-burnt.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon-burnt.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,9 +18,10 @@
 <style>
 :root{
   color-scheme:light;
-  --navy:#1E305E; --navy-deep:#16264C; --ivory:#FFFCF8; --gold:#B08C42; --gold-deep:#8E6F30; --gold-l:#e7dcc4;
-  --ink:#182033; --sub:#5B6476; --line:rgba(30,48,94,.14); --line-soft:rgba(30,48,94,.08);
-  --soft:#F8F4EC; --card:#FFFFFF; --red:#9a3b34; --green:#2f6b4f;
+  --navy:#2B1812; --navy-deep:#23130E; --ivory:#F7F3EA; --gold:#C84323; --gold-deep:#A9351A; --gold-l:#F3D8C9;
+  --ink:#1F1916; --sub:#63574F; --line:rgba(43,24,18,.15); --line-soft:rgba(43,24,18,.09);
+  --soft:#F0E8DA; --card:#FFFFFF; --red:#9a3b34; --green:#2f6b4f;
+  --brand:#C84323; --brand-deep:#A9351A; --espresso:#2B1812; --apricot:#E9A178; --cream:#FFF8EC;
   --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
   --display:'Noto Serif KR','Nanum Myeongjo',serif;
 }
@@ -35,7 +36,7 @@ button{cursor:pointer}
 .wrap{width:min(680px,100% - 32px);margin:0 auto}
 
 /* ---------- header ---------- */
-.top{position:sticky;top:0;z-index:30;background:rgba(255,252,248,.92);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line-soft)}
+.top{position:sticky;top:0;z-index:30;background:rgba(247,243,234,.92);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line-soft)}
 .top .wrap{display:flex;align-items:center;gap:10px;height:58px}
 .brand{display:flex;align-items:center;gap:6px;text-decoration:none;flex:none}
 .brand .mark{height:29px;width:auto;flex:none;display:block}
@@ -56,7 +57,7 @@ button{cursor:pointer}
 
 /* ---------- cards ---------- */
 form{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px 22px;margin-bottom:14px;box-shadow:0 18px 40px -34px rgba(24,32,51,.4)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px 22px;margin-bottom:14px;box-shadow:0 18px 40px -34px rgba(43,24,18,.4)}
 .card-head{display:flex;gap:11px;align-items:flex-start;margin-bottom:16px}
 .card-head .num{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold-deep);font-weight:800;font-size:12px;display:grid;place-items:center;margin-top:1px}
 .card-head h2{font-family:var(--display);font-size:20px;line-height:1.3;color:var(--navy);margin:0 0 3px;letter-spacing:-.02em}
@@ -66,10 +67,10 @@ form{display:block}
 .field:last-child{margin-bottom:0}
 .field label,.label{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:700;color:var(--navy);margin-bottom:7px;letter-spacing:-.01em}
 .req{font-size:10.5px;font-weight:800;color:#fff;background:var(--gold);border-radius:999px;padding:2px 6px;letter-spacing:.02em}
-.opt{font-size:11px;font-weight:600;color:#8A93A6}
+.opt{font-size:11px;font-weight:600;color:#766B61}
 .input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px;line-height:1.5;color:var(--ink);transition:border-color .15s,box-shadow .15s}
-.input::placeholder{color:#A6ADBB}
-.input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(176,140,66,.16)}
+.input::placeholder{color:#9A8F85}
+.input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,67,35,.16)}
 textarea.input{resize:vertical;min-height:76px}
 .input.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(154,59,52,.12)}
 .hint{font-size:12.5px;color:var(--sub);line-height:1.55;margin:7px 0 0}
@@ -82,7 +83,7 @@ textarea.input{resize:vertical;min-height:76px}
 .chip{position:relative;display:inline-flex}
 .chip input{position:absolute;opacity:0;pointer-events:none}
 .chip span{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14.5px;font-weight:600;color:var(--sub);transition:background .12s,border-color .12s,color .12s}
-.chip input:checked + span{background:var(--navy);border-color:var(--navy);color:var(--fff,#FFF9F0);font-weight:700}
+.chip input:checked + span{background:var(--navy);border-color:var(--navy);color:var(--fff,#FFF8EC);font-weight:700}
 .chip input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
 .chip span:active{transform:scale(.98)}
 .plan-note{font-size:12px;color:var(--sub);margin:8px 0 0}
@@ -94,20 +95,20 @@ textarea.input{resize:vertical;min-height:76px}
 .rm-faq{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--sub);font-size:13px;display:grid;place-items:center}
 .faq-row .input{background:#fff;padding:11px 12px;font-size:15.5px;border-radius:10px}
 .faq-row .faq-a{margin-top:7px;min-height:60px}
-.faq-add{width:100%;min-height:46px;border:1.5px dashed rgba(176,140,66,.55);border-radius:12px;background:rgba(176,140,66,.05);color:var(--gold-deep);font-weight:700;font-size:14.5px}
+.faq-add{width:100%;min-height:46px;border:1.5px dashed rgba(200,67,35,.55);border-radius:12px;background:rgba(200,67,35,.05);color:var(--gold-deep);font-weight:700;font-size:14.5px}
 .faq-add:disabled{opacity:.55;border-style:solid}
 
 /* ---------- photos ---------- */
 .photo-pick{display:flex;align-items:center;gap:10px}
-.photo-btn{flex:1;min-height:56px;border:1.5px dashed rgba(176,140,66,.6);border-radius:14px;background:rgba(176,140,66,.06);color:var(--navy);font-weight:700;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}
+.photo-btn{flex:1;min-height:56px;border:1.5px dashed rgba(200,67,35,.6);border-radius:14px;background:rgba(200,67,35,.06);color:var(--navy);font-weight:700;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}
 .photo-btn:disabled{opacity:.6}
 .photo-count{flex:none;font-size:13px;font-weight:800;color:var(--navy);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:7px 11px;min-width:58px;text-align:center}
 .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .thumbs:empty{display:none}
 .thumb{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
 .thumb img{width:100%;height:100%;object-fit:cover}
-.thumb .sz{position:absolute;left:6px;bottom:6px;font-size:10px;font-weight:700;color:#fff;background:rgba(22,38,76,.72);border-radius:6px;padding:2px 5px}
-.thumb .rm-photo{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;background:rgba(22,38,76,.82);color:#fff;font-size:12px;display:grid;place-items:center;border:0}
+.thumb .sz{position:absolute;left:6px;bottom:6px;font-size:10px;font-weight:700;color:#fff;background:rgba(43,24,18,.72);border-radius:6px;padding:2px 5px}
+.thumb .rm-photo{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;background:rgba(43,24,18,.82);color:#fff;font-size:12px;display:grid;place-items:center;border:0}
 .photo-tip{font-size:12.5px;color:var(--sub);line-height:1.55;margin:9px 0 0}
 .photo-tip b{color:var(--navy)}
 
@@ -118,18 +119,18 @@ textarea.input{resize:vertical;min-height:76px}
 .consent a{color:var(--navy);font-weight:700}
 .hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
 
-.submitbar{position:sticky;bottom:0;z-index:20;margin:0 -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--ivory);border-top:1px solid var(--line-soft);box-shadow:0 -10px 24px -22px rgba(24,32,51,.35)}
+.submitbar{position:sticky;bottom:0;z-index:20;margin:0 -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--ivory);border-top:1px solid var(--line-soft);box-shadow:0 -10px 24px -22px rgba(43,24,18,.35)}
 .submitbar .inner{width:min(680px,100% - 0px);margin:0 auto}
 .err{background:#fbeeec;color:var(--red);border:1px solid #f0d5d2;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin-bottom:8px}
-.submit-btn{width:100%;min-height:56px;border:0;border-radius:999px;background:var(--navy);color:#FFF9F0;font-size:16.5px;font-weight:800;letter-spacing:-.01em;box-shadow:0 14px 28px -16px rgba(30,48,94,.75);transition:transform .08s,background .15s}
+.submit-btn{width:100%;min-height:56px;border:0;border-radius:999px;background:var(--navy);color:#FFF8EC;font-size:16.5px;font-weight:800;letter-spacing:-.01em;box-shadow:0 14px 28px -16px rgba(43,24,18,.75);transition:transform .08s,background .15s}
 .submit-btn:active{transform:scale(.99)}
 .submit-btn:disabled{opacity:.6}
-.submit-note{text-align:center;font-size:11.5px;color:#8A93A6;margin:7px 0 0}
+.submit-note{text-align:center;font-size:11.5px;color:#766B61;margin:7px 0 0}
 
 /* ---------- done ---------- */
 .done{padding:34px 0 20px}
-.done-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:34px 22px 28px;text-align:center;box-shadow:0 30px 60px -46px rgba(24,32,51,.5)}
-.done-ic{width:68px;height:68px;margin:0 auto 16px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;background:rgba(176,140,66,.07)}
+.done-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:34px 22px 28px;text-align:center;box-shadow:0 30px 60px -46px rgba(43,24,18,.5)}
+.done-ic{width:68px;height:68px;margin:0 auto 16px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;background:rgba(200,67,35,.07)}
 .done-card h2{font-family:var(--display);font-size:26px;color:var(--navy);margin:0 0 10px;letter-spacing:-.02em}
 .done-card .msg{font-size:16px;color:var(--ink);line-height:1.65;margin:0 0 6px}
 .done-card .msg b{color:var(--navy)}
@@ -143,12 +144,21 @@ textarea.input{resize:vertical;min-height:76px}
 .done-tip{font-size:13px;color:var(--sub);line-height:1.65;margin:0}
 
 /* ---------- toast ---------- */
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--navy);color:#FFF9F0;padding:11px 16px;border-radius:999px;font-size:13.5px;max-width:88vw;text-align:center;box-shadow:0 10px 24px rgba(22,38,76,.32);line-height:1.45}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--navy);color:#FFF8EC;padding:11px 16px;border-radius:999px;font-size:13.5px;max-width:88vw;text-align:center;box-shadow:0 10px 24px rgba(43,24,18,.32);line-height:1.45}
 .toast.bad{background:var(--red)}
 
 /* ---------- footer ---------- */
-footer{padding:26px 0 30px;text-align:center;font-size:11.5px;color:#8A93A6;line-height:1.8}
-footer a{color:#8A93A6}
+footer{padding:26px 0 30px;text-align:center;font-size:11.5px;color:#766B61;line-height:1.8}
+footer a{color:#766B61}
+
+/* 번트 오렌지 테마 역할별 덮어쓰기 (2026-12-31) */
+.brand .b1{color:var(--brand-deep)}
+.eyebrow{color:var(--brand-deep)}
+.eyebrow::before{background:var(--brand-deep)}
+.submit-btn{background:var(--brand);box-shadow:0 14px 28px -16px rgba(169,53,26,.5)}
+.submit-btn:hover{background:var(--brand-deep)}
+.chip input:checked + span{background:var(--brand);border-color:var(--brand);color:var(--cream)}
+.toast{background:var(--espresso)}
 </style>
 </head>
 <body>
@@ -156,7 +166,7 @@ footer a{color:#8A93A6}
 <header class="top">
   <div class="wrap">
     <a class="brand" href="/" aria-label="에오메이트">
-      <img class="mark" src="/assets/aeomate-logo.svg" alt="" width="862" height="460">
+      <img class="mark" src="/assets/aeomate-logo-burnt.svg" alt="" width="862" height="460">
       <span>
         <span class="b1">AI 검색 노출</span>
         <span class="b2">에오메이트</span>
@@ -262,7 +272,7 @@ footer a{color:#8A93A6}
       </div>
       <div class="photo-pick">
         <input id="photoInput" type="file" accept="image/*" multiple hidden>
-        <button type="button" class="photo-btn" id="photoBtn">📷 사진 고르기 <span style="font-weight:600;color:#5B6476;font-size:13px">(갤러리·카메라)</span></button>
+        <button type="button" class="photo-btn" id="photoBtn">📷 사진 고르기 <span style="font-weight:600;color:#63574F;font-size:13px">(갤러리·카메라)</span></button>
         <span class="photo-count" id="photoCount" aria-live="polite">0 / 5</span>
       </div>
       <div class="thumbs" id="thumbs" aria-live="polite"></div>
@@ -317,7 +327,7 @@ footer a{color:#8A93A6}
   <section class="done" id="done" hidden aria-live="polite">
     <div class="done-card">
       <div class="done-ic" aria-hidden="true">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M4.5 12.5l5 5 10-10.5" stroke="#B08C42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M4.5 12.5l5 5 10-10.5" stroke="#C84323" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <h2>접수 완료되었습니다</h2>
       <p class="msg"><b>24~48시간 내</b> 시안·세팅 안내드리겠습니다.</p>

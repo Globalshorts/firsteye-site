@@ -6,15 +6,15 @@
 <title>AI 검색 무료 진단표 | 에오메이트</title>
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
-<meta name="theme-color" content="#1E305E">
+<meta name="theme-color" content="#C84323">
 <meta name="description" content="ChatGPT에 우리 동네 업종을 물었을 때 우리 매장이 나오는지 실제로 물어본 결과입니다.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="에오메이트">
 <meta property="og:title" content="우리 매장, AI 검색에 나올까요? — 무료 진단표">
 <meta property="og:description" content="ChatGPT에 실제로 물어본 결과와 대신 소개되는 곳, AI가 모르는 정보를 정리했습니다.">
 <meta property="og:image" content="https://aeomate.kr/assets/og-aeomate.png">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/favicon-burnt.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon-burnt.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,8 +22,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
 <style>
 :root{
-  --navy:#1E305E; --navy-d:#16264C; --ivory:#FFFCF8; --gold:#B08C42; --gold-d:#8E6F30; --gold-l:#e7dcc4;
-  --ink:#182033; --sub:#5B6476; --line:rgba(30,48,94,.13); --soft:#F8F4EC; --red:#9a3b34; --red-bg:#fcebea; --green:#2b6a4c; --green-bg:#e7f4ed;
+  --navy:#2B1812; --navy-d:#23130E; --ivory:#F7F3EA; --gold:#C84323; --gold-d:#A9351A; --gold-l:#F3D8C9;
+  --ink:#1F1916; --sub:#63574F; --line:rgba(43,24,18,.14); --soft:#F0E8DA; --red:#9a3b34; --red-bg:#fcebea; --green:#2b6a4c; --green-bg:#e7f4ed;
+  --brand:#C84323; --brand-deep:#A9351A; --espresso:#2B1812; --apricot:#E9A178; --cream:#FFF8EC;
   --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
   --serif:'Noto Serif KR','Nanum Myeongjo',serif;
 }
@@ -32,7 +33,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--ivory);color:var(--ink);font:16px/1.6 var(--sans);word-break:keep-all;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
 a{color:inherit}
 .wrap{max-width:560px;margin:0 auto;padding:0 18px}
-header{border-bottom:1px solid var(--line);background:rgba(255,252,248,.94)}
+header{border-bottom:1px solid var(--line);background:rgba(247,243,234,.94)}
 header .wrap{display:flex;align-items:center;gap:9px;height:56px}
 header .home{display:flex;align-items:center;gap:6px;text-decoration:none;color:inherit;min-width:0}
 header .mark{height:30.5px;width:auto;flex:0 0 auto;display:block}
@@ -70,11 +71,11 @@ details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 summary{cursor:pointer;font-size:13px;color:var(--sub);font-weight:700}
 /* 긴 인코딩 URL·주소가 카드 박스를 뚫고 나가지 않게 모든 텍스트 컨테이너에 줄바꿈 허용 */
 .wrap,.hero,.verdict,.card,.improve,.cta,.raw,.summary,.q,.src,.src li,.chip,ol.comp li,.note{min-width:0;overflow-wrap:anywhere;word-break:break-word}
-.raw{white-space:pre-wrap;max-width:100%;overflow-x:hidden;font-size:13.5px;color:#3a4256;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;line-height:1.6}
+.raw{white-space:pre-wrap;max-width:100%;overflow-x:hidden;font-size:13.5px;color:#3B3430;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;line-height:1.6}
 .raw strong{font-weight:800;color:var(--navy)}
 .raw a,.src a{color:var(--navy);text-decoration:underline;text-underline-offset:2px}
 .raw a{word-break:break-word}
-.improve{margin:16px 0 4px;background:linear-gradient(180deg,#fffaee,#fffdf8);border:1px solid var(--gold-l);border-radius:16px;padding:16px 16px 10px}
+.improve{margin:16px 0 4px;background:linear-gradient(180deg,#FBF3E6,#FFFDF9);border:1px solid var(--gold-l);border-radius:16px;padding:16px 16px 10px}
 .improve .h{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--navy);line-height:1.4;margin-bottom:4px}
 .improve .sub{font-size:13px;color:var(--sub);margin:0 0 8px;line-height:1.55}
 .improve ul{margin:0;padding:0;list-style:none}
@@ -83,32 +84,32 @@ summary{cursor:pointer;font-size:13px;color:var(--sub);font-weight:700}
 .improve li::before{content:'✓';position:absolute;left:1px;top:9px;width:18px;height:18px;border-radius:50%;background:var(--green-bg);color:var(--green);font-size:11px;font-weight:800;display:grid;place-items:center}
 .cta{margin:22px 0 10px;background:var(--navy);color:var(--ivory);border-radius:18px;padding:20px 18px}
 .cta h2{font-family:var(--serif);font-size:20px;margin:0 0 6px;line-height:1.4}
-.cta p{margin:0 0 14px;font-size:14px;color:#dfe4ef}
+.cta p{margin:0 0 14px;font-size:14px;color:#F1E7DD}
 .cta a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font-weight:800;font-size:16px;text-decoration:none;margin-top:8px}
 .cta .p{background:var(--gold);color:#fff}
 .cta .g{border:1px solid rgba(255,255,255,.35);color:#fff}
 /* 같은 페이지 상담 신청(2026-12-18) */
 .cta form{margin:0}
-.cta label{display:block;font-size:12.5px;font-weight:700;color:#c9d1e3;margin:12px 0 6px}
+.cta label{display:block;font-size:12.5px;font-weight:700;color:#F1E7DD;margin:12px 0 6px}
 .cta input[type=tel],.cta input[type=text]{width:100%;min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#fff;color:var(--ink);font:16px var(--sans);padding:0 14px}
 .cta .slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.cta .slots button{border:1px solid rgba(255,255,255,.3);background:transparent;color:#e6eaf3;border-radius:999px;padding:6px 11px;font:600 13px var(--sans)}
+.cta .slots button{border:1px solid rgba(255,255,255,.3);background:transparent;color:#F3EAE1;border-radius:999px;padding:6px 11px;font:600 13px var(--sans)}
 .cta .slots button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
-.cta .agree{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#c9d1e3;margin:14px 0 4px;line-height:1.5;font-weight:500}
+.cta .agree{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#F1E7DD;margin:14px 0 4px;line-height:1.5;font-weight:500}
 .cta .agree input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--gold)}
 .cta .send{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--gold);color:#fff;font:800 16px var(--sans);margin-top:10px}
 .cta .send[disabled]{opacity:.6}
 .cta .msg{font-size:13.5px;margin-top:10px;line-height:1.55}
 .cta .msg.bad{color:#ffc9c3}
 .cta .done{background:rgba(255,255,255,.08);border-radius:12px;padding:14px;font-size:15px;line-height:1.6}
-.cta .or{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#aeb8cd;margin:18px 0 2px}
+.cta .or{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#CDBFB4;margin:18px 0 2px}
 .cta .or::before,.cta .or::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.18)}
-.cta .callnote{font-size:12.5px;color:#aeb8cd;margin:8px 0 0;text-align:center}
+.cta .callnote{font-size:12.5px;color:#CDBFB4;margin:8px 0 0;text-align:center}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .note{font-size:12px;color:var(--sub);line-height:1.6;margin:14px 0 6px}
-footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-inset-bottom));line-height:1.7}
+footer{font-size:11.5px;color:#7F766D;padding:18px 0 calc(28px + env(safe-area-inset-bottom));line-height:1.7}
 .state{padding:70px 0;text-align:center;color:var(--sub);font-size:15px;line-height:1.8}
-.sk{height:16px;border-radius:8px;background:linear-gradient(90deg,#f1ece2,#f8f4ec,#f1ece2);background-size:200% 100%;animation:sk 1.2s infinite;margin:10px 0}
+.sk{height:16px;border-radius:8px;background:linear-gradient(90deg,#f1ece2,#F0E8DA,#f1ece2);background-size:200% 100%;animation:sk 1.2s infinite;margin:10px 0}
 @keyframes sk{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}}
 
@@ -121,11 +122,11 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
 .chatcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;margin:0 0 14px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:12px}
 .tabs button{border:0;background:transparent;border-radius:9px;min-height:42px;font:700 14px var(--sans);color:var(--sub)}
-.tabs button[aria-selected=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(30,48,94,.12)}
+.tabs button[aria-selected=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(43,24,18,.12)}
 .panel[hidden]{display:none}
 .bub{max-width:88%;border-radius:16px;padding:10px 13px;font-size:15px;line-height:1.5;margin-bottom:10px;overflow-wrap:anywhere}
 .bub.me{margin-left:auto;background:var(--navy);color:#fff;border-bottom-right-radius:5px}
-.bub.ai{background:#f2f2f0;color:var(--ink);border-bottom-left-radius:5px;max-width:100%}
+.bub.ai{background:#F5F1EA;color:var(--ink);border-bottom-left-radius:5px;max-width:100%}
 .bub .lb{display:block;font-size:11.5px;font-weight:700;color:var(--sub);margin-bottom:8px}
 .rk{display:flex;align-items:center;gap:10px;background:#fff;border-radius:11px;padding:10px 11px;margin-top:6px;font-size:15px;font-weight:700}
 .rk .n{flex:0 0 auto;min-width:24px;height:24px;border-radius:12px;background:var(--soft);color:var(--navy);font-size:12.5px;display:grid;place-items:center;padding:0 5px}
@@ -187,12 +188,20 @@ footer{font-size:11.5px;color:#8b92a1;padding:18px 0 calc(28px + env(safe-area-i
 .echips button i{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block}
 .echips button i.y{background:var(--green)}
 .echips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+
+/* 번트 오렌지 테마 역할별 덮어쓰기 (2026-12-31) */
+.eyebrow,.qlabel,.tagx{color:var(--brand-deep)}
+.cta{background:var(--espresso)}
+.cta .p,.cta .send{background:var(--brand);color:var(--cream)}
+.cta .slots button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--cream)}
+.cta .g{border-color:rgba(255,248,236,.35);color:var(--cream)}
+.cta .msg.bad{color:#FFC4B0}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <a class="home" href="https://aeomate.kr/" aria-label="에오메이트 홈으로">
-  <img class="mark" src="/assets/aeomate-logo.svg" alt="" width="862" height="460">
+  <img class="mark" src="/assets/aeomate-logo-burnt.svg" alt="" width="862" height="460">
   <span><span class="b1">AI 검색 노출</span><span class="b2">에오메이트</span></span>
   </a>
   <span class="tagx">무료 진단표</span>

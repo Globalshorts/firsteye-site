@@ -18,7 +18,7 @@ test('6개 독립 페이지: 고유 제목·설명·canonical·OG·구조화 데
     assert.ok(h.includes(`<meta property="og:url" content="https://aeomate.kr/${s}">`), s);
     assert.equal((h.match(/<h1[ >]/g) || []).length, 1, s + ' h1');
     assert.ok(ld(h).some((x) => x['@type'] === 'BreadcrumbList'), s);
-    assert.ok(h.includes('/assets/site.20261231.css') && h.includes('/assets/site.20261231.js'), s);
+    assert.ok(h.includes('/assets/site.20261231b.css') && h.includes('/assets/site.20261231.js'), s);
     // 2026-12-31: 상단 메뉴의 중복 '무료 진단' 링크를 '결제'(/checkout)로 바꿔 /inquiry 메뉴에는 현재 표시가 없다(본문 breadcrumb에 유지)
     if (s === 'inquiry') assert.ok(h.includes('<li aria-current="page">무료 진단</li>'), s + ' 현재 위치');
     else assert.ok(h.includes(`<a href="/${s}" aria-current="page">`), s + ' 현재 메뉴');
@@ -87,7 +87,7 @@ test('/checkout: 독립 결제 페이지 (3요금제 선택기·토스 결제 �
   }
   assert.ok(c.includes('value="light" data-name="라이트"') && /value="light"[^>]* checked>/.test(c));
   assert.ok(c.includes('297,000원 결제하기'));
-  assert.ok(c.includes('/assets/site.20261231.css') && c.includes('/assets/checkout.20261231.css') && c.includes('/assets/site.20261231.js') && c.includes('/assets/pay.20261231b.js'));
+  assert.ok(c.includes('/assets/site.20261231b.css') && c.includes('/assets/checkout.20261231b.css') && c.includes('/assets/site.20261231.js') && c.includes('/assets/pay.20261231b.js'));
   const js = read('assets/pay.20261231b.js');
   assert.ok(js.includes("new URLSearchParams(location.search).get('plan')"), '?plan= 읽기');
   assert.ok(js.includes("form.setAttribute('data-product',r.value)"), 'data-product 갱신');
@@ -105,6 +105,26 @@ test('sitemap·llms.txt 에 새 주소 6개', () => {
   }
   assert.ok(!sm.includes('/pay'));
   assert.ok(sm.includes('<loc>https://aeomate.kr/checkout</loc>'));
+});
+
+test('번트 오렌지 테마(2026-12-31): 공용 페이지는 새 CSS·로고·파비콘만 쓴다', () => {
+  const pages = ['index.html', ...SLUGS.map((s) => `${s}/index.html`), 'checkout/index.html', 'pay/index.html', 'pay/success/index.html', 'pay/fail/index.html'];
+  for (const f of pages) {
+    const h = read(f);
+    assert.ok(!h.includes('/assets/site.20261231.css'), `${f} 옛 CSS`);
+    assert.ok(h.includes('/assets/site.20261231b.css'), `${f} 새 CSS`);
+    assert.ok(h.includes('/assets/aeomate-logo-burnt.svg') && h.includes('/assets/aeomate-logo-ivory.svg'), `${f} 로고`);
+    assert.ok(!h.includes('/assets/aeomate-logo.svg') && !h.includes('/assets/aeomate-logo-white.svg'), `${f} 옛 로고`);
+    assert.ok(h.includes('href="/favicon-burnt.svg"'), `${f} 파비콘`);
+  }
+  for (const f of ['aeo-daejeon/index.html', 'guide/aeo-agency/index.html', 'terms.html', 'privacy.html', 'refund.html', 'onboarding/index.html', 'r/index.html', 'team/index.html']) {
+    const h = read(f);
+    assert.ok(h.includes('href="/favicon-burnt.svg"'), `${f} 파비콘`);
+    assert.ok(!h.includes('/favicon.svg'), `${f} 옛 파비콘`);
+  }
+  const css = read('assets/site.20261231b.css');
+  assert.ok(css.includes('--navy:#2B1812') && css.includes('--gold:#C84323') && css.includes('--ivory:#F7F3EA'));
+  assert.ok(read('assets/checkout.20261231b.css').includes('.pick input:checked + .pick-card{border-color:var(--brand)'));
 });
 
 test('결제 페이지는 검색에서 빠진다', () => {

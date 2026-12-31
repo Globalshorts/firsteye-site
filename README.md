@@ -12,7 +12,7 @@ refund.html           환불·해지·청약철회 정책 (PG 심사 대응 — 
 team/                 팀 전용 미니 CRM (/team) — 영업 DB (filters.js: 지역 시/도>시/군/구·통합 업종 규칙)
 r/                    원장님께 보내는 AI 무료 진단표 (/r/?id=…, noindex)
 assets/               사례 스크린샷, OG 이미지
-favicon.svg           브랜드 심볼(am 모노그램 · 네이비 #081e48 · 크림 #fdfbf5 라운드 타일)
+favicon-burnt.svg     브랜드 심볼(am 모노그램 · 번트 오렌지 #C84323 · 아이보리 #F7F3EA 라운드 타일, 2026-12-31~). favicon.svg 는 옛 네이비 판(구조화 데이터 호환용으로 남김)
 robots.txt            AI 크롤러 허용 + sitemap, /team·/api 는 Disallow
 sitemap.xml
 llms.txt              AI 검색용 요약 (AEO)
@@ -62,9 +62,9 @@ vercel.json
 
 상담 브로셔와 동일한 디자인 토큰을 씁니다.
 
-- 딥 네이비 `#1E305E`, 웜 아이보리 `#FFFCF8`, 골드 `#B08C42`, 본문 다크 `#182033`, 서브 그레이 `#5B6476`
+- 번트 오렌지 `#C84323`, 웜 아이보리 `#F7F3EA`, 딥 에스프레소 `#2B1812`, 본문 다크 `#1F1916`, 서브 `#63574F` (2026-12-31 네이비+골드에서 전환)
 - 폰트: Pretendard(본문) + Noto Serif KR(제목)
-- 로고: `am` 세리프 합자 모노그램(`assets/aeomate-logo.svg` 네이비 · `assets/aeomate-logo-white.svg` 화이트 · `favicon.svg` · `assets/favicon-512.png`) + `AI 검색 노출` · `에오메이트` (헤더 lockup에는 영문 AEOMATE 표기 없음)
+- 로고: `am` 세리프 합자 모노그램(`assets/aeomate-logo-burnt.svg` 번트 오렌지 · `assets/aeomate-logo-ivory.svg` 아이보리 · `favicon-burnt.svg` · `assets/apple-touch-icon-burnt.png`) + `AI 검색 노출` · `에오메이트` (헤더 lockup에는 영문 AEOMATE 표기 없음). `/assets` 는 1년 immutable 캐시라 테마 교체 때 새 파일명(`site.20261231b.css` · `checkout.20261231b.css`)으로 올렸다
 
 ## 무료 진단 폼 접수
 
