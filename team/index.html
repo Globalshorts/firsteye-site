@@ -197,54 +197,92 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
 .tg.due{color:#8a6a1f;background:#fbf3e2;border-color:#f0e2c0}
 .tg.ob{color:#8a6a1f;background:#fbf3e2;border-color:#f0e2c0}
 .tg.ai{color:#1c5fae;background:#e6f1fd;border-color:#c9dff8}
-.sh-top{display:flex;align-items:flex-start;gap:8px}
-.sh-top h2{font-size:20px;color:var(--navy);line-height:1.25;flex:1;min-width:0;word-break:break-word}
-.sh-meta{font-size:13.5px;color:var(--gray);margin-top:3px;overflow-wrap:anywhere}
-.sh-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0}
-.sh-status{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;padding:6px 11px;border-radius:999px;background:var(--st-bg,#f1f2f4);color:var(--st-fg,#5B6476);border:1px solid var(--st-bd,#e3e5e9)}
+/* ---- 2026-12-31 상세 시트 간소화: AI 코칭 통화 CTA 하나 + 핵심 브리핑 + 탭 2개 + ⋯ 메뉴 ---- */
+.sheet{border-radius:20px 20px 0 0}
+.sh-top{display:flex;align-items:flex-start;gap:6px}
+.sh-top h2{flex:1;min-width:0;font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.28;color:#2B1812;padding-top:3px;word-break:keep-all;overflow-wrap:anywhere}
+.sh-actions{display:flex;gap:6px;flex:0 0 auto}
+#sheetBody .iconbtn{width:36px;height:36px;border-radius:11px;border:1px solid #E8E1D5;background:#fff;display:grid;place-items:center;font-size:16px;color:#2B1812;line-height:1;padding:0}
+#sheetBody .iconbtn.more{font-size:19px;font-weight:700;letter-spacing:0;padding-bottom:7px}
+#sheetBody .iconbtn.more[aria-expanded="true"]{background:#F1EADC;border-color:#DAD1C3}
+#sheetBody .iconbtn.close{font-size:14px;color:#63574F}
+.sh-meta{font-size:13.5px;color:#63574F;margin-top:4px;overflow-wrap:anywhere}
+.sh-badges{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:9px}
+.sh-status{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;padding:6px 12px;border-radius:999px;background:var(--st-bg,#f1f2f4);color:var(--st-fg,#5B6476);border:1px solid var(--st-bd,#e3e5e9)}
+.sh-status i{font-style:normal;font-size:10px;margin-left:1px;opacity:.8}
 .sh-status:disabled{opacity:1}
-.sh-hours{font-size:13px;color:#4a5568;min-width:0;overflow-wrap:anywhere}
-.sh-next{font-size:12.5px;font-weight:700;color:#8a6a1f}
-.sh-next.over{color:var(--red)}
-.sh-stbox{margin-top:8px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.sh-next{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:999px;background:#FBF0DD;color:#8A5A12;border:1px solid #EFDDBC}
+.sh-next.over{background:#FCEBEA;color:#9A3B34;border-color:#F1D5D2}
+.sh-hours{display:flex;align-items:flex-start;gap:5px;font-size:12.5px;color:#63574F;margin-top:8px;line-height:1.45}
+.sh-hours span{flex:1;min-width:0;overflow-wrap:anywhere}
+.sh-stbox{margin-top:9px;padding:10px;background:#fff;border:1px solid #E8E1D5;border-radius:12px}
 .sh-stbox .tag-line{margin-bottom:0}
-.sh-cta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0 4px}
-.sh-cta .cta{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 8px;border-radius:12px;font-size:15px;font-weight:800;text-decoration:none;text-align:center;line-height:1.25}
-.sh-cta .call{background:var(--navy);color:var(--ivory)}
-.sh-cta .call.off{background:#eef0f4;color:var(--gray);pointer-events:none}
-.sh-cta .audit{background:#fff;color:#8a6a1f;border:1.5px solid var(--gold)}
-.cm-open{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 8px;width:100%;min-height:48px;margin:6px 0 4px;padding:6px 10px;border-radius:12px;background:#fff;border:1.5px solid var(--navy);color:var(--navy);font-size:15px;font-weight:800}
-.cm-open small{font-size:11.5px;font-weight:600;color:var(--gray)}
-.cm-launch{display:flex;align-items:stretch;gap:6px;margin:6px 0 4px}
-.cm-launch .cm-open{flex:1;width:auto;min-width:0;margin:0}
-.cm-test{flex:none;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;border-radius:12px;border:1.5px solid var(--gold);background:#fff;color:var(--navy);font-size:13px;font-weight:800;white-space:nowrap}
-.sh-hint{font-size:11.5px;color:#8b92a1;line-height:1.5;margin:0 2px 12px}
-.brief{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:13px;margin-bottom:12px;min-width:0}
-.brief-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.brief-h b{font-size:12.5px;color:var(--gray);letter-spacing:.04em;flex:1}
-.brief-h button{flex:none;font-size:12.5px;font-weight:700;color:var(--navy);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.cta-main{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;margin-top:14px;padding:10px 16px;border-radius:15px;background:#C84323;color:#FFF8EC;box-shadow:0 6px 16px rgba(200,67,35,.24);text-align:left}
+.cta-main .ico{flex:0 0 auto;width:38px;height:38px;border-radius:11px;background:rgba(255,248,236,.16);display:grid;place-items:center;font-size:20px}
+.cta-main .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.cta-main .txt b{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+.cta-main .txt small{font-size:12.5px;font-weight:600;color:#FFF8EC;line-height:1.35}
+.cta-main .chev{flex:0 0 auto;font-size:20px;font-weight:600;color:#FFF8EC;opacity:.9}
+.brief{position:relative;background:#fff;border:1px solid #E8E1D5;border-radius:15px;padding:14px 14px 13px;margin:12px 0 0;min-width:0}
+.brief-h{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.brief-h b{font-size:12.5px;font-weight:800;color:#63574F;letter-spacing:.05em}
+.brief-h .rule{flex:1;height:1px;background:#E8E1D5}
 .brief .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
-.brief .tg{font-size:12.5px;padding:3px 10px;white-space:normal}
-.brief h5{font-size:12.5px;font-weight:800;color:var(--gold);margin:10px 0 2px;letter-spacing:.02em}
-.brief h5:first-child{margin-top:0}
-.brief .tx{font-size:15px;line-height:1.65;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}
-.brief .say{margin-top:10px;background:#fdf8ec;border:1px solid var(--gold-l);border-radius:12px;padding:10px 12px}
-.brief .say small{display:block;font-size:11.5px;font-weight:800;color:#8a6a1f;margin-bottom:2px}
-.brief .say p{margin:0;font-size:16px;line-height:1.6;font-weight:700;color:var(--navy);overflow-wrap:anywhere}
-.brief .refline{margin-top:10px;font-size:12.5px;line-height:1.55;color:var(--gray);background:var(--soft);border-radius:8px;padding:7px 9px;white-space:pre-line;overflow-wrap:anywhere}
+.brief .tg{display:inline-flex;align-items:center;font-size:12.5px;font-weight:700;line-height:1.5;color:#63574F;background:#F1EADC;border:1px solid #E8E1D5;border-radius:999px;padding:3px 10px;overflow:visible;white-space:normal}
+.brief .tg.good{color:#2B6A4C;background:#E7F4ED;border-color:#CBE5D6}
+.brief .tg.bad{color:#9A3B34;background:#FCEBEA;border-color:#F1D5D2}
+.brief .tg.due,.brief .tg.ob{color:#8A5A12;background:#FBF0DD;border-color:#EFDDBC}
+.brief .tg.ai{color:#1C5FAE;background:#E6F1FD;border-color:#C9DFF8}
+.brief h5{font-size:12.5px;font-weight:800;color:#A9351A;letter-spacing:.02em;margin:12px 0 2px}
+.brief h5:first-of-type{margin-top:0}
+.brief .tx{font-size:15px;line-height:1.65;color:#1F1916;white-space:pre-line;overflow-wrap:anywhere}
+.brief .say{margin-top:12px;background:#FBF4E8;border:1px solid #F0DDC4;border-radius:12px;padding:10px 12px 11px}
+.brief .say small{display:block;font-size:11.5px;font-weight:800;color:#A9351A;margin-bottom:3px;letter-spacing:.02em}
+.brief .say p{margin:0;font-size:15.5px;line-height:1.6;font-weight:700;color:#2B1812;overflow-wrap:anywhere}
+.brief .refline{margin-top:10px;font-size:12.5px;line-height:1.55;color:#63574F;background:#F1EADC;border-radius:9px;padding:8px 9px;white-space:pre-line;overflow-wrap:anywhere}
 .brief .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.brief .links a{display:inline-flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--navy);text-decoration:none;border:1px solid var(--navy);border-radius:999px;padding:7px 13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.brief .none{font-size:13.5px;color:var(--gray)}
-.brief .edit{margin-top:12px;padding-top:4px;border-top:1px dashed var(--line)}
-.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:10px}
-.tabs2 button{min-height:42px;border-radius:9px;font-size:14.5px;font-weight:700;color:var(--gray);background:transparent}
-.tabs2 button[aria-selected="true"]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(30,48,94,.14)}
-.rej-toggle{display:inline-block;font-size:12.5px;font-weight:700;color:var(--gray);background:transparent;text-decoration:underline;text-underline-offset:3px;padding:8px 2px 0}
-.sh-foot{display:grid;gap:8px;padding:10px 2px 2px;border-top:1px solid var(--line);margin-top:4px}
-.sh-foot .owner-row{font-size:13px}
-.sh-foot .owner-row select{padding:8px;font-size:13.5px}
-.sh-foot .btn.danger{width:auto;justify-self:start;padding:8px 12px;font-size:12.5px;border-radius:10px}
-.foot-note{text-align:center;font-size:11.5px;color:#9aa0ad;padding:8px 0 20px}
+.brief .links a{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#2B1812;text-decoration:none;background:#fff;border:1px solid #DAD1C3;border-radius:999px;padding:7px 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brief .links a b{color:#A9351A;font-weight:800}
+.brief .none{font-size:13.5px;color:#63574F}
+.brief .edit{margin-top:12px;padding-top:8px;border-top:1px dashed #E8E1D5}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#ECE4D6;border-radius:13px;padding:4px;margin:14px 0 0}
+.tabs2 button{min-height:42px;border-radius:9px;font-size:14.5px;font-weight:700;color:#63574F;background:transparent;display:flex;align-items:center;justify-content:center;gap:5px}
+.tabs2 button .n{font-size:12px;font-weight:700;color:#8B7F75}
+.tabs2 button[aria-selected="true"]{background:#fff;color:#2B1812;box-shadow:0 1px 3px rgba(43,24,18,.16)}
+.tabs2 button[aria-selected="true"] .n{color:#A9351A}
+.form{background:#fff;border:1px solid #E8E1D5;border-radius:15px;padding:13px 13px 14px;margin-top:10px}
+.acts{display:flex;gap:5px;flex-wrap:nowrap;overflow:hidden}
+.acts .chip{flex:1 1 0;min-width:0;padding:7px 0;border-radius:999px;border:1px solid #E8E1D5;background:#fff;font-size:12.5px;font-weight:700;color:#63574F;text-align:center;white-space:nowrap}
+.acts .chip[aria-pressed="true"]{background:#2B1812;border-color:#2B1812;color:#F7F3EA;font-weight:800}
+.form textarea{display:block;width:100%;margin-top:9px;min-height:96px;padding:12px 13px;border:1px solid #E8E1D5;border-radius:12px;background:#fff;font:inherit;font-size:16px;line-height:1.5;color:#1F1916;resize:none}
+.form textarea::placeholder{color:#9A8E83}
+.rej-box{margin-top:8px}
+.rej-box textarea{margin-top:0;min-height:74px}
+.rej-box .field{margin:8px 0 0}
+.rej-box .field label{display:block;font-size:12.5px;font-weight:700;color:#63574F;margin-bottom:5px}
+.rej-box input.input{height:48px}
+.more-toggle{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:7px 2px;font-size:12.5px;font-weight:700;color:#63574F;background:transparent}
+.more-toggle .plus{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid #DAD1C3;font-size:11px;line-height:1;color:#63574F;padding-bottom:1px}
+.more-toggle .opt{font-size:11px;font-weight:600;color:#8B7F75}
+.save{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:8px;border-radius:13px;background:#2B1812;color:#F7F3EA;font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+#tabHist .sect{background:#fff;border:1px solid #E8E1D5;border-radius:15px;padding:4px 14px;margin:10px 0 0}
+.foot-note{text-align:center;font-size:11.5px;color:#8B7F75;padding:14px 0 4px}
+/* ⋯ 메뉴: 상세 시트 위에 뜨는 오른쪽 정렬 카드 + 스크림 */
+.menu-scrim{position:fixed;inset:0;z-index:55;background:rgba(28,19,15,.34)}
+.menu{position:fixed;z-index:56;top:96px;right:16px;width:258px;max-width:calc(100vw - 24px);background:#fff;border:1px solid #E8E1D5;border-radius:15px;padding:6px;box-shadow:0 14px 36px rgba(34,19,14,.26),0 2px 6px rgba(34,19,14,.10);text-align:left}
+.mrow{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;border-radius:10px;font-size:14.5px;font-weight:700;color:#1F1916;letter-spacing:-.01em;text-decoration:none;background:none;border:0;text-align:left}
+.mrow:active{background:#F1EADC}
+.mrow .mi{flex:0 0 auto;width:20px;text-align:center;font-size:15px;line-height:1}
+.mrow .ml{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .mv{flex:0 0 auto;font-size:12px;font-weight:600;color:#63574F}
+.mrow.danger{color:#9A3B34}
+.mrow.danger .mv{color:#9A3B34}
+.mrow[disabled],.mrow.off{opacity:.45;pointer-events:none}
+.msep{height:1px;background:#E8E1D5;margin:5px 8px}
+.mowner{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:2px 8px 10px;font-size:13px;color:#63574F}
+.mowner select{flex:1 1 100%;width:100%;padding:9px 10px;border:1px solid #E8E1D5;border-radius:10px;background:#fff;font-size:14px}
+.mowner .btn{width:auto;flex:0 0 auto}
+.mowner .mnote{flex:1 1 100%;display:block;font-size:12.5px;font-weight:600;color:#8A5A12;background:#FBF0DD;border-radius:8px;padding:8px 10px;line-height:1.5}
 /* ---------- 사장님 직접 입력(온보딩) 접수 ---------- */
 .ob-flag{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:700;color:#8a6a1f;background:#fbf3e2;border:1px solid #f0e2c0;border-radius:999px;padding:2px 8px}
 .ob-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px}
@@ -341,7 +379,6 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
 .pbtn b{white-space:nowrap}
 /* ---------- 결제 링크(2026-12-31) — 상단 작은 버튼 + 모달 하나 ---------- */
 .paybtn{flex:0 0 auto;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;font-size:12.5px;white-space:nowrap}
-.paymini{flex:0 0 auto;margin-left:auto;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:12.5px;font-weight:800;white-space:nowrap}
 #payModal .field{margin-bottom:11px}
 .payurl{display:flex;gap:6px}
 .payurl .input{flex:1;min-width:0;font-size:13px;padding:11px 12px;background:var(--soft)}
@@ -401,6 +438,9 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
   <div class="grab"></div>
   <div id="sheetBody"></div>
 </section>
+<!-- 상세 시트 ⋯ 메뉴 (오른쪽 정렬 카드 + 스크림) -->
+<div class="menu-scrim" id="sheetMenuScrim" hidden></div>
+<div class="menu" id="sheetMenu" role="menu" aria-label="더 보기" hidden></div>
 
 <!-- ===================== 지역·업종 고르기 시트(2026-12-21) ===================== -->
 <div class="scrim" id="pickScrim" hidden></div>
@@ -568,7 +608,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
   function signOut(msg){
     S.token=''; S.me=null; S.all=[]; S.leads=[]; S.open=null; S.onboardings=[]; releasePhotoCache();
     localStorage.removeItem(LS_TOKEN); localStorage.removeItem(LS_CACHE);
-    $('payModal').hidden=true;
+    $('payModal').hidden=true; hideSheetMenu();
     $('app').hidden=true; $('login').hidden=false; $('pin').focus();
     if(msg){$('loginErr').textContent=msg; $('loginErr').hidden=false;}
   }
@@ -798,12 +838,32 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
 
   // ---------------- 상세 시트
   function openSheet(){ $('scrim').hidden=false; $('sheet').hidden=false; resetDrag($('sheet')); requestAnimationFrame(function(){$('sheet').classList.add('open');}); }
-  function closeSheet(){ $('sheet').classList.remove('open'); $('scrim').hidden=true; setTimeout(function(){$('sheet').hidden=true;},200); S.open=null; draft={act:'전화',content:'',reject:'',next:'',note:''}; }
+  function closeSheet(){ hideSheetMenu(); $('sheet').classList.remove('open'); $('scrim').hidden=true; setTimeout(function(){$('sheet').hidden=true;},200); S.open=null; draft={act:'전화',content:'',reject:'',next:'',note:''}; }
+  // ⋯ 메뉴(상세 시트): 시트 밖 fixed 레이어라 시트 스크롤·transform 영향을 받지 않는다
+  function hideSheetMenu(){
+    if(S.open && S.open.ui) S.open.ui.menu=false;
+    var m=$('sheetMenu'), ms=$('sheetMenuScrim');
+    if(m) m.hidden=true;
+    if(ms) ms.hidden=true;
+    var mb=$('moreBtn'); if(mb) mb.setAttribute('aria-expanded','false');
+  }
+  function positionSheetMenu(){
+    var m=$('sheetMenu'), mb=$('moreBtn'); if(!m || m.hidden) return;
+    var vw=window.innerWidth||document.documentElement.clientWidth;
+    var vh=window.innerHeight||document.documentElement.clientHeight;
+    var r=mb?mb.getBoundingClientRect():null, sh=$('sheet')?$('sheet').getBoundingClientRect():null;
+    // 오른쪽 정렬은 ⋯ 버튼이 아니라 시트 안쪽 여백(16px)에 맞춘다(목업과 같게)
+    m.style.right=(sh?Math.max(12, vw-sh.right+16):16)+'px';
+    m.style.width=Math.min(258, vw-24)+'px';
+    var top=r?r.bottom+10:96, h=m.offsetHeight||0;
+    if(h && top+h>vh-12) top=Math.max(12, vh-12-h);
+    m.style.top=top+'px';
+  }
 
   function openLead(id){
     var lead=findLead(id);
     if(!lead) return;
-    S.open={lead:lead, logs:null, loading:true, ui:{edit:false,tab:'',st:false,rej:false}};
+    S.open={lead:lead, logs:null, loading:true, ui:{edit:false,tab:'',st:false,rej:null,menu:false,ownerOpen:false}};
     draft={act:'전화',content:'',reject:'',next:'',note:lead.note||''};
     renderSheet(false);     // 새 리드 열 때는 이전 DOM 입력값을 가져오지 않는다
     openSheet();
@@ -870,7 +930,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
     }else if(mine){
       ownerCtl='<span style="font-size:13.5px;color:#5B6476">내 담당</span><button class="btn ghost small right" id="releaseBtn">담당 내려놓기</button>';
     }else{
-      ownerCtl='<span style="font-size:13.5px;color:#8a6a1f;background:#fbf3e2;border-radius:8px;padding:7px 10px">'+esc(lead.owner)+' 담당 — 내 담당이 아니어서 수정할 수 없습니다</span>';
+      ownerCtl='<span class="mnote">'+esc(lead.owner)+' 담당 — 내 담당이 아니어서 수정할 수 없습니다</span>';
     }
     var statusBtns=S.statuses.map(function(s){
       return '<button type="button" class="chip '+esc(stCls(s))+'" data-st="'+esc(s)+'" aria-pressed="'+(s===lead.status?'true':'false')+'"'+(editable?'':' disabled')+'>'+esc(s)+'</button>';
@@ -888,19 +948,22 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
       '</div>';
     }).join('');
 
-    var ui=S.open.ui||(S.open.ui={edit:false,tab:'',st:false,rej:false});
+    var ui=S.open.ui||(S.open.ui={edit:false,tab:'',st:false,rej:null,menu:false,ownerOpen:false});
     if(!ui.tab) ui.tab=editable?'log':'hist';
-    // 거절·보류 사유 칸: 지금 상태가 거절(보류)이거나 이미 적은 내용이 있을 때만 바로 보이고, 아니면 작은 토글로 접어 둔다.
-    var rejShow=ui.rej || /거절|보류/.test(lead.status||'') || !!(draft.reject||'').trim();
+    // 거절·보류 사유·다음 연락일: 지금 상태가 거절/보류이거나 이미 적은 내용이 있으면 자동으로 펼치고, 토글로 접고 펼 수 있다.
+    var rejAuto=/거절|보류/.test(lead.status||'') || !!(draft.reject||'').trim() || !!(draft.next||'').trim();
+    var rejShow=ui.rej===true || (ui.rej!==false && rejAuto);
     var form=editable? (
-      '<div class="sect">'+
-      '<div class="tag-line">'+S.actions.map(function(a){return '<button type="button" class="chip" data-act="'+esc(a)+'" aria-pressed="'+(a===draft.act?'true':'false')+'">'+esc(a)+'</button>';}).join('')+'</div>'+
-      '<textarea class="input" id="logContent" placeholder="무슨 이야기를 했는지 (예: 원장님 부재, 내일 오전 재통화)">'+esc(draft.content)+'</textarea>'+
-      '<div id="rejBox"'+(rejShow?'':' hidden')+'><textarea class="input" id="logReject" style="margin-top:8px" placeholder="안 됐으면 왜 — 거절·보류 사유 (예: 예산 없음, 내년 3월 재접촉)">'+esc(draft.reject)+'</textarea></div>'+
-      (rejShow?'':'<button type="button" class="rej-toggle" id="rejToggle">+ 거절/보류 사유 추가</button>')+
-      '<div class="field" style="margin:10px 0 10px"><label for="logNext">다음 연락일 (선택)</label><input id="logNext" class="input" type="date" value="'+esc(draft.next)+'"></div>'+
-      '<button class="btn" id="logSave">기록 저장</button></div>'
-    ) : '<div class="sect"><div style="font-size:13.5px;color:#8a6a1f;background:#fbf3e2;border-radius:8px;padding:9px 10px">내 담당 업체만 기록을 남길 수 있습니다</div></div>';
+      '<div class="form">'+
+      '<div class="acts" role="group" aria-label="활동 종류">'+S.actions.map(function(a){return '<button type="button" class="chip" data-act="'+esc(a)+'" aria-pressed="'+(a===draft.act?'true':'false')+'">'+esc(a)+'</button>';}).join('')+'</div>'+
+      '<textarea id="logContent" placeholder="무슨 이야기를 했는지 (예: 원장님 부재, 내일 오전 재통화)" aria-label="상담 내용">'+esc(draft.content)+'</textarea>'+
+      '<button type="button" class="more-toggle" id="rejToggle" aria-expanded="'+(rejShow?'true':'false')+'"><span class="plus">'+(rejShow?'−':'＋')+'</span>거절·보류 사유 · 다음 연락일 <span class="opt">선택</span></button>'+
+      '<div class="rej-box" id="rejBox"'+(rejShow?'':' hidden')+'>'+
+        '<textarea id="logReject" placeholder="안 됐으면 왜 — 거절·보류 사유 (예: 예산 없음, 내년 3월 재접촉)" aria-label="거절·보류 사유">'+esc(draft.reject)+'</textarea>'+
+        '<div class="field"><label for="logNext">다음 연락일 (선택)</label><input id="logNext" class="input" type="date" value="'+esc(draft.next)+'"></div>'+
+      '</div>'+
+      '<button class="save" id="logSave" type="button">기록 저장</button></div>'
+    ) : '<div class="form"><div style="font-size:13.5px;color:#8A5A12;background:#FBF0DD;border-radius:10px;padding:10px 11px">내 담당 업체만 기록을 남길 수 있습니다</div></div>';
     var obs=onboardForLead(lead.id);
     var obSection=obs.length? '<div class="sect ob-sec"><h4>📝 사장님 직접 입력 (온보딩) '+obs.length+'건</h4>'+obs.map(function(s){ return obCardHtml(s,true); }).join('')+'</div>':'';
 
@@ -924,38 +987,47 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
       '</div>') : '';
     var telHref=(lead.phone||'').replace(/[^0-9+]/g,'');
     var metaLine=[lead.category,lead.region,lead.phone].filter(Boolean).join(' · ')||'업종·지역 미입력';
-    var nextTop=nxd?'<span class="sh-next'+((String(nxd).slice(0,10)<todayStr())?' over':'')+'">다음 연락 '+esc(fmtDay(nxd))+'</span>':'';
+    var nextTop=nxd?'<span class="sh-next'+((String(nxd).slice(0,10)<todayStr())?' over':'')+'">🗓 다음 연락 '+esc(fmtDay(nxd))+'</span>':'';
+    var cmOn=!!(window.Callmate&&Callmate.enabled());
+    var cmCta=(cmOn&&telHref&&editable)? '<button class="cta-main" id="cmOpen" type="button"><span class="ico" aria-hidden="true">🎧</span><span class="txt"><b>AI 코칭 통화</b><small>앱 전환 없이 걸고 추천 답변 보기</small></span><span class="chev" aria-hidden="true">›</span></button>':'';
 
     $('sheetBody').innerHTML=
-      // 1) 헤더
-      '<div class="sh-top"><h2>'+esc(lead.name)+'</h2><button class="iconbtn" id="sheetClose" type="button" aria-label="닫기">✕</button></div>'+
+      // 1) 헤더: 상호 · 업종·지역·전화 한 줄 · 상태/다음 연락 배지 · 영업시간 · ⋯ 메뉴 · 닫기
+      '<div class="sh-top"><h2>'+esc(lead.name)+'</h2><div class="sh-actions">'+
+        '<button class="iconbtn more" id="moreBtn" type="button" aria-label="더 보기" aria-haspopup="menu" aria-expanded="'+(ui.menu?'true':'false')+'">⋯</button>'+
+        '<button class="iconbtn close" id="sheetClose" type="button" aria-label="닫기">✕</button></div></div>'+
       '<div class="sh-meta">'+esc(metaLine)+'</div>'+
-      '<div class="sh-line"><button type="button" class="sh-status '+esc(stCls(lead.status))+'" id="stToggle"'+(editable?' aria-expanded="'+(ui.st?'true':'false')+'"':' disabled')+'>'+esc(lead.status||'상태 없음')+(editable?' ▾':'')+'</button>'+
-        (lead.hours?'<span class="sh-hours">⏰ '+esc(lead.hours)+'</span>':'')+nextTop+'<button type="button" class="paymini" id="payOpen">결제 링크</button></div>'+
+      '<div class="sh-badges"><button type="button" class="sh-status '+esc(stCls(lead.status))+'" id="stToggle"'+(editable?' aria-expanded="'+(ui.st?'true':'false')+'"':' disabled')+'>'+esc(lead.status||'상태 없음')+(editable?' <i>▾</i>':'')+'</button>'+nextTop+'</div>'+
       ((editable&&ui.st)?'<div class="sh-stbox"><div class="tag-line" id="statusBtns">'+statusBtns+'</div></div>':'')+
-      // 2) 핵심 버튼 2개
-      '<div class="sh-cta">'+
-        (telHref?'<a class="cta call" href="tel:'+esc(telHref)+'">📞 전화 걸기</a>':'<span class="cta call off">📞 번호 없음</span>')+
-        '<button class="cta audit" id="auditOpen" type="button">'+(hasAudit(lead.id)?'📄 AI 진단표 보기':'🔍 AI 진단표 만들기')+'</button>'+
-      '</div>'+
-      ((window.Callmate&&Callmate.enabled())?'<div class="cm-launch">'+
-        ((telHref&&editable)?'<button type="button" class="cm-open" id="cmOpen">🎧 AI 코칭 통화 <small>앱 전환 없이 걸고, 추천 답변 보기</small></button>':'')+
-        '<button type="button" class="cm-test" id="cmTest" title="전화 없이 채팅으로 추천 흐름 테스트">💬 테스트</button>'+
-      '</div>':'')+
-      '<div class="sh-hint">진단표는 ChatGPT·Gemini·Perplexity 3개 AI에 실제로 물어보고 원장님께 보낼 링크·카톡 멘트를 만들어요. 한 번 만든 진단표는 다시 눌러도 추가 비용 없이 바로 열려요.</div>'+
-      // 3) 핵심 브리핑
-      '<div class="brief"><div class="brief-h"><b>핵심 브리핑</b>'+(editable?'<button type="button" id="editToggle" aria-expanded="'+(ui.edit?'true':'false')+'">'+(ui.edit?'닫기':'✏️ 정보 수정')+'</button>':'')+'</div>'+
-        briefBody+editBox+'</div>'+
-      // 4) 탭
+      (lead.hours?'<div class="sh-hours">⏰ <span>'+esc(lead.hours)+'</span></div>':'')+
+      // 2) 메인 CTA 하나 — AI 코칭 통화 (전화 걸기는 ⋯ 메뉴 안)
+      cmCta+
+      // 3) 핵심 브리핑 (기존 표시 그대로 · 정보 수정은 ⋯ 메뉴로)
+      '<div class="brief"><div class="brief-h"><b>핵심 브리핑</b><span class="rule"></span></div>'+briefBody+editBox+'</div>'+
+      // 4) 탭 2개: 기록 남기기 / 이력
       '<div class="tabs2" role="tablist"><button type="button" role="tab" data-tab="log" aria-selected="'+(ui.tab==='log'?'true':'false')+'">기록 남기기</button>'+
-        '<button type="button" role="tab" data-tab="hist" aria-selected="'+(ui.tab==='hist'?'true':'false')+'">이력 ('+(S.open.loading?'…':logs.length)+')</button></div>'+
+        '<button type="button" role="tab" data-tab="hist" aria-selected="'+(ui.tab==='hist'?'true':'false')+'">이력 <span class="n">'+(S.open.loading?'…':logs.length)+'</span></button></div>'+
       '<div id="tabLog"'+(ui.tab==='log'?'':' hidden')+'>'+form+'</div>'+
       '<div id="tabHist"'+(ui.tab==='hist'?'':' hidden')+'><div class="sect">'+timeline+'</div>'+obSection+'</div>'+
-      // 5) 푸터
-      '<div class="sh-foot"><div class="owner-row">'+ownerCtl+'</div>'+
-        (admin?'<button class="btn danger" id="delBtn" type="button">이 업체 삭제</button>':'')+'</div>'+
       '<div class="foot-note">등록 '+esc(when(lead.created_at))+' · 서버 기록 · 새로고침해도 그대로 남습니다</div>';
 
+    // ⋯ 메뉴: 화면의 보조 기능을 모두 여기로 (전화 걸기 · 진단표 · 결제 링크 · 정보 수정 · 담당 지정 · 온보딩 · 코칭 통화 테스트 · 삭제)
+    $('sheetMenu').innerHTML=
+      (telHref
+        ? '<a class="mrow" id="menuCall" role="menuitem" href="tel:'+esc(telHref)+'"><span class="mi" aria-hidden="true">📞</span><span class="ml">전화 걸기</span><span class="mv">'+esc(lead.phone)+'</span></a>'
+        : '<button class="mrow" type="button" role="menuitem" disabled><span class="mi" aria-hidden="true">📞</span><span class="ml">전화 걸기</span><span class="mv">번호 없음</span></button>')+
+      '<button class="mrow" id="auditOpen" type="button" role="menuitem"><span class="mi" aria-hidden="true">📄</span><span class="ml">'+(hasAudit(lead.id)?'AI 진단표 보기':'AI 진단표 만들기')+'</span></button>'+
+      '<button class="mrow" id="payOpen" type="button" role="menuitem"><span class="mi" aria-hidden="true">💳</span><span class="ml">결제 링크</span></button>'+
+      '<div class="msep"></div>'+
+      (editable?'<button class="mrow" id="editToggle" type="button" role="menuitem"><span class="mi" aria-hidden="true">✏️</span><span class="ml">'+(ui.edit?'정보 수정 닫기':'정보 수정')+'</span></button>':'')+
+      '<button class="mrow" id="ownerMenuBtn" type="button" role="menuitem" aria-expanded="'+(ui.ownerOpen?'true':'false')+'"><span class="mi" aria-hidden="true">👤</span><span class="ml">담당 지정</span><span class="mv">'+esc(lead.owner||'없음')+'</span></button>'+
+      '<div class="mowner" id="ownerBlock"'+(ui.ownerOpen?'':' hidden')+'>'+ownerCtl+'</div>'+
+      '<button class="mrow" id="menuOnboard" type="button" role="menuitem"><span class="mi" aria-hidden="true">📝</span><span class="ml">온보딩</span><span class="mv">'+(obs.length?obs.length+'건':'없음')+'</span></button>'+
+      (cmOn?'<div class="msep"></div><button class="mrow" id="cmTest" type="button" role="menuitem"><span class="mi" aria-hidden="true">💬</span><span class="ml">코칭 통화 테스트</span></button>':'')+
+      (admin?'<div class="msep"></div><button class="mrow danger" id="delBtn" type="button" role="menuitem"><span class="mi" aria-hidden="true">🗑</span><span class="ml">이 업체 삭제</span></button>':'');
+    $('sheetMenu').hidden=!ui.menu; $('sheetMenuScrim').hidden=!ui.menu;
+
+    if($('moreBtn')) $('moreBtn').onclick=function(){ ui.menu=!ui.menu; if(ui.menu) ui.st=false; renderSheet(); };
     if($('cmOpen')) $('cmOpen').onclick=function(){
       Callmate.open({id:lead.id,name:lead.name,phone:lead.phone,category:lead.category,note:lead.note}, {
         token:S.token, opener:pn.opener, toast:toast,
@@ -966,26 +1038,40 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
       });
     };
     if($('cmTest')) $('cmTest').onclick=function(){
+      hideSheetMenu();
       Callmate.openSim({id:lead.id,name:lead.name,phone:lead.phone,category:lead.category,note:lead.note}, {token:S.token, toast:toast});
     };
-    if($('stToggle')&&editable) $('stToggle').onclick=function(){ ui.st=!ui.st; renderSheet(); };
+    if($('auditOpen')) $('auditOpen').onclick=function(){ hideSheetMenu(); openAuditForLead(lead); };
+    if($('payOpen')) $('payOpen').onclick=function(){ hideSheetMenu(); openPayLink(lead); };
     if($('editToggle')) $('editToggle').onclick=function(){
       if(ui.edit) captureDraft(); else draft.note=lead.note||'';
-      ui.edit=!ui.edit; renderSheet();
+      ui.edit=!ui.edit; ui.menu=false; renderSheet();
+      if(ui.edit){ var eb=$('sheetBody').querySelector('.edit'); if(eb&&eb.scrollIntoView){ try{ eb.scrollIntoView({block:'nearest'}); }catch(e){} } }
     };
+    if($('ownerMenuBtn')) $('ownerMenuBtn').onclick=function(){ ui.ownerOpen=!ui.ownerOpen; renderSheet(); };
+    if($('menuOnboard')) $('menuOnboard').onclick=function(){
+      hideSheetMenu();
+      if(!obs.length){ toast('사장님 온라인 입력(온보딩)은 아직 없습니다'); return; }
+      ui.tab='hist'; renderSheet();
+      var sec=$('sheetBody').querySelector('.ob-sec'); if(sec&&sec.scrollIntoView){ try{ sec.scrollIntoView({block:'start'}); }catch(e){} }
+    };
+    if($('stToggle')&&editable) $('stToggle').onclick=function(){ ui.st=!ui.st; renderSheet(); };
     [].forEach.call($('sheetBody').querySelectorAll('[data-tab]'),function(b){
       b.onclick=function(){ ui.tab=b.dataset.tab; renderSheet(); };
     });
-    if($('rejToggle')) $('rejToggle').onclick=function(){ ui.rej=true; renderSheet(); var r=$('logReject'); if(r) r.focus(); };
+    if($('rejToggle')) $('rejToggle').onclick=function(){
+      captureDraft(); ui.rej=!rejShow; renderSheet();
+      if(ui.rej){ var r0=$('logReject'); if(r0) r0.focus(); }
+    };
     $('sheetClose').onclick=closeSheet;
     hydratePhotos($('sheetBody'));
     [].forEach.call($('sheetBody').querySelectorAll('[data-st]'),function(b){
       b.onclick=function(){ if(!editable) return; ui.st=false; patchLead(lead.id,{status:b.dataset.st},'상태를 바꿨습니다'); };
     });
     var ownerSel=$('ownerSel');
-    if(ownerSel){ ownerSel.onchange=function(){ patchLead(lead.id,{owner:ownerSel.value},'담당자를 바꿨습니다'); };}
-    if($('claimBtn')) $('claimBtn').onclick=function(){ patchLead(lead.id,{owner:S.me.name},'내 담당으로 가져왔어요'); };
-    if($('releaseBtn')) $('releaseBtn').onclick=function(){ patchLead(lead.id,{owner:''},'담당을 내려놨어요'); };
+    if(ownerSel){ ownerSel.onchange=function(){ patchLead(lead.id,{owner:ownerSel.value},'담당자를 바꿨습니다'); }; }
+    if($('claimBtn')) $('claimBtn').onclick=function(){ ui.menu=false; patchLead(lead.id,{owner:S.me.name},'내 담당으로 가져왔어요'); };
+    if($('releaseBtn')) $('releaseBtn').onclick=function(){ ui.menu=false; patchLead(lead.id,{owner:''},'담당을 내려놨어요'); };
     [].forEach.call($('sheetBody').querySelectorAll('[data-act]'),function(b){
       b.onclick=function(){
         draft.act=b.dataset.act;
@@ -1042,8 +1128,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
     }
     if($('logSave')) $('logSave').onclick=saveLog;
     if($('delBtn')) $('delBtn').onclick=function(){ deleteLead(lead); };
-    if($('auditOpen')) $('auditOpen').onclick=function(){ openAuditForLead(lead); };
-    if($('payOpen')) $('payOpen').onclick=function(){ openPayLink(lead); };
+    if(ui.menu) positionSheetMenu();
   }
 
 
@@ -1615,9 +1700,10 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
     $('onboardClose').onclick=closeOnboard;
     $('onboardModal').addEventListener('click',function(e){ if(e.target===$('onboardModal')) closeOnboard(); });
     $('scrim').onclick=function(){ closeSheet(); if(!$('newModal').hidden) closeNew(); };
+    $('sheetMenuScrim').onclick=hideSheetMenu;
     $('newModal').addEventListener('click',function(e){ if(e.target===$('newModal')) closeNew(); });
     $('membersModal').addEventListener('click',function(e){ if(e.target===$('membersModal')) $('membersModal').hidden=true; });
-    document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closePicker(); closeSheet(); closeNew(); $('membersModal').hidden=true; closeOnboard(); closeAudit(); closePayLink(); } });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(S.open&&S.open.ui&&S.open.ui.menu){ hideSheetMenu(); return; } closePicker(); closeSheet(); closeNew(); $('membersModal').hidden=true; closeOnboard(); closeAudit(); closePayLink(); } });
   }
 
   // ---------------- 시작
