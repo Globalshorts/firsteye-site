@@ -18,7 +18,7 @@ test('6개 독립 페이지: 고유 제목·설명·canonical·OG·구조화 데
     assert.ok(h.includes(`<meta property="og:url" content="https://aeomate.kr/${s}">`), s);
     assert.equal((h.match(/<h1[ >]/g) || []).length, 1, s + ' h1');
     assert.ok(ld(h).some((x) => x['@type'] === 'BreadcrumbList'), s);
-    assert.ok(h.includes('/assets/site.20261231b.css') && h.includes('/assets/site.20261231.js'), s);
+    assert.ok(h.includes('/assets/site.20261231c.css') && h.includes('/assets/site.20261231c.js'), s);
     // 2026-12-31: 상단 메뉴의 중복 '무료 진단' 링크를 '결제'(/checkout)로 바꿔 /inquiry 메뉴에는 현재 표시가 없다(본문 breadcrumb에 유지)
     if (s === 'inquiry') assert.ok(h.includes('<li aria-current="page">무료 진단</li>'), s + ' 현재 위치');
     else assert.ok(h.includes(`<a href="/${s}" aria-current="page">`), s + ' 현재 메뉴');
@@ -87,7 +87,7 @@ test('/checkout: 독립 결제 페이지 (3요금제 선택기·토스 결제 �
   }
   assert.ok(c.includes('value="light" data-name="라이트"') && /value="light"[^>]* checked>/.test(c));
   assert.ok(c.includes('297,000원 결제하기'));
-  assert.ok(c.includes('/assets/site.20261231b.css') && c.includes('/assets/checkout.20261231b.css') && c.includes('/assets/site.20261231.js') && c.includes('/assets/pay.20261231b.js'));
+  assert.ok(c.includes('/assets/site.20261231c.css') && c.includes('/assets/checkout.20261231b.css') && c.includes('/assets/site.20261231c.js') && c.includes('/assets/pay.20261231b.js'));
   const js = read('assets/pay.20261231b.js');
   assert.ok(js.includes("new URLSearchParams(location.search).get('plan')"), '?plan= 읽기');
   assert.ok(js.includes("form.setAttribute('data-product',r.value)"), 'data-product 갱신');
@@ -112,7 +112,7 @@ test('번트 오렌지 테마(2026-12-31): 공용 페이지는 새 CSS·로고·
   for (const f of pages) {
     const h = read(f);
     assert.ok(!h.includes('/assets/site.20261231.css'), `${f} 옛 CSS`);
-    assert.ok(h.includes('/assets/site.20261231b.css'), `${f} 새 CSS`);
+    assert.ok(h.includes('/assets/site.20261231c.css'), `${f} 새 CSS`);
     assert.ok(h.includes('/assets/aeomate-logo-burnt.svg') && h.includes('/assets/aeomate-logo-ivory.svg'), `${f} 로고`);
     assert.ok(!h.includes('/assets/aeomate-logo.svg') && !h.includes('/assets/aeomate-logo-white.svg'), `${f} 옛 로고`);
     assert.ok(h.includes('href="/favicon-burnt.svg"'), `${f} 파비콘`);
@@ -168,4 +168,28 @@ test('번트 오렌지 OG 공유 이미지(카카오 2:1 · 1200×600)·/team PW
   assert.ok(team.includes('href="/team/apple-touch-icon-burnt.png"') && team.includes('src="/team/icon-192-burnt.png"'));
   assert.ok(!team.includes('/team/icon-192.png') && !team.includes('/team/apple-touch-icon.png'));
   assert.ok(fs.existsSync(path.join(root, 'team/apple-touch-icon-burnt.png')));
+});
+
+test('모바일 여백·스크롤 모션(2026-12-31): 공통 스크립트·스타일에 모션·카운트업·reduced-motion 폴백이 있다', () => {
+  const css = read('assets/site.20261231c.css');
+  const js = read('assets/site.20261231c.js');
+  // JS가 붙인 html.js-motion일 때만 숨겨 두고, 실패하면 그대로 보인다
+  assert.ok(css.includes('html.js-motion .rv{opacity:0'));
+  assert.ok(css.includes('html.js-motion .rv.in{opacity:1'));
+  assert.ok(css.includes('prefers-reduced-motion:reduce'));
+  assert.ok(css.includes('font-variant-numeric:tabular-nums'));
+  assert.ok(css.includes('cubic-bezier(.22,.61,.36,1)'));
+  assert.ok(js.includes('window.IntersectionObserver') && js.includes("matchMedia('(prefers-reduced-motion: reduce)')"));
+  assert.ok(js.includes('data-count') && js.includes("root.classList.add('js-motion')"));
+  assert.ok(js.includes('toLocaleString') && js.includes('io.unobserve(en.target)'));
+  // 홈: 실제 문구 숫자에만 카운트업, 최종값은 HTML에 그대로
+  const h = read('index.html');
+  for (const n of ['6', '12', '24', '70000', '270000', '120000', '420000', '190000', '790000', '7', '3']) assert.ok(h.includes(`data-count="${n}"`), 'data-count ' + n);
+  assert.ok(h.includes('>70,000</span>원') && h.includes('>270,000</span>원') && h.includes('>790,000</span>원'));
+  const counts = [...h.matchAll(/<span class="cnt" data-count="(\d+)">([^<]+)<\/span>/g)];
+  assert.ok(counts.length >= 10, String(counts.length));
+  for (const m of counts) assert.equal(m[2], Number(m[1]).toLocaleString('en-US'), m[0]);
+  // 첫 화면(히어로)은 스크롤 대기 없이 CSS 입장 애니메이션만
+  assert.ok(css.includes('@keyframes aeomateHeroIn'));
+  assert.ok(!h.includes('class="rv'));
 });

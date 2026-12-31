@@ -64,7 +64,7 @@ vercel.json
 
 - 번트 오렌지 `#C84323`, 웜 아이보리 `#F7F3EA`, 딥 에스프레소 `#2B1812`, 본문 다크 `#1F1916`, 서브 `#63574F` (2026-12-31 네이비+골드에서 전환)
 - 폰트: Pretendard(본문) + Noto Serif KR(제목)
-- 로고: `am` 세리프 합자 모노그램(`assets/aeomate-logo-burnt.svg` 번트 오렌지 · `assets/aeomate-logo-ivory.svg` 아이보리 · `favicon-burnt.svg` · `assets/apple-touch-icon-burnt.png`) + `AI 검색 노출` · `에오메이트` (헤더 lockup에는 영문 AEOMATE 표기 없음). `/assets` 는 1년 immutable 캐시라 테마 교체 때 새 파일명(`site.20261231b.css` · `checkout.20261231b.css`)으로 올렸다
+- 로고: `am` 세리프 합자 모노그램(`assets/aeomate-logo-burnt.svg` 번트 오렌지 · `assets/aeomate-logo-ivory.svg` 아이보리 · `favicon-burnt.svg` · `assets/apple-touch-icon-burnt.png`) + `AI 검색 노출` · `에오메이트` (헤더 lockup에는 영문 AEOMATE 표기 없음). `/assets` 는 1년 immutable 캐시라 테마 교체·개편 때 새 파일명(`site.20261231c.css` · `checkout.20261231b.css`)으로 올렸다(2026-12-31 모바일 여백·스크롤 모션·카운트업은 `site.20261231c.css`·`site.20261231c.js`)
 
 ## 무료 진단 폼 접수
 
