@@ -136,21 +136,27 @@ test('결제 페이지는 검색에서 빠진다', () => {
   assert.ok(read('pay/success/index.html').includes('href="/onboarding"'));
 });
 
-test('번트 오렌지 OG 공유 이미지·/team PWA 아이콘(2026-12-31)', () => {
-  // 공개 HTML 은 모두 새 OG 이미지(번트 오렌지 단색 플랫)를 가리키고 옛 파일명은 남지 않는다
+test('번트 오렌지 OG 공유 이미지(카카오 2:1 · 1200×600)·/team PWA 아이콘(2026-12-31)', () => {
+  // 공개 HTML 은 모두 새 OG 이미지(1200×600 번트 오렌지 단색 플랫)를 가리키고 옛 파일명은 남지 않는다
   const htmlFiles = ['index.html', ...SLUGS.map((s) => `${s}/index.html`), 'checkout/index.html', 'aeo-daejeon/index.html', 'guide/aeo-agency/index.html', 'r/index.html'];
   for (const f of htmlFiles) {
     const h = read(f);
-    assert.ok(h.includes('https://aeomate.kr/assets/og-aeomate-burnt.png'), `${f} og:image`);
+    assert.ok(h.includes('https://aeomate.kr/assets/og-aeomate-burnt-2x1.png'), `${f} og:image`);
+    assert.ok(h.includes('<meta property="og:image:width" content="1200">') && h.includes('<meta property="og:image:height" content="600">'), `${f} og:image 1200×600`);
     assert.ok(!h.includes('og-aeomate.png'), `${f} 옛 OG`);
+    assert.ok(!h.includes('og-aeomate-burnt.png'), `${f} 옛 630 OG`);
   }
-  const png = fs.readFileSync(path.join(root, 'assets/og-aeomate-burnt.png'));
+  const png = fs.readFileSync(path.join(root, 'assets/og-aeomate-burnt-2x1.png'));
   assert.equal(png.toString('ascii', 1, 4), 'PNG');
   assert.equal(png.readUInt32BE(16), 1200);
-  assert.equal(png.readUInt32BE(20), 630);
-  // og.html 원본은 번트 오렌지 단색·Pretendard 만 (옛 네이비·골드·명조·글로우·워터마크 없음)
+  assert.equal(png.readUInt32BE(20), 600);
+  assert.equal(png[25], 2, 'RGB PNG');
+  // 옛 1200×630 이미지는 캐시 링크 보호로 남겨 둔다
+  assert.ok(fs.existsSync(path.join(root, 'assets/og-aeomate-burnt.png')) && fs.existsSync(path.join(root, 'assets/og-aeomate.png')));
+  // og.html 원본은 1200×600 번트 오렌지 단색·Pretendard 만 (옛 네이비·골드·명조·글로우·워터마크 없음)
   const og = read('og.html');
   assert.ok(og.includes('#C84323') && og.includes('aeomate-logo-ivory.svg'));
+  assert.ok(og.includes('width:1200px;height:600px'));
   for (const old of ['#1E305E', '#B08C42', 'Noto Serif', 'radial-gradient', 'aeomate-logo.svg']) assert.ok(!og.includes(old), `og.html 옛 요소 ${old}`);
   // /team PWA 아이콘·manifest 도 번트 오렌지판
   const m = JSON.parse(read('team/manifest.webmanifest'));

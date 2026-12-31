@@ -11,7 +11,7 @@ privacy.html          개인정보처리방침 (수집 항목·목적·보유 �
 refund.html           환불·해지·청약철회 정책 (PG 심사 대응 — 초기 세팅비/월 관리비 기준, 카드 취소 3~5영업일)
 team/                 팀 전용 미니 CRM (/team) — 영업 DB (filters.js: 지역 시/도>시/군/구·통합 업종 규칙)
 r/                    원장님께 보내는 AI 무료 진단표 (/r/?id=…, noindex)
-assets/               사례 스크린샷, OG 공유 이미지(og-aeomate-burnt.png · 원본 og.html — 번트 오렌지 #C84323 단색 플랫)
+assets/               사례 스크린샷, OG 공유 이미지(og-aeomate-burnt-2x1.png · 1200×600 카카오 2:1 · 원본 og.html — 번트 오렌지 #C84323 단색 플랫. 옛 1200×630 og-aeomate-burnt.png·og-aeomate.png 는 캐시 링크 보호로 유지)
 favicon-burnt.svg     브랜드 심볼(am 모노그램 · 번트 오렌지 #C84323 · 아이보리 #F7F3EA 라운드 타일, 2026-12-31~). favicon.svg 는 옛 네이비 판(구조화 데이터 호환용으로 남김)
 robots.txt            AI 크롤러 허용 + sitemap, /team·/api 는 Disallow
 sitemap.xml
