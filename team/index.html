@@ -76,8 +76,9 @@ input.input[type=date]::-webkit-calendar-picker-indicator{opacity:.55}
 .who{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--gray);padding:6px 9px;border:1px solid var(--line);border-radius:999px;background:#fff;white-space:nowrap}
 .who b{color:var(--navy)}
 .iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:15px}
-.search{position:relative;margin-bottom:9px}
-.search input{width:100%;padding:12px 14px 12px 38px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15.5px}
+.search{position:relative;margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.search input{flex:1 1 auto;min-width:0;padding:12px 14px 12px 38px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15.5px}
+.search .paybtn{height:44px;padding:0 13px}
 .search span{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--gray);font-size:15px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:9px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -346,7 +347,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
 .payurl .input{flex:1;min-width:0;font-size:13px;padding:11px 12px;background:var(--soft)}
 .payurl .btn{flex:0 0 auto;width:auto}
 .pay-meta{font-size:12px;color:var(--gray);margin:0}
-@media(max-width:420px){.paybtn{padding:0 7px;font-size:11.5px}}
+@media(max-width:420px){.search .paybtn{padding:0 9px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -369,7 +370,6 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
       <div class="brand"><img src="/team/icon-192.png" alt=""><b>에오메이트 영업 DB</b></div>
       <span class="who"><b id="meName">-</b><span id="meRole"></span></span>
       <button class="aibtn" id="quickAuditBtn" type="button" title="DB에 없는 업체를 바로 진단">+ <span class="long">즉석 </span>AI 진단</button>
-      <button class="paybtn" id="payLinkBtn" type="button" title="결제 링크 만들기">결제 링크</button>
       <button class="iconbtn" id="onboardBtn" title="사장님 온보딩 접수" aria-label="사장님 온보딩 접수">📝</button>
       <button class="iconbtn" id="membersBtn" title="팀원 관리" hidden>⚙</button>
       <button class="iconbtn" id="logoutBtn" title="로그아웃">⎋</button>
@@ -377,6 +377,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
     <div class="search">
       <span>🔍</span>
       <input id="q" type="search" placeholder="매장명·전화번호 검색" autocomplete="off">
+      <button class="paybtn" id="payLinkBtn" type="button" title="결제 링크 만들기">결제 링크</button>
     </div>
     <div class="chips" id="statusChips"></div>
     <div class="subbar">
