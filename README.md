@@ -64,7 +64,14 @@ vercel.json
 
 - 번트 오렌지 `#C84323`, 웜 아이보리 `#F7F3EA`, 딥 에스프레소 `#2B1812`, 본문 다크 `#1F1916`, 서브 `#63574F` (2026-12-31 네이비+골드에서 전환)
 - 폰트: Pretendard(본문) + Noto Serif KR(제목)
-- 로고: `am` 세리프 합자 모노그램(`assets/aeomate-logo-burnt.svg` 번트 오렌지 · `assets/aeomate-logo-ivory.svg` 아이보리 · `favicon-burnt.svg` · `assets/apple-touch-icon-burnt.png`) + `AI 검색 노출` · `에오메이트` (헤더 lockup에는 영문 AEOMATE 표기 없음). `/assets` 는 1년 immutable 캐시라 테마 교체·개편 때 새 파일명(`site.20261231c.css` · `checkout.20261231b.css`)으로 올렸다(2026-12-31 모바일 여백·스크롤 모션·카운트업은 `site.20261231c.css`·`site.20261231c.js`)
+- 로고: `am` 세리프 합자 모노그램(`assets/aeomate-logo-burnt.svg` 번트 오렌지 · `assets/aeomate-logo-ivory.svg` 아이보리 · `favicon-burnt.svg` · `assets/apple-touch-icon-burnt.png`) + `AI 검색 노출` · `에오메이트` (헤더 lockup에는 영문 AEOMATE 표기 없음). `/assets` 는 1년 immutable 캐시라 테마 교체·개편 때 새 파일명(`site.20261231c.css` · `checkout.20261231b.css`)으로 올렸다(2026-12-31 모바일 여백·스크롤 모션·카운트업은 `site.20261231c.css`·`site.20261231c.js`) — 지금 공개 HTML 은 `site.20261231d.css`·`site.20261231d.js`를 참조하고, 옛 c 파일은 캐시 호환용으로 남겨 둔다(2026-12-31d: 홈 섹션 스태킹 시트, 가격·낮은 숫자 카운트업 제거)
+
+## 홈 섹션 스태킹 시트(2026-12-31d)
+
+- 홈 `index.html`의 `main > section.sheet` 7장(히어로 아이보리 → 번트 오렌지 띠 → 화이트 → 샌드 → 딥 에스프레소 → 화이트 → 아이보리)과 `footer.sheet`(에스프레소)가 둥근 상단 모서리(모바일 28px·데스크톱 36px)·하이라이트 보더·위쪽 그림자(`0 -20px 44px -18px rgba(43,24,18,.16)`)를 가진 카드로 겹쳐 쌓인다.
+- `site.20261231d.js`가 `html.js-stack`을 붙이면 섹션이 `position:sticky`가 된다. 섹션 높이를 실측해 `--stack-top`을 정한다: 짧은 섹션(≤ `innerHeight - 헤더 - 모바일 하단바`)은 헤더 바로 아래, 긴 섹션은 `innerHeight - 하단바 - 높이`(음수)라 끝까지 읽은 뒤에야 바닥에 고정된다. 다음 섹션이 덮기 시작하면 덮이는 섹션의 `--stack-p`(0→1)로 옅은 어둠(최대 0.10)과 `scale(1→0.965)`만 준다.
+- 안전장치: JS가 없거나 오류면 `html.js-stack`이 없어 보통 흐름대로 전부 보인다. `prefers-reduced-motion:reduce`면 sticky 겹침은 두고 축소·딤(`js-stack-motion`)만 끈다. `overflow:hidden` 대신 `overflow-x:clip`을 쓴다(sticky 보호). 홈의 `#top` 앵커는 body 맨 위 `<span id="top">`(히어로 섹션이 sticky 라서).
+- 홈에 `data-count`는 한 개도 없다 — 가격과 작은 숫자는 정적 텍스트. 카운트업 엔진은 `site.20261231d.js`에 남아 있어 검증된 중요 수치에 `data-count`만 붙이면 바로 돈다.
 
 ## 무료 진단 폼 접수
 

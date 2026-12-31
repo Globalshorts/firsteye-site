@@ -18,7 +18,7 @@ test('6개 독립 페이지: 고유 제목·설명·canonical·OG·구조화 데
     assert.ok(h.includes(`<meta property="og:url" content="https://aeomate.kr/${s}">`), s);
     assert.equal((h.match(/<h1[ >]/g) || []).length, 1, s + ' h1');
     assert.ok(ld(h).some((x) => x['@type'] === 'BreadcrumbList'), s);
-    assert.ok(h.includes('/assets/site.20261231c.css') && h.includes('/assets/site.20261231c.js'), s);
+    assert.ok(h.includes('/assets/site.20261231d.css') && h.includes('/assets/site.20261231d.js'), s);
     // 2026-12-31: 상단 메뉴의 중복 '무료 진단' 링크를 '결제'(/checkout)로 바꿔 /inquiry 메뉴에는 현재 표시가 없다(본문 breadcrumb에 유지)
     if (s === 'inquiry') assert.ok(h.includes('<li aria-current="page">무료 진단</li>'), s + ' 현재 위치');
     else assert.ok(h.includes(`<a href="/${s}" aria-current="page">`), s + ' 현재 메뉴');
@@ -87,7 +87,7 @@ test('/checkout: 독립 결제 페이지 (3요금제 선택기·토스 결제 �
   }
   assert.ok(c.includes('value="light" data-name="라이트"') && /value="light"[^>]* checked>/.test(c));
   assert.ok(c.includes('297,000원 결제하기'));
-  assert.ok(c.includes('/assets/site.20261231c.css') && c.includes('/assets/checkout.20261231b.css') && c.includes('/assets/site.20261231c.js') && c.includes('/assets/pay.20261231b.js'));
+  assert.ok(c.includes('/assets/site.20261231d.css') && c.includes('/assets/checkout.20261231b.css') && c.includes('/assets/site.20261231d.js') && c.includes('/assets/pay.20261231b.js'));
   const js = read('assets/pay.20261231b.js');
   assert.ok(js.includes("new URLSearchParams(location.search).get('plan')"), '?plan= 읽기');
   assert.ok(js.includes("form.setAttribute('data-product',r.value)"), 'data-product 갱신');
@@ -112,7 +112,8 @@ test('번트 오렌지 테마(2026-12-31): 공용 페이지는 새 CSS·로고·
   for (const f of pages) {
     const h = read(f);
     assert.ok(!h.includes('/assets/site.20261231.css'), `${f} 옛 CSS`);
-    assert.ok(h.includes('/assets/site.20261231c.css'), `${f} 새 CSS`);
+    assert.ok(h.includes('/assets/site.20261231d.css'), `${f} 새 CSS`);
+    assert.ok(!h.includes('/assets/site.20261231c.css') && !h.includes('/assets/site.20261231c.js'), `${f} 옛 c 자산`);
     assert.ok(h.includes('/assets/aeomate-logo-burnt.svg') && h.includes('/assets/aeomate-logo-ivory.svg'), `${f} 로고`);
     assert.ok(!h.includes('/assets/aeomate-logo.svg') && !h.includes('/assets/aeomate-logo-white.svg'), `${f} 옛 로고`);
     assert.ok(h.includes('href="/favicon-burnt.svg"'), `${f} 파비콘`);
@@ -125,6 +126,8 @@ test('번트 오렌지 테마(2026-12-31): 공용 페이지는 새 CSS·로고·
   const css = read('assets/site.20261231b.css');
   assert.ok(css.includes('--navy:#2B1812') && css.includes('--gold:#C84323') && css.includes('--ivory:#F7F3EA'));
   assert.ok(read('assets/checkout.20261231b.css').includes('.pick input:checked + .pick-card{border-color:var(--brand)'));
+  // 캐시 호환: 옛 c 파일은 지우지 않고 남겨 둔다
+  for (const f of ['assets/site.20261231c.css', 'assets/site.20261231c.js', 'assets/site.20261231d.css', 'assets/site.20261231d.js']) assert.ok(fs.existsSync(path.join(root, f)), f);
 });
 
 test('결제 페이지는 검색에서 빠진다', () => {
@@ -170,26 +173,77 @@ test('번트 오렌지 OG 공유 이미지(카카오 2:1 · 1200×600)·/team PW
   assert.ok(fs.existsSync(path.join(root, 'team/apple-touch-icon-burnt.png')));
 });
 
-test('모바일 여백·스크롤 모션(2026-12-31): 공통 스크립트·스타일에 모션·카운트업·reduced-motion 폴백이 있다', () => {
-  const css = read('assets/site.20261231c.css');
-  const js = read('assets/site.20261231c.js');
-  // JS가 붙인 html.js-motion일 때만 숨겨 두고, 실패하면 그대로 보인다
-  assert.ok(css.includes('html.js-motion .rv{opacity:0'));
-  assert.ok(css.includes('html.js-motion .rv.in{opacity:1'));
-  assert.ok(css.includes('prefers-reduced-motion:reduce'));
-  assert.ok(css.includes('font-variant-numeric:tabular-nums'));
-  assert.ok(css.includes('cubic-bezier(.22,.61,.36,1)'));
-  assert.ok(js.includes('window.IntersectionObserver') && js.includes("matchMedia('(prefers-reduced-motion: reduce)')"));
-  assert.ok(js.includes('data-count') && js.includes("root.classList.add('js-motion')"));
-  assert.ok(js.includes('toLocaleString') && js.includes('io.unobserve(en.target)'));
-  // 홈: 실제 문구 숫자에만 카운트업, 최종값은 HTML에 그대로
+test('카운트업 제거(2026-12-31d): 홈의 가격·작은 숫자는 정적 텍스트, 카운트업 엔진은 남긴다', () => {
   const h = read('index.html');
-  for (const n of ['6', '12', '24', '70000', '270000', '120000', '420000', '190000', '790000', '7', '3']) assert.ok(h.includes(`data-count="${n}"`), 'data-count ' + n);
-  assert.ok(h.includes('>70,000</span>원') && h.includes('>270,000</span>원') && h.includes('>790,000</span>원'));
-  const counts = [...h.matchAll(/<span class="cnt" data-count="(\d+)">([^<]+)<\/span>/g)];
-  assert.ok(counts.length >= 10, String(counts.length));
-  for (const m of counts) assert.equal(m[2], Number(m[1]).toLocaleString('en-US'), m[0]);
-  // 첫 화면(히어로)은 스크롤 대기 없이 CSS 입장 애니메이션만
+  // 홈에는 data-count 가 한 개도 없다 — 가격·작은 숫자(6·12·24·7·3)는 처음부터 끝까지 정적 텍스트
+  assert.ok(!h.includes('data-count'), 'index.html data-count 0건');
+  for (const f of ['why/index.html', 'examples/index.html', 'pricing/index.html', 'sample/index.html', 'faq/index.html', 'inquiry/index.html', 'checkout/index.html']) {
+    assert.ok(!read(f).includes('data-count'), f);
+  }
+  // 가격은 HTML 에 적힌 최종값 그대로
+  assert.ok(h.includes('>70,000</span>원') && h.includes('>270,000</span>원') && h.includes('>120,000</span>원') && h.includes('>420,000</span>원') && h.includes('>190,000</span>원') && h.includes('>790,000</span>원'));
+  assert.ok(h.includes('6</span> · <span class="cnt">12</span> · <span class="cnt">24</span>문항'));
+  // 카운트업 엔진 자체는 그대로 — 앞으로 검증된 중요 수치(%)에 data-count 만 붙이면 바로 돈다
+  const js = read('assets/site.20261231d.js');
+  assert.ok(js.includes("querySelectorAll('[data-count]')"));
+  assert.ok(js.includes("getAttribute('data-count')") && js.includes("getAttribute('data-text')"));
+  assert.ok(js.includes('toLocaleString') && js.includes('requestAnimationFrame'));
+  assert.ok(js.includes('cio.unobserve(en.target)'));
+});
+
+test('홈 섹션 스태킹 시트(2026-12-31d): 다음 섹션이 이전 섹션 위로 카드처럼 쌓이는 마크업·CSS·JS', () => {
+  const h = read('index.html');
+  const css = read('assets/site.20261231d.css');
+  const js = read('assets/site.20261231d.js');
+  // 1) 마크업: 홈의 주요 세로 섹션 7장 + footer 가 sheet — 바탕색 교차 배치
+  const secs = [...h.matchAll(/<section class="([^"]*\bsheet\b[^"]*)"/g)].map((m) => m[1].split(/\s+/));
+  assert.equal(secs.length, 7, '홈 sheet 섹션 7개');
+  assert.deepEqual(secs.map((c) => c.find((x) => x.startsWith('sheet-'))), ['sheet-ivory', 'sheet-brand', 'sheet-white', 'sheet-sand', 'sheet-espresso', 'sheet-white', 'sheet-ivory']);
+  assert.ok(h.includes('<footer class="sheet">'));
+  // 2) CSS: 둥근 상단 모서리(모바일 28 · 데스크톱 36) + 하이라이트 + 위쪽 그림자 + z-index 증가
+  assert.ok(css.includes('main > section.sheet,footer.sheet{position:relative;border-radius:36px 36px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 -20px 44px -18px rgba(43,24,18,.16)}'));
+  assert.ok(css.includes('main > section.sheet,footer.sheet{border-radius:28px 28px 0 0}'));
+  for (let i = 1; i <= 7; i++) assert.ok(css.includes(`main > section.sheet:nth-of-type(${i}){z-index:${i}}`), 'z-index ' + i);
+  assert.ok(css.includes('footer.sheet{z-index:8'));
+  assert.ok(css.includes('.mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:60'));
+  assert.ok(css.includes('z-index:50;background:color-mix'));               // 헤더
+  // 3) 바탕색
+  assert.ok(css.includes('main > section.sheet.sheet-ivory{background:var(--ivory)}'));
+  assert.ok(css.includes('main > section.sheet.sheet-white{background:#FFFDF9}'));
+  assert.ok(css.includes('main > section.sheet.sheet-sand{background:#EFE7DA}'));
+  assert.ok(css.includes('main > section.sheet.sheet-brand{background:var(--brand)'));
+  assert.ok(css.includes('main > section.sheet.sheet-espresso{background:var(--espresso)'));
+  // 딥 에스프레소 시트 글자 대비(밝은 글자)
+  assert.ok(css.includes('main > section.sheet-espresso h2{color:#FFF8EC}'));
+  assert.ok(css.includes('main > section.sheet-espresso .sub{color:rgba(255,248,236,.84)}'));
+  // 4) sticky 스태킹 + 덮이는 시트의 절제된 깊이감
+  assert.ok(css.includes('html.js-stack main > section.sheet{position:sticky;top:var(--stack-top,var(--header-h))}'));
+  assert.ok(css.includes('main > section.sheet::after{content:"";position:absolute;inset:0;'));
+  assert.ok(css.includes('opacity:calc(var(--stack-p,0) * .10)'));
+  assert.ok(css.includes('transform:scale(calc(1 - .035 * var(--stack-p,0)))'));
+  assert.ok(css.includes('html.js-stack main::after{content:"";display:block;height:100vh}'));
+  // overflow: hidden 대신 overflow-x: clip — sticky 가 조상 overflow 에 깨지지 않는다
+  assert.ok(css.includes('html,body{overflow-x:clip}') && css.includes('main{overflow-x:clip}'));
+  assert.ok(!/html[^{]*\{[^}]*overflow:hidden/.test(css));
+  // reduced-motion: 축소·딤은 끄고 시트 겹침은 유지
+  assert.ok(css.includes('@media(prefers-reduced-motion:reduce){'));
+  assert.ok(css.includes('main > section.sheet{transform:none!important}'));
+  assert.ok(css.includes('main > section.sheet::after{opacity:0!important}'));
+  // 보조 등장 모션은 가볍게 유지
+  assert.ok(css.includes('html.js-motion .rv{opacity:0'));
   assert.ok(css.includes('@keyframes aeomateHeroIn'));
   assert.ok(!h.includes('class="rv'));
+  // 5) JS: 높이 실측으로 --stack-top 설정(짧으면 헤더 아래, 길면 innerHeight - 하단바 - 높이), 진행도 --stack-p, 재실측
+  assert.ok(js.includes('main.children') && js.includes("el.classList.contains('sheet')"));
+  assert.ok(js.includes("root.classList.add('js-stack')") && js.includes("root.classList.add('js-stack-motion')"));
+  assert.ok(js.includes("matchMedia('(prefers-reduced-motion: reduce)')"));
+  assert.ok(js.includes('if(h<=vh-headerH-barH)secs[i].style.setProperty(\'--stack-top\',headerH+\'px\')'));
+  assert.ok(js.includes("secs[i].style.setProperty('--stack-top',Math.round(vh-barH-h)+'px')"));
+  assert.ok(js.includes("secs[i].style.setProperty('--stack-p',p.toFixed(3))"));
+  assert.ok(js.includes('ResizeObserver') && js.includes('orientationchange') && js.includes('document.fonts.ready') && js.includes("document.addEventListener('aeomate:layout'"));
+  // 히어로 탭 전환으로 높이가 바뀌면 다시 실측하도록 이벤트를 쏜다
+  assert.ok(js.includes("new CustomEvent('aeomate:layout')"));
+  // #top 앵커는 sticky 히어로가 아닌 문서 맨 위 span — '맨 위로'가 중간에서 멈추지 않는다
+  assert.ok(h.includes('<span id="top" aria-hidden="true"></span>'));
+  assert.ok(!h.includes('class="hero sheet sheet-ivory" id="top"'));
 });
