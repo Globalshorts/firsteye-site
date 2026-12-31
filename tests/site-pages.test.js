@@ -19,7 +19,9 @@ test('6개 독립 페이지: 고유 제목·설명·canonical·OG·구조화 데
     assert.equal((h.match(/<h1[ >]/g) || []).length, 1, s + ' h1');
     assert.ok(ld(h).some((x) => x['@type'] === 'BreadcrumbList'), s);
     assert.ok(h.includes('/assets/site.20261231.css') && h.includes('/assets/site.20261231.js'), s);
-    assert.ok(h.includes(`<a href="/${s}" aria-current="page">`), s + ' 현재 메뉴');
+    // 2026-12-31: 상단 메뉴의 중복 '무료 진단' 링크를 '결제'(/pricing#checkout)로 바꿔 /inquiry 메뉴에는 현재 표시가 없다(본문 breadcrumb에 유지)
+    if (s === 'inquiry') assert.ok(h.includes('<li aria-current="page">무료 진단</li>'), s + ' 현재 위치');
+    else assert.ok(h.includes(`<a href="/${s}" aria-current="page">`), s + ' 현재 메뉴');
   }
   assert.equal(titles.size, 6);
   assert.equal(descs.size, 6);
