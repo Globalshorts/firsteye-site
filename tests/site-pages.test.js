@@ -1,0 +1,85 @@
+// 독립 페이지 분리(2026-12-31) 구조 확인 — `node --test tests/*.test.js`
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const SLUGS = ['why', 'examples', 'pricing', 'sample', 'faq', 'inquiry'];
+const ld = (html) => JSON.parse(/<script type="application\/ld\+json">\n([\s\S]*?)\n<\/script>/.exec(html)[1])['@graph'];
+
+test('6개 독립 페이지: 고유 제목·설명·canonical·OG·구조화 데이터·h1 하나', () => {
+  const titles = new Set(), descs = new Set();
+  for (const s of SLUGS) {
+    const h = read(`${s}/index.html`);
+    const title = /<title>(.*?)<\/title>/.exec(h)[1], desc = /<meta name="description" content="(.*?)">/.exec(h)[1];
+    titles.add(title); descs.add(desc);
+    assert.ok(h.includes(`<link rel="canonical" href="https://aeomate.kr/${s}">`), s);
+    assert.ok(h.includes(`<meta property="og:url" content="https://aeomate.kr/${s}">`), s);
+    assert.equal((h.match(/<h1[ >]/g) || []).length, 1, s + ' h1');
+    assert.ok(ld(h).some((x) => x['@type'] === 'BreadcrumbList'), s);
+    assert.ok(h.includes('/assets/site.20261231.css') && h.includes('/assets/site.20261231.js'), s);
+    assert.ok(h.includes(`<a href="/${s}" aria-current="page">`), s + ' 현재 메뉴');
+  }
+  assert.equal(titles.size, 6);
+  assert.equal(descs.size, 6);
+});
+
+test('메뉴·푸터·본문에 옛 앵커 링크가 남아 있지 않다', () => {
+  for (const f of ['index.html', ...SLUGS.map((s) => `${s}/index.html`), 'pay/index.html', 'pay/success/index.html', 'pay/fail/index.html']) {
+    const h = read(f);
+    for (const s of SLUGS) {
+      assert.ok(!h.includes(`href="#${s}"`), `${f} #${s}`);
+      assert.ok(!h.includes(`href="/#${s}"`), `${f} /#${s}`);
+    }
+    for (const s of SLUGS) assert.ok(h.includes(`href="/${s}"`), `${f} → /${s}`);
+  }
+  for (const f of ['aeo-daejeon/index.html', 'guide/aeo-agency/index.html']) assert.ok(!read(f).includes('href="/#'), f);
+});
+
+test('홈: 옛 주소 호환, 각 페이지 카드, 대전 페이지 내부 링크', () => {
+  const h = read('index.html');
+  assert.ok(h.includes("location.replace(m[h])"));
+  assert.ok((h.match(/href="\/aeo-daejeon"/g) || []).length >= 2);
+  assert.equal((h.match(/<h1[ >]/g) || []).length, 1);
+  assert.ok(ld(h).some((x) => x['@type'] === 'ProfessionalService'));
+  assert.ok(!ld(h).some((x) => x['@type'] === 'FAQPage'), 'FAQPage 는 /faq 한 곳에만');
+  assert.ok(!JSON.stringify(ld(h)).includes('aeomate.kr/#plan-'));
+});
+
+test('/faq: 17문항 이상을 제목으로 펼치고 FAQPage 와 본문이 같다', () => {
+  const h = read('faq/index.html');
+  const qs = [...h.matchAll(/<article class="qa" id="q\d+">\s*<h2>(.*?)<\/h2>/g)].map((m) => m[1]);
+  assert.ok(qs.length >= 17, String(qs.length));
+  assert.ok(!h.includes('<details'));
+  const page = ld(h).find((x) => x['@type'] === 'FAQPage');
+  assert.deepEqual(page.mainEntity.map((q) => q.name), qs);
+  const pay = page.mainEntity.find((q) => q.name === '결제는 어떻게 하나요?').acceptedAnswer.text;
+  assert.ok(pay.includes('297,000원') && pay.includes('개별 결제 링크'));
+});
+
+test('/pricing: Service·Offer 구조화 데이터와 결제 안내', () => {
+  const h = read('pricing/index.html');
+  const svc = ld(h).find((x) => x['@type'] === 'Service');
+  assert.deepEqual(svc.offers.map((o) => o.price), ['297000', '462000', '869000']);
+  assert.ok(h.includes('https://js.tosspayments.com/v2/standard'));
+  assert.ok(h.includes('id="payForm"'));
+});
+
+test('sitemap·llms.txt 에 새 주소 6개', () => {
+  const sm = read('sitemap.xml'), ll = read('llms.txt');
+  for (const s of SLUGS) {
+    assert.ok(new RegExp(`<loc>https://aeomate.kr/${s}</loc>\\s*<lastmod>2026-12-31</lastmod>`).test(sm), s);
+    assert.ok(ll.includes(`https://aeomate.kr/${s}`), s);
+  }
+  assert.ok(!sm.includes('/pay'));
+});
+
+test('결제 페이지는 검색에서 빠진다', () => {
+  const v = JSON.parse(read('vercel.json'));
+  const pay = v.headers.find((x) => x.source === '/pay(.*)');
+  assert.ok(pay.headers.some((x) => x.key === 'X-Robots-Tag' && x.value.includes('noindex')));
+  for (const src of ['/team(.*)', '/onboarding(.*)', '/r(.*)', '/api/(.*)']) assert.ok(v.headers.some((x) => x.source === src), src);   // 기존 헤더 유지
+  for (const f of ['pay/index.html', 'pay/success/index.html', 'pay/fail/index.html']) assert.ok(read(f).includes('<meta name="robots" content="noindex,nofollow">'), f);
+  assert.ok(read('pay/success/index.html').includes('href="/onboarding"'));
+});

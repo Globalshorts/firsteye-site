@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>결제 완료 | 에오메이트</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1E305E">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/site.20261231.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/" aria-label="에오메이트 홈">
+      <img class="mark" src="/assets/aeomate-logo.svg" alt="" width="862" height="460">
+      <span class="brand-txt">
+        <span class="b1">AI 검색 노출</span>
+        <span class="b2">에오메이트</span>
+      </span>
+    </a>
+    <nav class="menu" id="menu" aria-label="주요 메뉴">
+      <a href="/why">서비스 소개</a>
+      <a href="/examples">예시</a>
+      <a href="/pricing">요금 안내</a>
+      <a href="/sample">라이브 샘플</a>
+      <a href="/faq">자주 묻는 질문</a>
+      <a href="/inquiry">무료 진단</a>
+    </nav>
+    <a class="btn primary btn-nav nav-cta" href="/inquiry">무료 진단 신청</a>
+    <button class="burger" id="burger" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="pay-page">
+    <div class="wrap">
+      <div class="pay-card" id="payResult" aria-live="polite">
+        <p class="pay-state">PAYMENT · 결제 확인</p>
+        <h1 id="prTitle">결제를 확인하고 있습니다</h1>
+        <p class="lead" id="prLead">잠시만 기다려 주세요. 이 화면을 닫지 말아 주세요.</p>
+        <table class="pay-sum" id="prTable" hidden aria-label="결제 내역">
+          <tbody>
+            <tr><th scope="row">상품</th><td id="prName"></td></tr>
+            <tr><th scope="row">주문번호</th><td id="prOrder"></td></tr>
+            <tr class="total"><th scope="row">결제 금액</th><td id="prAmount"></td></tr>
+          </tbody>
+        </table>
+        <div id="prNext" hidden>
+          <ol class="steps">
+            <li>아래 버튼을 눌러 매장 정보를 입력해 주세요. 자료를 받으면 바로 세팅을 시작합니다.</li>
+            <li>자료 수취 후 3~7영업일 안에 세팅을 완료하고, 제작을 시작할 때 문자·카카오톡으로 알려드립니다.</li>
+            <li>영수증과 진행 안내는 결제 때 적어 주신 연락처로 보내드립니다.</li>
+          </ol>
+          <div class="cta-row">
+            <a class="btn primary" href="/onboarding">매장 정보 입력하고 세팅 시작하기</a>
+            <a class="btn ghost" id="prReceipt" href="#" target="_blank" rel="noopener" hidden>영수증 보기</a>
+          </div>
+        </div>
+        <div class="cta-row" id="prFail" hidden>
+          <a class="btn primary" href="/pricing#checkout">다시 결제하기</a>
+          <a class="btn ghost" href="tel:+821049153066">전화 010-4915-3066</a>
+        </div>
+        <p class="pay-note2">환불·해지 기준은 <a href="/refund.html">환불·해지 정책</a>에서 확인하실 수 있습니다.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <div class="brand">
+          <img class="mark" src="/assets/aeomate-logo-white.svg" alt="" width="862" height="460">
+          <span class="brand-txt">
+            <span class="b1">AI 검색 노출</span>
+            <span class="b2">에오메이트</span>
+          </span>
+        </div>
+        <p class="tag2">고객이 AI에게 묻는 그 순간, 가장 먼저 추천받는 매장을 만듭니다. AI 검색 노출(AEO·GEO) 파트너.</p>
+      </div>
+      <div>
+        <h4>CONTACT</h4>
+        <div class="info">
+          <p>상호 <b>에오메이트</b> · 대표 최승호</p>
+          <p>사업자등록번호 277-20-02625</p>
+          <p>통신판매업 신고 제 2026-대전서구-0996호</p>
+          <p>대전광역시 서구 가장로 107, 205동 101호</p>
+          <p>개인정보보호책임자 최승호</p>
+          <p><a href="tel:+821049153066">전화 010-4915-3066</a> · <a href="mailto:pv2066pv@gmail.com">pv2066pv@gmail.com</a></p>
+          <p><a href="https://aeomate.kr">https://aeomate.kr</a></p>
+        </div>
+      </div>
+      <div>
+        <h4>MENU</h4>
+        <ul>
+          <li><a href="/why">서비스 소개</a></li>
+          <li><a href="/examples">업종별 예시</a></li>
+          <li><a href="/pricing">요금 안내</a></li>
+          <li><a href="/sample">라이브 샘플</a></li>
+          <li><a href="/faq">자주 묻는 질문</a></li>
+          <li><a href="/aeo-daejeon">대전 AI 검색 최적화 대행</a></li>
+          <li><a href="/guide/aeo-agency">AEO·GEO 대행사 고르는 기준 7가지</a></li>
+          <li><a href="/inquiry">무료 진단 신청</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>POLICY</h4>
+        <ul>
+          <li><a href="/terms.html">이용약관</a></li>
+          <li><a href="/privacy.html">개인정보처리방침</a></li>
+          <li><a href="/refund.html">환불·해지 정책</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bottom">
+      <span>© 2026 에오메이트. All rights reserved.</span>
+      <span class="links"><a href="/terms.html">이용약관</a><a href="/privacy.html">개인정보처리방침</a><a href="/refund.html">환불·해지 정책</a><a href="https://sebaeum.com" target="_blank" rel="noopener">구축 사례</a><a href="#top">맨 위로</a></span>
+    </div>
+  </div>
+</footer>
+
+<div class="mbar">
+  <a class="btn ghost" href="tel:+821049153066">전화 상담</a>
+  <a class="btn primary" href="/inquiry">무료 진단 신청</a>
+</div>
+
+
+<script src="/assets/site.20261231.js" defer></script>
+<script>
+/* 결제창에서 돌아오면 서버(/api/pay/confirm)가 저장된 주문 금액과 대조한 뒤 승인한다. 승인 전에는 결제가 끝난 것이 아니다. */
+(function(){
+  function $(id){return document.getElementById(id);}
+  function won(n){return Number(n).toLocaleString('ko-KR')+'원';}
+  function fail(text){$('prTitle').textContent='결제를 완료하지 못했습니다';$('prLead').textContent=text;$('prFail').hidden=false;}
+  var q=new URLSearchParams(location.search),paymentKey=q.get('paymentKey'),orderId=q.get('orderId'),amount=Number(q.get('amount'));
+  if(!paymentKey||!orderId||!isFinite(amount)){fail('결제 정보가 없습니다. 요금 안내에서 다시 진행해 주세요.');return;}
+  fetch('/api/pay/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentKey:paymentKey,orderId:orderId,amount:amount})})
+    .then(function(r){return r.json().catch(function(){return {ok:false};});})
+    .then(function(j){
+      if(!j||!j.ok){fail((j&&j.error)||'결제 승인에 실패했습니다. 결제는 진행되지 않았습니다.');return;}
+      $('prTitle').textContent='결제가 완료되었습니다';
+      $('prLead').textContent='감사합니다. 이제 매장 정보를 입력해 주시면 바로 세팅을 시작합니다.';
+      $('prName').textContent=j.orderName;$('prOrder').textContent=j.orderId;$('prAmount').textContent=won(j.amount);
+      $('prTable').hidden=false;$('prNext').hidden=false;
+      if(j.receiptUrl&&/^https:\/\//.test(j.receiptUrl)){$('prReceipt').href=j.receiptUrl;$('prReceipt').hidden=false;}
+      try{history.replaceState(null,'',location.pathname);}catch(e){}
+    })
+    .catch(function(){fail('결제 확인 중 연결이 끊겼습니다. 이 화면을 새로고침하면 다시 확인합니다.');});
+})();
+</script>
+</body>
+</html>

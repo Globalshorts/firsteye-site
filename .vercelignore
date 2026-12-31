@@ -1,0 +1,4 @@
+# 배포(aeomate.kr)에 올리지 않는 파일 — 개발 문서와 테스트는 사이트 주소로 열리지 않게 한다
+README.md
+docs
+tests
