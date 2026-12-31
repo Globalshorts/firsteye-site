@@ -1,6 +1,6 @@
 // POST /api/pay/order — 주문 생성. 서버가 금액을 정하고(정가 가격표 또는 서버에 저장된 개별 결제 링크),
 // 결제창에 넘길 주문번호·금액·주문명을 돌려준다. 브라우저가 보낸 금액은 받지 않는다.
-//   본문: { product: "light", company, phone, agree: true }   — 정가 바로 결제(/pricing)
+//   본문: { product: "light", company, phone, agree: true }   — 정가 바로 결제(/checkout)
 //         { token: "...", agree: true }                        — 개별 결제 링크(/pay?t=...)
 'use strict';
 const crypto = require('crypto');

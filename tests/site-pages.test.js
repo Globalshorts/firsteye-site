@@ -19,7 +19,7 @@ test('6개 독립 페이지: 고유 제목·설명·canonical·OG·구조화 데
     assert.equal((h.match(/<h1[ >]/g) || []).length, 1, s + ' h1');
     assert.ok(ld(h).some((x) => x['@type'] === 'BreadcrumbList'), s);
     assert.ok(h.includes('/assets/site.20261231.css') && h.includes('/assets/site.20261231.js'), s);
-    // 2026-12-31: 상단 메뉴의 중복 '무료 진단' 링크를 '결제'(/pricing#checkout)로 바꿔 /inquiry 메뉴에는 현재 표시가 없다(본문 breadcrumb에 유지)
+    // 2026-12-31: 상단 메뉴의 중복 '무료 진단' 링크를 '결제'(/checkout)로 바꿔 /inquiry 메뉴에는 현재 표시가 없다(본문 breadcrumb에 유지)
     if (s === 'inquiry') assert.ok(h.includes('<li aria-current="page">무료 진단</li>'), s + ' 현재 위치');
     else assert.ok(h.includes(`<a href="/${s}" aria-current="page">`), s + ' 현재 메뉴');
   }
@@ -28,7 +28,7 @@ test('6개 독립 페이지: 고유 제목·설명·canonical·OG·구조화 데
 });
 
 test('메뉴·푸터·본문에 옛 앵커 링크가 남아 있지 않다', () => {
-  for (const f of ['index.html', ...SLUGS.map((s) => `${s}/index.html`), 'pay/index.html', 'pay/success/index.html', 'pay/fail/index.html']) {
+  for (const f of ['index.html', ...SLUGS.map((s) => `${s}/index.html`), 'checkout/index.html', 'pay/index.html', 'pay/success/index.html', 'pay/fail/index.html']) {
     const h = read(f);
     for (const s of SLUGS) {
       assert.ok(!h.includes(`href="#${s}"`), `${f} #${s}`);
@@ -60,12 +60,29 @@ test('/faq: 17문항 이상을 제목으로 펼치고 FAQPage 와 본문이 같�
   assert.ok(pay.includes('297,000원') && pay.includes('개별 결제 링크'));
 });
 
-test('/pricing: Service·Offer 구조화 데이터와 결제 안내', () => {
+test('/pricing: Service·Offer 구조화 데이터와 결제 페이지 분리', () => {
   const h = read('pricing/index.html');
   const svc = ld(h).find((x) => x['@type'] === 'Service');
   assert.deepEqual(svc.offers.map((o) => o.price), ['297000', '462000', '869000']);
-  assert.ok(h.includes('https://js.tosspayments.com/v2/standard'));
-  assert.ok(h.includes('id="payForm"'));
+  assert.ok(h.includes('href="/checkout"'));
+  assert.ok(!h.includes('id="payForm"'));
+  assert.ok(!h.includes('https://js.tosspayments.com/v2/standard'));
+  assert.ok(h.includes("if (location.hash === '#checkout') location.replace('/checkout');"));
+});
+
+test('/checkout: 독립 결제 페이지 (토스 결제 폼·구조화 데이터·현재 메뉴)', () => {
+  const c = read('checkout/index.html');
+  assert.ok(c.includes('<title>결제 — 라이트 첫 달 바로 결제 | 에오메이트</title>'));
+  assert.ok(c.includes('<link rel="canonical" href="https://aeomate.kr/checkout">'));
+  assert.ok(c.includes('<meta name="robots" content="index,follow'));
+  assert.ok(c.includes('<a href="/checkout" aria-current="page">결제</a>'));
+  assert.ok(c.includes('<li><a href="/">홈</a></li><li aria-current="page">결제</li>'));
+  assert.ok(c.includes('https://js.tosspayments.com/v2/standard'));
+  assert.ok(c.includes('id="payForm"'));
+  assert.ok(c.includes('297,000원 결제하기'));
+  assert.ok(c.includes('/assets/site.20261231.css') && c.includes('/assets/site.20261231.js') && c.includes('/assets/pay.20261231.js'));
+  assert.equal((c.match(/<h1[ >]/g) || []).length, 1);
+  assert.ok(ld(c).some((x) => x['@type'] === 'BreadcrumbList'));
 });
 
 test('sitemap·llms.txt 에 새 주소 6개', () => {
@@ -75,6 +92,7 @@ test('sitemap·llms.txt 에 새 주소 6개', () => {
     assert.ok(ll.includes(`https://aeomate.kr/${s}`), s);
   }
   assert.ok(!sm.includes('/pay'));
+  assert.ok(sm.includes('<loc>https://aeomate.kr/checkout</loc>'));
 });
 
 test('결제 페이지는 검색에서 빠진다', () => {

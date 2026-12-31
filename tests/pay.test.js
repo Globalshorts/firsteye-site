@@ -39,8 +39,8 @@ test('상담 없이 결제할 수 있는 상품은 라이트 하나', () => {
   assert.deepEqual(Object.keys(P.CATALOG).filter((k) => P.CATALOG[k].public), ['light']);
 });
 
-test('요금 페이지에 적힌 금액과 서버 가격표가 같다', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'pricing', 'index.html'), 'utf8');
+test('결제 페이지에 적힌 금액과 서버 가격표가 같다', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'checkout', 'index.html'), 'utf8');
   const box = html.slice(html.indexOf('id="checkout"'), html.indexOf('</form>'));
   const p = P.product('light');
   for (const n of [p.setupFee, p.monthlyFee, p.vat, p.total]) assert.ok(box.includes(n.toLocaleString('en-US') + '원'), String(n));
@@ -53,7 +53,7 @@ test('요금 페이지에 적힌 금액과 서버 가격표가 같다', () => {
 const HIDDEN = new RegExp(Buffer.from('7LC966a9fOyEuCDqs7PquYzsp4B8M+qzsyDtlZzsoJV87L+g7Y+wfDE1MCwwMDDsm5A=', 'base64').toString('utf8'));
 test('협의·할인 조건은 공개 페이지·문서에 없다', () => {
   const root = path.join(__dirname, '..');
-  const files = ['index.html', 'why/index.html', 'examples/index.html', 'pricing/index.html', 'sample/index.html', 'faq/index.html', 'inquiry/index.html',
+  const files = ['index.html', 'why/index.html', 'examples/index.html', 'pricing/index.html', 'checkout/index.html', 'sample/index.html', 'faq/index.html', 'inquiry/index.html',
                  'pay/index.html', 'pay/success/index.html', 'pay/fail/index.html', 'llms.txt', 'sitemap.xml', 'assets/pay.20261231.js'];
   for (const f of files) {
     const t = fs.readFileSync(path.join(root, f), 'utf8');
@@ -127,7 +127,7 @@ test('개별 결제 링크: 서버가 금액을 계산해 저장하고 한 번�
 
 test('키는 코드에 없다', () => {
   const root = path.join(__dirname, '..');
-  for (const f of ['api/_lib/pay.js', 'api/pay/order.js', 'api/pay/confirm.js', 'api/pay/link.js', 'assets/pay.20261231.js', 'pricing/index.html', 'pay/index.html']) {
+  for (const f of ['api/_lib/pay.js', 'api/pay/order.js', 'api/pay/confirm.js', 'api/pay/link.js', 'assets/pay.20261231.js', 'pricing/index.html', 'checkout/index.html', 'pay/index.html']) {
     const t = fs.readFileSync(path.join(root, f), 'utf8');
     assert.ok(!/(test|live)_(ck|sk|gck|gsk)_[A-Za-z0-9]{8,}/.test(t), f);
   }

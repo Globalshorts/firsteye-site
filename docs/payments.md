@@ -3,14 +3,14 @@
 2026-12-31 추가. 이 문서와 `tests/`는 `.vercelignore`로 배포에서 빠집니다.
 
 ## 흐름
-1. `/pricing` 의 결제 폼 → `POST /api/pay/order` : 서버가 가격표(`api/_lib/pay.js` 의 `CATALOG`)로 공급가·부가세·최종액을 계산하고 주문번호를 만든다. 브라우저는 금액을 보내지 않는다.
+1. `/checkout` 의 결제 폼 → `POST /api/pay/order` : 서버가 가격표(`api/_lib/pay.js` 의 `CATALOG`)로 공급가·부가세·최종액을 계산하고 주문번호를 만든다. 브라우저는 금액을 보내지 않는다.
 2. 토스페이먼츠 결제창(SDK v2, `payment().requestPayment`) → 성공 시 `/pay/success?paymentKey&orderId&amount`, 실패 시 `/pay/fail?code&message`.
 3. `/pay/success` → `POST /api/pay/confirm` : 서버에 저장된(또는 서명으로 검증한) 주문 금액과 대조 → 토스 승인 API 호출 → 토스 응답의 금액·주문번호·상태를 다시 대조 → 확정.
 4. 결제 완료 화면에서 `/onboarding`(매장 정보 입력)으로 안내.
 
 ## 공개 상품
 - 라이트 첫 달: 초기 세팅비 200,000 + 월 관리비 70,000 + 부가세 27,000 = **297,000원**(부가세 포함).
-- 스탠다드(462,000원)·프리미엄(869,000원)은 가격표에 있고 `public: false`. 열 때는 `public: true` 로 바꾸고 `pricing/index.html` 에 같은 금액의 결제 버튼·금액 표를 추가한다.
+- 스탠다드(462,000원)·프리미엄(869,000원)은 가격표에 있고 `public: false`. 열 때는 `public: true` 로 바꾸고 `checkout/index.html` 에 같은 금액의 결제 버튼·금액 표를 추가한다.
 - 협의 금액은 사이트에 적지 않는다. 쿠폰 입력칸도 없다. 아래 개별 결제 링크로만 받는다.
 
 ## 개별 결제 링크 (`/pay?t=토큰`)

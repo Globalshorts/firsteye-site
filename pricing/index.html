@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/site.20261231.css">
-<script src="https://js.tosspayments.com/v2/standard" defer></script>
+<script>if (location.hash === '#checkout') location.replace('/checkout');</script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -166,7 +166,7 @@
       <a href="/pricing" aria-current="page">요금 안내</a>
       <a href="/sample">라이브 샘플</a>
       <a href="/faq">자주 묻는 질문</a>
-      <a href="/pricing#checkout">결제</a>
+      <a href="/checkout">결제</a>
     </nav>
     <a class="btn primary btn-nav nav-cta" href="/inquiry">무료 진단 신청</a>
     <button class="burger" id="burger" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
@@ -212,7 +212,7 @@
             </ul>
           </div>
           <div class="foot"><b>추천 대상</b>처음으로 AI 검색 노출을 시작해 보려는 매장</div>
-          <a class="btn primary" href="#checkout">바로 결제 · 297,000원<small>(부가세 포함)</small></a>
+          <a class="btn primary" href="/checkout">바로 결제 · 297,000원<small>(부가세 포함)</small></a>
           <a class="btn ghost" href="/inquiry?plan=라이트" data-plan="라이트">라이트로 상담 신청</a>
         </article>
 
@@ -294,57 +294,6 @@
       </div>
 
 
-      <div class="pay-box" id="checkout">
-        <h2>라이트 첫 달 바로 결제</h2>
-        <p class="lead">상담 없이 지금 결제하고 바로 시작하실 수 있습니다. 화면에 적힌 금액과 결제창 금액은 같고, 부가세가 포함된 금액입니다.</p>
-        <div class="pay-grid">
-          <div>
-            <table class="pay-sum" aria-label="라이트 첫 달 결제 금액">
-              <tbody>
-                <tr><th scope="row">초기 세팅비 (최초 1회)</th><td>200,000원</td></tr>
-                <tr><th scope="row">월 관리비 (첫 1개월)</th><td>70,000원</td></tr>
-                <tr><th scope="row">부가세 (10%)</th><td>27,000원</td></tr>
-                <tr class="total"><th scope="row">결제 금액</th><td>297,000원</td></tr>
-              </tbody>
-            </table>
-            <dl class="pay-info">
-              <div><dt>제공 내용</dt><dd>AI 크롤러 허용 · Schema 구조화 데이터와 핵심 Q&amp;A 6~12문항 세팅, 원페이지 맞춤 디자인 채널과 서브도메인, 첫 달 ChatGPT · Gemini · Perplexity 노출 측정(6문항)과 월말 리포트, 월 1회 최신 소식 · 질문 반영</dd></div>
-              <div><dt>제공 기간</dt><dd>자료 수취 및 결제 완료 후 3~7영업일 내 세팅 완료 · 월 관리 1개월</dd></div>
-              <div><dt>환불 · 해지 기준</dt><dd>초기 세팅비는 제작 착수 전 100% 환불, 맞춤 채널 제작 착수 또는 공개 이후에는 환불이 어렵습니다. 회사 귀책으로 세팅을 이행하지 못하면 전액 환불합니다. 장기 약정과 해지 위약금이 없습니다. <a href="/refund.html">환불·해지 정책 보기</a></dd></div>
-              <div><dt>다음 달부터</dt><dd>둘째 달부터의 월 관리비(월 70,000원, 부가세 별도)는 이번 결제에 포함되지 않으며 매달 따로 결제합니다.</dd></div>
-            </dl>
-          </div>
-          <form class="pay-form" id="payForm" novalidate data-product="light">
-            <div class="field">
-              <label for="p-company">업체명<span class="req">*</span></label>
-              <input id="p-company" name="company" type="text" required maxlength="60" placeholder="예) ○○피부과" autocomplete="organization">
-            </div>
-            <div class="field">
-              <label for="p-phone">연락처<span class="req">*</span></label>
-              <input id="p-phone" name="phone" type="tel" required maxlength="20" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel">
-            </div>
-            <label class="agree" for="p-agree1">
-              <input id="p-agree1" name="agree1" type="checkbox" required>
-              <span><a href="/terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="/refund.html" target="_blank" rel="noopener">환불·해지 정책</a>을 확인했고, 제작 착수 이후에는 청약철회가 제한될 수 있음에 동의합니다.</span>
-            </label>
-            <label class="agree" for="p-agree2">
-              <input id="p-agree2" name="agree2" type="checkbox" required>
-              <span>결제 확인과 세팅 안내를 위한 <a href="/privacy.html" target="_blank" rel="noopener">개인정보 수집·이용</a>(업체명·연락처)에 동의합니다.</span>
-            </label>
-            <button class="btn primary submit" type="submit" id="payBtn">297,000원 결제하기</button>
-            <p class="form-msg" id="payMsg" role="status" aria-live="polite"></p>
-            <p class="pay-note2">결제는 토스페이먼츠 결제창에서 신용카드(할부 가능)로 진행됩니다. 결제가 끝나면 매장 정보를 입력하는 화면으로 안내해 드립니다. 계좌이체를 원하시면 <a href="tel:+821049153066">010-4915-3066</a>으로 연락해 주세요.</p>
-          </form>
-        </div>
-      </div>
-
-      <p class="pay-note">
-        <span class="pn"><b>결제 수단</b> 계좌이체(세금계산서·현금영수증) · 신용카드(할부 가능)</span>
-        <span class="sep">|</span>
-        <span class="pn"><b>서비스 제공 기간</b> 자료 수취 및 결제 완료 후 3~7영업일 내 세팅 완료 · 월 관리 1개월 단위</span>
-        <span class="sep">|</span>
-        <span class="pn"><a href="/refund.html">환불·해지 정책 보기</a></span>
-      </p>
     </div>
   </section>
 </main>
@@ -409,6 +358,5 @@
 </div>
 
 <script src="/assets/site.20261231.js" defer></script>
-<script src="/assets/pay.20261231.js" defer></script>
 </body>
 </html>
