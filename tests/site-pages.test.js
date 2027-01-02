@@ -18,7 +18,7 @@ test('6개 독립 페이지: 고유 제목·설명·canonical·OG·구조화 데
     assert.ok(h.includes(`<meta property="og:url" content="https://aeomate.kr/${s}">`), s);
     assert.equal((h.match(/<h1[ >]/g) || []).length, 1, s + ' h1');
     assert.ok(ld(h).some((x) => x['@type'] === 'BreadcrumbList'), s);
-    assert.ok(h.includes('/assets/site.20270102a.css') && h.includes('/assets/site.20270102a.js'), s);
+    assert.ok(h.includes('/assets/site.20270102b.css') && h.includes('/assets/site.20270102b.js'), s);
     // 2026-12-31: 상단 메뉴의 중복 '무료 진단' 링크를 '결제'(/checkout)로 바꿔 /inquiry 메뉴에는 현재 표시가 없다(본문 breadcrumb에 유지)
     if (s === 'inquiry') assert.ok(h.includes('<li aria-current="page">무료 진단</li>'), s + ' 현재 위치');
     else assert.ok(h.includes(`<a href="/${s}" aria-current="page">`), s + ' 현재 메뉴');
@@ -87,7 +87,7 @@ test('/checkout: 독립 결제 페이지 (3요금제 선택기·토스 결제 �
   }
   assert.ok(c.includes('value="light" data-name="라이트"') && /value="light"[^>]* checked>/.test(c));
   assert.ok(c.includes('297,000원 결제하기'));
-  assert.ok(c.includes('/assets/site.20270102a.css') && c.includes('/assets/checkout.20261231b.css') && c.includes('/assets/site.20270102a.js') && c.includes('/assets/pay.20261231b.js'));
+  assert.ok(c.includes('/assets/site.20270102b.css') && c.includes('/assets/checkout.20261231b.css') && c.includes('/assets/site.20270102b.js') && c.includes('/assets/pay.20261231b.js'));
   const js = read('assets/pay.20261231b.js');
   assert.ok(js.includes("new URLSearchParams(location.search).get('plan')"), '?plan= 읽기');
   assert.ok(js.includes("form.setAttribute('data-product',r.value)"), 'data-product 갱신');
@@ -112,7 +112,7 @@ test('번트 오렌지 테마(2026-12-31): 공용 페이지는 새 CSS·로고·
   for (const f of pages) {
     const h = read(f);
     assert.ok(!h.includes('/assets/site.20261231.css'), `${f} 옛 CSS`);
-    assert.ok(h.includes('/assets/site.20270102a.css') && h.includes('/assets/site.20270102a.js'), `${f} 새 CSS·JS`);
+    assert.ok(h.includes('/assets/site.20270102b.css') && h.includes('/assets/site.20270102b.js'), `${f} 새 CSS·JS`);
     assert.ok(!h.includes('/assets/site.20261231d.css') && !h.includes('/assets/site.20261231d.js'), `${f} 옛 d 자산`);
     assert.ok(!h.includes('/assets/site.20261231c.css') && !h.includes('/assets/site.20261231c.js'), `${f} 옛 c 자산`);
     assert.ok(h.includes('/assets/aeomate-logo-burnt.svg') && h.includes('/assets/aeomate-logo-ivory.svg'), `${f} 로고`);
@@ -128,7 +128,7 @@ test('번트 오렌지 테마(2026-12-31): 공용 페이지는 새 CSS·로고·
   assert.ok(css.includes('--navy:#2B1812') && css.includes('--gold:#C84323') && css.includes('--ivory:#F7F3EA'));
   assert.ok(read('assets/checkout.20261231b.css').includes('.pick input:checked + .pick-card{border-color:var(--brand)'));
   // 캐시 호환: 옛 c 파일은 지우지 않고 남겨 둔다
-  for (const f of ['assets/site.20261231c.css', 'assets/site.20261231c.js', 'assets/site.20261231d.css', 'assets/site.20261231d.js', 'assets/site.20270102a.css', 'assets/site.20270102a.js']) assert.ok(fs.existsSync(path.join(root, f)), f);
+  for (const f of ['assets/site.20261231c.css', 'assets/site.20261231c.js', 'assets/site.20261231d.css', 'assets/site.20261231d.js', 'assets/site.20270102a.css', 'assets/site.20270102a.js', 'assets/site.20270102b.css', 'assets/site.20270102b.js']) assert.ok(fs.existsSync(path.join(root, f)), f);
 });
 
 test('결제 페이지는 검색에서 빠진다', () => {
@@ -185,17 +185,17 @@ test('카운트업 제거(2026-12-31d): 홈의 가격·작은 숫자는 정적 �
   assert.ok(h.includes('>70,000</span>원') && h.includes('>270,000</span>원') && h.includes('>120,000</span>원') && h.includes('>420,000</span>원') && h.includes('>190,000</span>원') && h.includes('>790,000</span>원'));
   assert.ok(h.includes('6</span> · <span class="cnt">12</span> · <span class="cnt">24</span>문항'));
   // 카운트업 엔진 자체는 그대로 — 앞으로 검증된 중요 수치(%)에 data-count 만 붙이면 바로 돈다
-  const js = read('assets/site.20270102a.js');
+  const js = read('assets/site.20270102b.js');
   assert.ok(js.includes("querySelectorAll('[data-count]')"));
   assert.ok(js.includes("getAttribute('data-count')") && js.includes("getAttribute('data-text')"));
   assert.ok(js.includes('toLocaleString') && js.includes('requestAnimationFrame'));
   assert.ok(js.includes('cio.unobserve(en.target)'));
 });
 
-test('홈 섹션 스태킹 시트(2027-01-02a): 순수 CSS sticky 스태킹 + 푸터 스태킹 제외 + 모바일 떨림 요인 제거', () => {
+test('홈 섹션 스태킹 시트(2027-01-02b): 모바일은 sticky 없이 정적 겹침만 + 푸터 스태킹 제외 + 데스크톱 짧은 시트만 sticky — iOS 떨림 요인 0', () => {
   const h = read('index.html');
-  const css = read('assets/site.20270102a.css');
-  const js = read('assets/site.20270102a.js');
+  const css = read('assets/site.20270102b.css');
+  const js = read('assets/site.20270102b.js');
   // 1) 마크업: 홈의 주요 세로 섹션 7장만 sheet — 바탕색 교차 배치. footer 는 sheet 아님(보통 문서 흐름)
   const secs = [...h.matchAll(/<section class="([^"]*\bsheet\b[^"]*)"/g)].map((m) => m[1].split(/\s+/));
   assert.equal(secs.length, 7, '홈 sheet 섹션 7개');
@@ -206,8 +206,8 @@ test('홈 섹션 스태킹 시트(2027-01-02a): 순수 CSS sticky 스태킹 + �
   assert.ok(css.includes('main > section.sheet{border-radius:28px 28px 0 0}'));
   for (let i = 1; i <= 7; i++) assert.ok(css.includes(`main > section.sheet:nth-of-type(${i}){z-index:${i}}`), 'z-index ' + i);
   assert.ok(!css.includes('footer.sheet'));
-  assert.ok(!css.includes('margin-top:-100vh') && !css.includes('height:100vh'));
   assert.ok(css.includes('footer{position:relative;z-index:1}'));
+  assert.ok(!/\bfooter\s*\{[^}]*margin-top/.test(css), '푸터는 겹침(음수 마진) 없음');
   assert.ok(css.includes('.mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:60'));
   assert.ok(css.includes('z-index:50;background:color-mix'));               // 헤더
   // 3) 바탕색
@@ -219,12 +219,25 @@ test('홈 섹션 스태킹 시트(2027-01-02a): 순수 CSS sticky 스태킹 + �
   // 딥 에스프레소 시트 글자 대비(밝은 글자)
   assert.ok(css.includes('main > section.sheet-espresso h2{color:#FFF8EC}'));
   assert.ok(css.includes('main > section.sheet-espresso .sub{color:rgba(255,248,236,.84)}'));
-  // 4) sticky 스태킹 — 순수 CSS. 고정 위치는 top: min(헤더 높이, 100dvh - 하단바 - 섹션 높이), svh 는 대체값
-  assert.ok(css.includes('html.js-stack main > section.sheet{position:sticky;top:min(var(--header-h,0px),calc(100svh - var(--bar-h,0px) - var(--h,0px)));top:min(var(--header-h,0px),calc(100dvh - var(--bar-h,0px) - var(--h,0px)))}'));
-  // 스크롤을 흔들던 요인 제거: 스크롤 진행도(--stack-p)·scale transform·will-change·어둠 오버레이·100vh 스페이서
+  // 4) 스태킹(2027-01-02b): iOS Safari 떨림의 원인이던 동적 뷰포트 단위·음수 top·sticky 를 모바일에서 전부 뺐다
+  assert.ok(!/dvh|svh|100vh/.test(css), '동적 뷰포트 단위 없음');
+  assert.ok(!/calc\(\s*100/.test(css.split('2027-01-02b 홈 —')[1] || ''), '스태킹 블록에 calc(100…) 없음');
+  const sheetRules = [...css.matchAll(/[^{}\n]*section\.sheet[^{}\n]*\{[^{}\n]*\}/g)].map((m) => m[0]);
+  assert.ok(sheetRules.length >= 8);
+  assert.ok(sheetRules.every((r) => !/calc\(|dvh|svh|(?:^|[;{\s])top:\s*-/.test(r)), 'sheet 규칙에 동적 단위·calc·음수 top 없음');
+  // 모바일(≤768px): position:relative + 정적 음수 마진(-18px) 겹침 + z-index 오름차순뿐 — 스크롤 중 움직이는 레이어 0
+  assert.ok(css.includes('html.js-stack main > section.sheet{position:relative}'));
+  assert.ok(css.includes('html.js-stack main > section.sheet + section.sheet{margin-top:-18px}'));
+  assert.ok(css.includes('@media(max-width:768px){\n  /* 겹침 18px 만큼 아래 여백을 보충 — 글자가 다음 카드에 가리지 않게 */\n  html.js-stack main > section.sheet.sheet-brand ul{padding-bottom:40px}\n}'));
+  // section.sheet 에 position:sticky 를 거는 규칙은 오직 하나 — 데스크톱(마우스가 있는 >768px)의 짧은 시트(.sheet-fit)만,
+  // 고정 상수 top: var(--header-h)(헤더 높이)로 붙는다. 음수 top·동적 단위·JS 계산 없음.
+  const stickySheetRules = [...css.matchAll(/[^{}\n]*section\.sheet[^{}\n]*\{[^{}\n]*position:\s*sticky[^{}\n]*\}/g)].map((m) => m[0].trim());
+  assert.deepEqual(stickySheetRules, ['html.js-stack main > section.sheet.sheet-fit{position:sticky;top:var(--header-h,0px)}']);
+  assert.ok(css.includes('@media(min-width:769px) and (hover:hover) and (pointer:fine){\n  html.js-stack main > section.sheet.sheet-fit{position:sticky;top:var(--header-h,0px)}\n}'));
+  // 스크롤을 흔들던 요인 제거: 스크롤 진행도(--stack-p)·scale transform·will-change·어둠 오버레이·뷰포트 높이 스페이서
   assert.ok(!css.includes('--stack-p') && !css.includes('will-change:transform') && !css.includes('js-stack-motion') && !css.includes('main::after'));
   assert.ok(!css.includes('scale(calc(1 - .035'));
-  // overflow: hidden 대신 overflow-x: clip — sticky 가 조상 overflow 에 깨지지 않는다
+  assert.ok(!css.includes('--h,0px'));
   assert.ok(css.includes('html,body{overflow-x:clip}') && css.includes('main{overflow-x:clip}'));
   assert.ok(!/html[^{]*\{[^}]*overflow:hidden/.test(css));
   // 모바일 헤더·하단 바는 backdrop-filter blur 대신 같은 색 불투명 배경 — 스크롤 중 매 프레임 흐림 재합성 방지
@@ -234,17 +247,18 @@ test('홈 섹션 스태킹 시트(2027-01-02a): 순수 CSS sticky 스태킹 + �
   assert.ok(css.includes('html.js-motion .rv{opacity:0'));
   assert.ok(css.includes('@keyframes aeomateHeroIn'));
   assert.ok(!h.includes('class="rv'));
-  // 5) JS: 스크롤·리사이즈 리스너 없이 높이(--h)·헤더(--header-h)·하단바(--bar-h)만 실측해 넘긴다
+  // 5) JS: 스크롤·리사이즈 리스너 없이 헤더(--header-h)·하단바(--bar-h) 높이와 '한 화면에 들어오는 짧은 시트'(.sheet-fit)만 본다
   assert.ok(js.includes('main.children') && js.includes("el.classList.contains('sheet')"));
   assert.ok(js.includes("root.classList.add('js-stack')"));
   assert.ok(js.includes("root.style.setProperty('--header-h',headerH+'px')") && js.includes("root.style.setProperty('--bar-h',barH+'px')"));
-  assert.ok(js.includes("secs[i].style.setProperty('--h',secs[i].offsetHeight+'px')"));
+  assert.ok(js.includes("secs[i].classList.add('sheet-fit')") && js.includes("secs[i].classList.remove('sheet-fit')"));
+  assert.ok(!js.includes("setProperty('--h'"), '섹션 높이(--h)를 넘기지 않는다');
   assert.ok(!js.includes('--stack-top') && !js.includes('--stack-p') && !js.includes('js-stack-motion'));
   assert.ok(!js.includes("addEventListener('scroll'") && !js.includes("addEventListener('resize'"));
   assert.ok(js.includes('ResizeObserver') && js.includes('document.fonts.ready') && js.includes("document.addEventListener('aeomate:layout'"));
   // 히어로 탭 전환으로 높이가 바뀌면 다시 실측하도록 이벤트를 쏜다
   assert.ok(js.includes("new CustomEvent('aeomate:layout')"));
-  // #top 앵커는 sticky 히어로가 아닌 문서 맨 위 span — '맨 위로'가 중간에서 멈추지 않는다
+  // #top 앵커는 문서 맨 위 span — '맨 위로'가 중간에서 멈추지 않는다
   assert.ok(h.includes('<span id="top" aria-hidden="true"></span>'));
   assert.ok(!h.includes('class="hero sheet sheet-ivory" id="top"'));
 });
