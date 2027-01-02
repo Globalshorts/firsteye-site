@@ -63,8 +63,8 @@ vercel.json
 상담 브로셔와 동일한 디자인 토큰을 씁니다.
 
 - 번트 오렌지 `#C84323`, 웜 아이보리 `#F7F3EA`, 딥 에스프레소 `#2B1812`, 본문 다크 `#1F1916`, 서브 `#63574F` (2026-12-31 네이비+골드에서 전환)
-- 폰트: Pretendard(본문) + Noto Serif KR(제목)
-- 로고: `am` 세리프 합자 모노그램(`assets/aeomate-logo-burnt.svg` 번트 오렌지 · `assets/aeomate-logo-ivory.svg` 아이보리 · `favicon-burnt.svg` · `assets/apple-touch-icon-burnt.png`) + `AI 검색 노출` · `에오메이트` (헤더 lockup에는 영문 AEOMATE 표기 없음). `/assets` 는 1년 immutable 캐시라 고칠 때마다 새 파일명으로 올렸다(`site.20261231c.css` → `site.20261231d.css` → `site.20270102a.css` · `site.20270102a.js`). 지금 공개 HTML 은 `site.20270102c.css`·`site.20270102b.js`를 참조하고, 옛 파일은 캐시 호환용으로 남겨 둔다(2027-01-02c: 제목 글꼴을 명조에서 Paperlogy(눈누 배포 600·700 두 굵기, font-display:swap)로, 본문·숫자·버튼·작은 번호는 Pretendard 로 통일 — 자체 CSS 페이지 포함 · 2027-01-02b: 모바일 스태킹에서 sticky·동적 뷰포트 단위 제거(정적 음수 마진 겹침) + 데스크톱만 짧은 시트 sticky · 2027-01-02a: 푸터 스태킹 제외 + 업종 예시에서 병원·의료·노무·세무·회계·법무 제외)
+- 폰트: Pretendard 1종(본문·숫자·제목 모두 — 제목 700·자간 -0.03em, 당근 SEED 스타일 · 2027-01-02d Paperlogy 제거)
+- 로고: `am` 세리프 합자 모노그램(`assets/aeomate-logo-burnt.svg` 번트 오렌지 · `assets/aeomate-logo-ivory.svg` 아이보리 · `favicon-burnt.svg` · `assets/apple-touch-icon-burnt.png`) + `AI 검색 노출` · `에오메이트` (헤더 lockup에는 영문 AEOMATE 표기 없음). `/assets` 는 1년 immutable 캐시라 고칠 때마다 새 파일명으로 올렸다(`site.20261231c.css` → `site.20261231d.css` → `site.20270102a.css` · `site.20270102a.js`). 지금 공개 HTML 은 `site.20270102d.css`·`site.20270102b.js`를 참조하고, 옛 파일은 캐시 호환용으로 남겨 둔다(2027-01-02d: 제목까지 Pretendard 1종으로 통일(당근 SEED 스타일 — 제목 700·자간 -.03em, Paperlogy·@font-face 제거, /team 도 Pretendard 웹폰트 로드) · 2027-01-02c: 제목 글꼴을 명조에서 Paperlogy(눈누 배포 600·700 두 굵기, font-display:swap)로, 본문·숫자·버튼·작은 번호는 Pretendard 로 통일 — 자체 CSS 페이지 포함 · 2027-01-02b: 모바일 스태킹에서 sticky·동적 뷰포트 단위 제거(정적 음수 마진 겹침) + 데스크톱만 짧은 시트 sticky · 2027-01-02a: 푸터 스태킹 제외 + 업종 예시에서 병원·의료·노무·세무·회계·법무 제외)
 
 ## 홈 섹션 스태킹 시트(2027-01-02b)
 
