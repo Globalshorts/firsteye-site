@@ -324,6 +324,29 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
 .au-badge.fresh{background:#e7f4ed;color:#2b6a4c;border:1px solid #cbe5d6}
 .au-verdict{font-size:16px;font-weight:800;line-height:1.45;margin-bottom:8px}
 .au-verdict.no{color:var(--red)} .au-verdict.yes{color:var(--green)}
+.au-sum{background:#C84323;color:#fff;border-radius:14px;padding:12px 12px 10px;margin:8px 0 10px}
+.au-sum-top{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.9)}
+.au-sum-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+.au-sum-stats>div{background:rgba(255,255,255,.13);border-radius:10px;padding:6px 4px;text-align:center}
+.au-sum-stats b{display:block;font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.au-sum-stats span{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.92)}
+.au-mat{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:8px 0 4px}
+.au-mat th{font-size:11px;font-weight:800;color:var(--gray);background:var(--soft);padding:6px 2px;border-bottom:1px solid var(--line)}
+.au-mat th:first-child{text-align:left;padding-left:6px;border-radius:8px 0 0 8px;width:47%}
+.au-mat th:last-child{border-radius:0 8px 8px 0}
+.au-mat td{padding:6px 2px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+.au-mat tr:last-child td{border-bottom:0}
+.au-mat tr.look td{background:#FBF8F3}
+.au-mat td.qc{text-align:left;font-size:12px;font-weight:700;line-height:1.4;color:var(--ink);padding-left:2px}
+.au-mat td.qc .qn{display:inline-block;min-width:16px;height:16px;border-radius:8px;background:#C84323;color:#fff;font-size:10px;font-weight:800;text-align:center;line-height:16px;margin-right:3px;padding:0 3px}
+.au-mat tr.look td.qc .qn{background:var(--navy)}
+.au-mat td .bdg{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:3px 6px;line-height:1.2;white-space:nowrap}
+.au-mat td small{display:block;font-size:10px;color:var(--gray);font-weight:700;margin-top:1px}
+.bdg.top{background:#C84323;color:#fff}
+.bdg.mentioned{background:#FBE9E3;color:#9A3412}
+.bdg.none{background:#F1EFEA;color:#78716C}
+.bdg.exact{background:#E7F4ED;color:#2B6A4C}
+.bdg.partial{background:#FBE9E3;color:#9A3412}
 .au-sales{background:#fff8e6;border:1px solid var(--gold-l);border-radius:12px;padding:10px 12px;margin:10px 0 6px}
 .au-sales-h{font-size:12.5px;font-weight:800;color:#8a6a1f;margin-bottom:4px}
 .au-sales .au-row{margin:5px 0;font-size:13.5px;color:var(--ink)}
@@ -1368,7 +1391,7 @@ body{line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
   // 서버 crm_audit.neighborhood_from() 과 같은 규칙: '대전광역시 서구 둔산동' → '대전 둔산동', 동이 없으면 메모의 '○○동'을 붙인다('대전 서구' + '(갈마동)' → '대전 서구 갈마동')
   // 2027-01-02b: "AI가 '세종 미용실'을 물으면…"의 '물으면'을 '~면'(전의면)으로 잘못 읽어 '세종 물으면'이 되던 버그를 고쳤다.
   function dongFromNote(note){ return TN.dongFromNote(note); }
-  function neighborhoodFrom(region,note){ return TN.neighborhoodFrom(region,note); }
+  function neighborhoodFrom(region,note,address){ return TN.neighborhoodFrom(region,note,address); }
   // 서버 crm_audit.natural_category() 와 같은 규칙(v3): 가운데점으로 묶인 과목·업종은 AI가 검색할 수 있는 단일 핵심 키워드 하나로 줄인다.
   // '입시·보습학원(수학)' → '수학학원', '영어·수학·국어학원' → '수학학원', '피아노·드럼' → '음악학원', '헬스·PT' → '헬스장', '피부과의원' → '피부과'
   var SINGLE_RULES=[
@@ -1435,7 +1458,7 @@ body{line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
     api('audits',{query:{lead_id:String(lead.id)}}).then(function(d){
       if(!AU.lead||AU.lead.id!==lead.id) return;
       if(d.audit){ d.audit.cached=true; auHandle(d.audit); }
-      else auForm({name:lead.name, neighborhood:neighborhoodFrom(lead.region,lead.note), category:categoryFrom(lead.category,lead.note,lead.name)});
+      else auForm({name:lead.name, neighborhood:neighborhoodFrom(lead.region,lead.note,lead.address||''), category:categoryFrom(lead.category,lead.note,lead.name)});
     }).catch(function(e){ if(e.message!=='login') auShow('<div class="au-hint">불러오지 못했습니다: '+esc(e.message)+'</div>'); });
   }
   function openAuditQuick(){
@@ -1451,10 +1474,11 @@ body{line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
       '<div class="field"><label for="auCat">업종</label><input id="auCat" class="input" maxlength="40" value="'+esc(v.category)+'" placeholder="예: 피아노학원" list="catList"></div>'+
       '<div class="au-q" id="auPreview"></div>'+
       '<button class="btn gold" id="auStart" type="button">🔍 진단 시작</button>'+
-      '<div class="au-hint">ChatGPT·Gemini·Perplexity에 질문 2개씩 물어봐요(보통 1분 안팎). 같은 업체를 다시 재는 건 24시간 뒤부터 돼요.</div>');
+      '<div class="au-hint">ChatGPT·Gemini·Perplexity에 업종에 맞는 질문 4개(추천 3 + 상호조회 1)를 물어봐요(보통 1분 안팎). 3단계 표로 우선추천·언급·미노출을 보여 드려요. 같은 업체를 다시 재는 건 24시간 뒤부터 돼요.</div>');
     var upd=function(){
       var n=$('auName').value.trim()||'상호', h=$('auHood').value.trim()||'동네', c=$('auCat').value.trim()||'업종';
-      $('auPreview').innerHTML='물어볼 질문<br>① <b>“'+esc(h+' '+c+' 추천해줘')+'”</b><br>② <b>“'+esc(n+' 어떤 곳이야?')+'”</b>';
+      var qs=(window.TeamAuditImage&&TeamAuditImage.questionSet)?TeamAuditImage.questionSet(n,h,c):[h+' '+c+' 추천해줘', n+' 어떤 곳이야?'];
+      $('auPreview').innerHTML='물어볼 질문 '+qs.length+'개<br>'+qs.map(function(q,i){return '①②③④'.charAt(i)+' <b>“'+esc(q)+'”</b>';}).join('<br>');
     };
     ['auName','auHood','auCat'].forEach(function(id){ $(id).addEventListener('input',upd); });
     upd();
@@ -1480,9 +1504,10 @@ body{line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
   function auHandle(a){
     AU.audit=a;
     if(a.status==='running'){
+      var rqs=a.queries||[];
       auShow('<div class="au-spin"><i></i>AI에 물어보는 중… 보통 1분 안팎</div>'+
-        '<div class="au-q">① <b>“'+esc((a.queries||[])[0]||'')+'”</b><br>② <b>“'+esc((a.queries||[])[1]||'')+'”</b></div>'+
-        '<div class="au-hint">창을 닫아도 서버에서 계속 진행돼요. 나중에 다시 열면 결과가 보여요.</div>');
+        '<div class="au-q">'+rqs.map(function(q,i){return '①②③④'.charAt(i)+' <b>“'+esc(q)+'”</b>';}).join('<br>')+'</div>'+
+        '<div class="au-hint">질문 4개 × AI 3곳을 병렬로 물어봐요. 창을 닫아도 서버에서 계속 진행돼요. 나중에 다시 열면 결과가 보여요.</div>');
       AU.tries=0; auPoll(a.id); return;
     }
     if(a.status==='failed'){
@@ -1507,17 +1532,36 @@ body{line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
       }).catch(function(){ if(AU.tries<80) auPoll(id); });
     },3000);
   }
+  function auMatrixHtml(m){
+    if(!m.rows.length || !m.engines.length) return '';
+    var h='<table class="au-mat"><thead><tr><th>질문</th>';
+    m.engines.forEach(function(e){ h+='<th>'+esc(e.label)+'</th>'; });
+    h+='</tr></thead><tbody>';
+    m.rows.forEach(function(r,idx){
+      var isL=r.kind==='lookup';
+      h+='<tr class="'+(isL?'look':'')+'"><td class="qc"><span class="qn">'+(idx+1)+'</span>'+esc(r.question)+'</td>';
+      m.engines.forEach(function(e){
+        var c=r.cells[e.key]||{status:'none',label:isL?'미인식':'미노출'};
+        h+='<td><span class="bdg '+esc(c.status)+'">'+esc(c.label||'')+'</span>';
+        if(!isL && c.rank>0 && (c.status==='top'||c.status==='mentioned')) h+='<small>'+c.rank+'위</small>';
+        h+='</td>';
+      });
+      h+='</tr>';
+    });
+    h+='</tbody></table>';
+    return h;
+  }
   function auResult(a){
-    var sm=a.summary||{}, ov=sm.overall||{}, per=sm.per_engine||{}, chat=per.chatgpt||per[(sm.engines||[])[0]]||{};
-    var q1=chat.q1||{}, q2=chat.q2||{};
+    var sm=a.summary||{}, per=sm.per_engine||{};
     var labels=(sm.engines||[]).map(function(k){return (per[k]&&per[k].label)||k;}).join('·')||'ChatGPT';
+    var m=window.TeamAuditImage?TeamAuditImage.buildCardModel(a):{rows:[],engines:[],labels:[],topCount:0,mentionedCount:0,noneCount:0,totalCells:0,engineCount:0,competitors:[],gaps:[],lookupSummary:''};
     var badge=a.cached
       ? '<span class="au-badge cache">💾 저장된 결과 · '+esc(when(a.created_at))+' 측정 · 추가 비용 없음</span>'
       : '<span class="au-badge fresh">✨ 방금 측정 · '+esc(labels)+'</span>';
     var canRefresh=a.refresh_available_at && a.refresh_available_at<=nowIso().slice(0,16);
     var sp=a.sales_point||{};
     var spCause=sp.cause||'', spPitch=sp.pitch||'';
-    if(!spCause && (ov.gaps||[]).length) spCause='AI가 '+ov.gaps.join('·')+' 정보를 제대로 확인하지 못해 추천 후보에 오르지 못하고 있어요.';
+    if(!spCause && (m.gaps||[]).length) spCause='AI가 '+m.gaps.join('·')+' 정보를 제대로 확인하지 못해 추천 후보에 오르지 못하고 있어요.';
     var salesBox=(spCause||spPitch)
       ? '<div class="au-sales"><div class="au-sales-h">💡 영업 포인트</div>'+
         (spCause?'<div class="au-row"><span class="k">왜 안 뜨나</span>'+esc(spCause)+'</div>':'')+
@@ -1526,13 +1570,23 @@ body{line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
     // 2027-01-03: 옛 전화 대본 카드는 뺐다. 카톡 멘트는 화면에서 친근하고 짧게 다시 조립한다(team/audit-image.js).
     var kakaoText=(window.TeamAuditImage?TeamAuditImage.buildFriendlyKakaoCopy(a):'')||a.kakao_copy||'';
     $('auditTitle').textContent=a.name+' · AI 진단표';
+    var sumHtml='<div class="au-sum">'+
+      '<div class="au-sum-top">발견형 질문 3개 × AI '+m.engineCount+'곳 = 총 '+m.totalCells+'칸</div>'+
+      '<div class="au-sum-stats">'+
+        '<div><b>'+m.topCount+'</b><span>우선추천</span></div>'+
+        '<div><b>'+m.mentionedCount+'</b><span>언급</span></div>'+
+        '<div><b>'+m.noneCount+'</b><span>미노출</span></div>'+
+      '</div></div>';
+    var chipsHtml='';
+    if((m.competitors||[]).length) chipsHtml+='<div class="au-row"><span class="k">대신 뜬 곳</span>'+esc(m.competitors.slice(0,6).join(' · '))+'</div>';
+    if(m.lookupSummary) chipsHtml+='<div class="au-row"><span class="k">AI 소개</span>'+esc(m.lookupSummary)+'</div>';
+    if((m.gaps||[]).length) chipsHtml+='<div class="au-row"><span class="k">아직 모르는 정보</span>'+esc(m.gaps.join(' · '))+'</div>';
     auShow(badge+
-      '<div class="au-verdict '+(ov.mentioned_any?'yes':'no')+'">'+(ov.mentioned_any?'✓ 추천 답변에 나옴':'✕ 추천 답변에 안 나옴')+'</div>'+
+      sumHtml+
       salesBox+
-      '<div class="au-row"><span class="k">질문①</span>“'+esc((a.queries||[])[0]||'')+'”</div>'+
-      ((ov.competitors||[]).length?'<div class="au-row"><span class="k">대신 뜬 곳</span>'+esc(ov.competitors.join(' · '))+'</div>':'')+
-      '<div class="au-row"><span class="k">질문②</span>'+(ov.recognized_any?'AI가 알고 있음'+(q2.summary?' — '+esc(q2.summary):''):'AI가 이 업체를 못 찾음')+'</div>'+
-      ((ov.gaps||[]).length?'<div class="au-row"><span class="k">빈 정보</span>'+esc(ov.gaps.join(' · '))+'</div>':'')+
+      auMatrixHtml(m)+
+      '<div class="au-hint" style="margin:4px 0 6px">우선추천 = 추천 1~2위 · 언급 = 3위 이하·보조 언급 · 미노출 = 답변에 없음 · 상호조회: 정확·부분·미인식</div>'+
+      chipsHtml+
       '<textarea class="input au-copy" id="auCopy" readonly>'+esc(kakaoText)+'</textarea>'+
       '<div class="au-actions">'+
         '<button class="btn gold wide" id="auCopyKakao" type="button">💬 카톡 멘트 복사 (링크 포함)</button>'+

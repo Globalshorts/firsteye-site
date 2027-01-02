@@ -7,11 +7,11 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="theme-color" content="#C84323">
-<meta name="description" content="ChatGPT에 우리 동네 업종을 물었을 때 우리 매장이 나오는지 실제로 물어본 결과입니다.">
+<meta name="description" content="ChatGPT·Gemini·Perplexity에 우리 동네 업종 추천 질문 3개와 상호 질문 1개를 실제로 물어본 결과를 표로 정리했습니다.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="에오메이트">
 <meta property="og:title" content="우리 매장, AI 검색에 나올까요? — 무료 진단표">
-<meta property="og:description" content="ChatGPT에 실제로 물어본 결과와 대신 소개되는 곳, AI가 모르는 정보를 정리했습니다.">
+<meta property="og:description" content="질문 4개 × AI 3곳, 우선추천·언급·미노출을 한눈에 보여 드립니다.">
 <meta property="og:image" content="https://aeomate.kr/assets/og-aeomate-burnt-2x1.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="600">
@@ -39,41 +39,57 @@ header .mark{height:30.5px;width:auto;flex:0 0 auto;display:block}
 header .b1{display:block;font-size:10.5px;color:var(--sub);letter-spacing:.06em;line-height:1.1;text-indent:.7px}
 header .b2{display:block;font-family:var(--display);font-weight:700;color:var(--navy);font-size:17px;line-height:1.15;letter-spacing:-.03em}
 header .tagx{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--gold-d);background:var(--soft);border:1px solid var(--gold-l);border-radius:999px;padding:3px 9px}
-.hero{padding:26px 0 8px}
-.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--gold-d);font-weight:700}
-h1{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.32;color:var(--navy);margin:6px 0 8px;letter-spacing:-.03em}
-.meta{font-size:13px;color:var(--sub)}
-.verdict{margin:18px 0 6px;border-radius:16px;padding:18px 18px 16px;border:1px solid var(--line);background:#fff}
-.verdict .big{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;line-height:1.35}
-.verdict .dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%}
-.verdict.no .big{color:var(--red)} .verdict.no .dot{background:var(--red)}
-.verdict.yes .big{color:var(--green)} .verdict.yes .dot{background:var(--green)}
-.verdict p{margin:8px 0 0;font-size:14.5px;color:var(--ink)}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;margin:14px 0}
-.qlabel{font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--gold-d)}
-.q{font-size:17px;font-weight:800;color:var(--navy);margin:4px 0 10px;line-height:1.4}
-.res{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;border-radius:999px;padding:4px 11px}
-.res.no{background:var(--red-bg);color:var(--red)} .res.yes{background:var(--green-bg);color:var(--green)}
-.engine{font-size:12px;color:var(--sub);font-weight:600;margin-left:6px}
-h3{font-size:14px;color:var(--sub);margin:14px 0 6px;font-weight:700}
-ol.comp{margin:0;padding:0;list-style:none;counter-reset:c}
-ol.comp li{counter-increment:c;display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-weight:700;font-size:15.5px}
-ol.comp li:first-child{border-top:0}
-ol.comp li::before{content:counter(c);flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--navy);font-size:12.5px;display:grid;place-items:center}
-.summary{font-size:15px;background:var(--soft);border-radius:12px;padding:11px 13px}
+.hero{padding:24px 0 4px}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:var(--brand-deep);font-weight:700}
+h1{font-family:var(--display);font-weight:700;font-size:27px;line-height:1.3;color:var(--navy);margin:6px 0 8px;letter-spacing:-.03em}
+.meta{font-size:13.5px;color:var(--sub)}
+
+/* 상단 요약: 우선추천 · 언급 · 미노출 */
+.sumcard{margin:18px 0 12px;border-radius:18px;background:var(--brand);color:#fff;padding:16px 16px 14px}
+.sumcard .top{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.9);letter-spacing:.01em}
+.sumstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.sumstats .s{text-align:center;border-radius:12px;padding:8px 4px 7px;background:rgba(255,255,255,.12)}
+.sumstats .s b{display:block;font-family:var(--sans);font-weight:800;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.sumstats .s span{display:block;font-size:13px;font-weight:700;color:rgba(255,255,255,.92);margin-top:2px}
+.sumcard .line{margin:11px 0 0;font-size:14px;line-height:1.5;color:var(--cream);font-weight:600}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 12px 12px;margin:12px 0}
+.sech{font-family:var(--display);font-size:16px;font-weight:700;color:var(--navy);letter-spacing:-.02em;margin:2px 4px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sech small{font-size:11.5px;color:var(--sub);font-weight:600;letter-spacing:0}
+/* 질문 × AI 매트릭스 표 */
+table.mat{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+table.mat th{font-size:10.5px;font-weight:800;color:var(--sub);padding:7px 1px;background:var(--soft);border-bottom:1px solid var(--line);white-space:nowrap;letter-spacing:-.02em}
+table.mat th:first-child{text-align:left;padding-left:8px;border-radius:10px 0 0 10px;width:41%}
+table.mat th:last-child{border-radius:0 10px 10px 0}
+table.mat td{padding:8px 2px;border-bottom:1px solid var(--line);vertical-align:middle;text-align:center}
+table.mat tr:last-child td{border-bottom:0}
+table.mat td.qcell{text-align:left;font-size:13px;font-weight:700;line-height:1.4;color:var(--ink);padding-left:4px}
+table.mat tr.lookup td{background:#FBF8F3}
+table.mat td.qcell .qn{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--brand);color:#fff;font-size:11px;font-weight:800;text-align:center;line-height:18px;margin-right:4px;vertical-align:1px;padding:0 4px}
+table.mat tr.lookup td.qcell .qn{background:var(--navy)}
+table.mat td .bdg{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 7px;line-height:1.2;white-space:nowrap}
+table.mat td .rk{display:block;font-size:10.5px;color:var(--sub);font-weight:700;margin-top:2px}
+.bdg.top{background:#C84323;color:#fff}
+.bdg.mentioned{background:#FBE9E3;color:#9A3412}
+.bdg.none{background:#F1EFEA;color:#78716C}
+.bdg.exact{background:#E7F4ED;color:#2B6A4C}
+.bdg.partial{background:#FBE9E3;color:#9A3412}
+.legend{font-size:11.5px;color:var(--sub);line-height:1.55;margin:10px 4px 2px}
+.legend b{color:var(--navy)}
+/* 질문별 경쟁처·모르는 정보 칩 */
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:13.5px;font-weight:700;color:var(--red);background:var(--red-bg);border-radius:999px;padding:4px 11px}
-.warn{font-size:13.5px;color:var(--red);background:var(--red-bg);border-radius:10px;padding:8px 11px;margin-top:8px}
-.src{font-size:12.5px;color:var(--sub);margin:4px 0 0;padding-left:16px}
-.src li{margin:2px 0;word-break:break-word}
-details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
-summary{cursor:pointer;font-size:13px;color:var(--sub);font-weight:700}
-/* 긴 인코딩 URL·주소가 카드 박스를 뚫고 나가지 않게 모든 텍스트 컨테이너에 줄바꿈 허용 */
-.wrap,.hero,.verdict,.card,.improve,.cta,.raw,.summary,.q,.src,.src li,.chip,ol.comp li,.note{min-width:0;overflow-wrap:anywhere;word-break:break-word}
-.raw{white-space:pre-wrap;max-width:100%;overflow-x:hidden;font-size:13.5px;color:#3B3430;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;line-height:1.6}
-.raw strong{font-weight:800;color:var(--navy)}
-.raw a,.src a{color:var(--navy);text-decoration:underline;text-underline-offset:2px}
-.raw a{word-break:break-word}
+.chip{font-size:13px;font-weight:700;border-radius:999px;padding:4px 11px;line-height:1.35}
+.chip.comp{color:#9A3412;background:#FBEDE4}
+.chip.gap{color:var(--red);background:var(--red-bg)}
+.qcomp{display:flex;gap:8px;align-items:flex-start;padding:7px 4px;border-top:1px dashed var(--line)}
+.qcomp:first-of-type{border-top:0}
+.qcomp .qk{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--brand-deep);background:var(--soft);border-radius:7px;padding:2px 6px;margin-top:2px}
+.qcomp .chips{flex:1}
+.qcomp .qtext{font-size:12.5px;color:var(--sub);font-weight:600;flex:1;min-width:0;display:block;margin-bottom:4px}
+.lookupbox{padding:8px 4px 2px;border-top:1px dashed var(--line);margin-top:4px}
+.lookupbox .lk{font-size:12.5px;font-weight:800;color:var(--red);margin-bottom:6px}
+.lookupbox .intro{font-size:13.5px;color:var(--ink);background:var(--soft);border-radius:10px;padding:8px 11px;margin-bottom:8px;line-height:1.5}
+
 .improve{margin:16px 0 4px;background:linear-gradient(180deg,#FBF3E6,#FFFDF9);border:1px solid var(--gold-l);border-radius:16px;padding:16px 16px 10px}
 .improve .h{font-family:var(--display);font-size:17px;font-weight:700;color:var(--navy);line-height:1.4;margin-bottom:4px;letter-spacing:-.03em}
 .improve .sub{font-size:13px;color:var(--sub);margin:0 0 8px;line-height:1.55}
@@ -81,25 +97,25 @@ summary{cursor:pointer;font-size:13px;color:var(--sub);font-weight:700}
 .improve li{position:relative;padding:9px 0 9px 26px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.6;color:var(--ink)}
 .improve li:first-child{border-top:0}
 .improve li::before{content:'✓';position:absolute;left:1px;top:9px;width:18px;height:18px;border-radius:50%;background:var(--green-bg);color:var(--green);font-size:11px;font-weight:800;display:grid;place-items:center}
-.cta{margin:22px 0 10px;background:var(--navy);color:var(--ivory);border-radius:18px;padding:20px 18px}
+.cta{margin:22px 0 10px;background:var(--espresso);color:var(--ivory);border-radius:18px;padding:20px 18px}
 .cta h2{font-family:var(--display);font-weight:700;font-size:20px;margin:0 0 6px;line-height:1.4;letter-spacing:-.03em}
 .cta p{margin:0 0 14px;font-size:14px;color:#F1E7DD}
 .cta a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font-weight:800;font-size:16px;text-decoration:none;margin-top:8px}
-.cta .p{background:var(--gold);color:#fff}
-.cta .g{border:1px solid rgba(255,255,255,.35);color:#fff}
+.cta .p{background:var(--brand);color:var(--cream)}
+.cta .g{border:1px solid rgba(255,248,236,.35);color:var(--cream)}
 /* 같은 페이지 상담 신청(2026-12-18) */
 .cta form{margin:0}
 .cta label{display:block;font-size:12.5px;font-weight:700;color:#F1E7DD;margin:12px 0 6px}
 .cta input[type=tel],.cta input[type=text]{width:100%;min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#fff;color:var(--ink);font:16px var(--sans);padding:0 14px}
 .cta .slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .cta .slots button{border:1px solid rgba(255,255,255,.3);background:transparent;color:#F3EAE1;border-radius:999px;padding:6px 11px;font:600 13px var(--sans)}
-.cta .slots button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
+.cta .slots button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--cream)}
 .cta .agree{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#F1E7DD;margin:14px 0 4px;line-height:1.5;font-weight:500}
-.cta .agree input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--gold)}
-.cta .send{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--gold);color:#fff;font:800 16px var(--sans);margin-top:10px}
+.cta .agree input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--brand)}
+.cta .send{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--brand);color:var(--cream);font:800 16px var(--sans);margin-top:10px}
 .cta .send[disabled]{opacity:.6}
 .cta .msg{font-size:13.5px;margin-top:10px;line-height:1.55}
-.cta .msg.bad{color:#ffc9c3}
+.cta .msg.bad{color:#FFC4B0}
 .cta .done{background:rgba(255,255,255,.08);border-radius:12px;padding:14px;font-size:15px;line-height:1.6}
 .cta .or{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#CDBFB4;margin:18px 0 2px}
 .cta .or::before,.cta .or::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.18)}
@@ -112,46 +128,36 @@ footer{font-size:11.5px;color:#7F766D;padding:18px 0 calc(28px + env(safe-area-i
 @keyframes sk{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}}
 
-/* ---------- v5(2026-12-21): 한눈에 보는 구조 — 결론 카드 · 챗GPT 대화 카드 · 접이식 ---------- */
+/* 한눈에 보는 구조(2026-12-21 v5): 결론 카드 · 접이식 */
 .concl{margin:20px 0 14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px}
 .concl .m{font-size:12.5px;color:var(--sub);margin-bottom:6px}
 .concl h1{font-family:var(--sans);font-size:23px;font-weight:800;line-height:1.35;margin:0 0 8px;letter-spacing:-.02em}
 .concl.no h1{color:var(--red)} .concl.yes h1{color:var(--green)}
 .concl p{margin:0;font-size:15px;color:var(--sub);line-height:1.55}
-.chatcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;margin:0 0 14px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:12px}
-.tabs button{border:0;background:transparent;border-radius:9px;min-height:42px;font:700 14px var(--sans);color:var(--sub)}
-.tabs button[aria-selected=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(43,24,18,.12)}
-.panel[hidden]{display:none}
-.bub{max-width:88%;border-radius:16px;padding:10px 13px;font-size:15px;line-height:1.5;margin-bottom:10px;overflow-wrap:anywhere}
-.bub.me{margin-left:auto;background:var(--navy);color:#fff;border-bottom-right-radius:5px}
-.bub.ai{background:#F5F1EA;color:var(--ink);border-bottom-left-radius:5px;max-width:100%}
-.bub .lb{display:block;font-size:11.5px;font-weight:700;color:var(--sub);margin-bottom:8px}
-.rk{display:flex;align-items:center;gap:10px;background:#fff;border-radius:11px;padding:10px 11px;margin-top:6px;font-size:15px;font-weight:700}
-.rk .n{flex:0 0 auto;min-width:24px;height:24px;border-radius:12px;background:var(--soft);color:var(--navy);font-size:12.5px;display:grid;place-items:center;padding:0 5px}
-.rk .nm{flex:1;min-width:0;overflow-wrap:anywhere}
-.rk .nm small{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-top:1px}
-.rk .tg{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--sub);background:var(--soft);border-radius:999px;padding:2px 8px}
-.rk.us{background:var(--green-bg);color:var(--green)} .rk.us .n{background:var(--green);color:#fff} .rk.us .tg{background:#fff;color:var(--green)}
-.rk.out{background:var(--red-bg);color:var(--red)} .rk.out .n{background:var(--red);color:#fff}
-.chance{margin-top:10px;background:var(--green-bg);color:var(--green);border-radius:11px;padding:10px 12px;font-size:14px;font-weight:600;line-height:1.5}
-.okbadge{display:inline-block;background:var(--green-bg);color:var(--green);font-weight:800;font-size:13.5px;border-radius:999px;padding:4px 11px;margin-bottom:8px}
-.nobox{background:var(--red-bg);color:var(--red);font-weight:800;font-size:15px;border-radius:11px;padding:11px 12px}
 .fold{background:#fff;border:1px solid var(--line);border-radius:16px;margin:0 0 12px;padding:0}
 .fold>summary{list-style:none;cursor:pointer;padding:14px 16px;font-size:15px;font-weight:800;color:var(--navy);display:flex;align-items:center;justify-content:space-between}
 .fold>summary::-webkit-details-marker{display:none}
 .fold>summary::after{content:'＋';color:var(--gold-d);font-weight:700}
 .fold[open]>summary::after{content:'－'}
 .fold .in{padding:0 16px 14px}
-.fold .in h3{margin:12px 0 6px}
+.fold .in h3{margin:12px 0 6px;font-size:14px;color:var(--sub);font-weight:700}
 .fix p{margin:0 0 8px;font-size:14.5px;line-height:1.55}
 .fix .k{display:inline-block;font-size:11.5px;font-weight:800;color:var(--gold-d);margin-right:6px}
-.fix .cause{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fix .cause{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .fix .case{background:var(--green-bg);color:var(--green);border-radius:10px;padding:9px 11px;font-weight:700;font-size:14px}
 .fix ul{margin:10px 0 0;padding-left:18px;font-size:13.5px;color:var(--sub);line-height:1.6}
+.summary{font-size:15px;background:var(--soft);border-radius:12px;padding:11px 13px}
+.warn{font-size:13.5px;color:var(--red);background:var(--red-bg);border-radius:10px;padding:8px 11px;margin-top:8px}
+.src{font-size:12.5px;color:var(--sub);margin:4px 0 0;padding-left:16px}
+.src li{margin:2px 0;word-break:break-word}
+.raw{white-space:pre-wrap;max-width:100%;overflow-x:hidden;font-size:13.5px;color:#3B3430;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;line-height:1.6}
+.raw strong{font-weight:800;color:var(--navy)}
+.raw a,.src a{color:var(--navy);text-decoration:underline;text-underline-offset:2px}
+.raw a{word-break:break-word}
+.wrap,.hero,.verdict,.card,.improve,.cta,.raw,.summary,.q,.src,.src li,.chip,ol.comp li,.note,.sumcard,table.mat td,.qcomp{min-width:0;overflow-wrap:anywhere;word-break:break-word}
 
-/* ---------- OX 자가 진단 퀴즈(2026-12-21) ---------- */
-.quiz{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+/* OX 자가 진단 퀴즈(2026-12-21) */
+.quiz{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
 .quiz .qh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
 .quiz .qh b{font-size:16px;font-weight:800;color:var(--navy)}
 .quiz .qh span{font-size:12px;color:var(--sub);white-space:nowrap}
@@ -176,25 +182,6 @@ footer{font-size:11.5px;color:#7F766D;padding:18px 0 calc(28px + env(safe-area-i
 .quiz .need ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.65}
 .quiz .need p{margin:0;font-size:14.5px;line-height:1.55}
 .quiz .again{display:block;margin:10px auto 0;border:0;background:none;color:var(--sub);font-size:13px;text-decoration:underline;text-underline-offset:2px}
-
-/* ---------- 여러 AI(2026-12-21): 결론 카드 배지 · AI 전환 칩 ---------- */
-.ebadges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.ebadge{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;border-radius:999px;padding:5px 11px;white-space:nowrap}
-.ebadge.y{background:var(--green-bg);color:var(--green)} .ebadge.n{background:var(--red-bg);color:var(--red)}
-.echips{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto;scrollbar-width:none}
-.echips::-webkit-scrollbar{display:none}
-.echips button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:700 13.5px var(--sans);color:var(--sub);display:inline-flex;align-items:center;gap:6px}
-.echips button i{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block}
-.echips button i.y{background:var(--green)}
-.echips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-
-/* 번트 오렌지 테마 역할별 덮어쓰기 (2026-12-31) */
-.eyebrow,.qlabel,.tagx{color:var(--brand-deep)}
-.cta{background:var(--espresso)}
-.cta .p,.cta .send{background:var(--brand);color:var(--cream)}
-.cta .slots button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--cream)}
-.cta .g{border-color:rgba(255,248,236,.35);color:var(--cream)}
-.cta .msg.bad{color:#FFC4B0}
 </style>
 </head>
 <body>
@@ -221,13 +208,17 @@ footer{font-size:11.5px;color:#7F766D;padding:18px 0 calc(28px + env(safe-area-i
   var COMPANY_PHONE='010-4915-3066';
   function telHref(p){var d=String(p||'').replace(/[^0-9]/g,'');return d.charAt(0)==='0'?'tel:+82'+d.slice(1):'tel:'+d;}
   var SHARE='';
+  var ORDER=['chatgpt','gemini','perplexity'];
+  var STATUS_LABEL={top:'우선추천',mentioned:'언급',none:'미노출'};
+  var LOOKUP_LABEL={exact:'정확',partial:'부분',none:'미인식'};
   var root=document.getElementById('root');
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function day(iso){var m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m? m[1]+'년 '+Number(m[2])+'월 '+Number(m[3])+'일':'';}
+  function dayDot(iso){var m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m? m[1]+'.'+m[2]+'.'+m[3]:'';}
   function josa(w,a,b){var c=String(w||' ').slice(-1).charCodeAt(0);return (c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b;}
   function host(u){try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return '';}}
+  function uniq(list){var out=[];(list||[]).forEach(function(x){if(x&&out.indexOf(x)<0) out.push(x);});return out;}
   // AI 원문의 마크다운 정리: **굵게** → 굵게, [라벨](긴 URL) → 짧은 라벨 링크, 맨 URL → 도메인 라벨 링크
-  // (원문 글자는 지우지 않고, 인코딩된 긴 URL 이 화면을 밀어내지 않도록 링크 주소 자리에만 둔다.)
   function trimUrl(u){return String(u||'').replace(/[)\]>,.;]+$/,'');}
   function shortUrl(u){var s=String(u||'').replace(/^https?:\/\//i,'').replace(/[?#].*$/,'');return s.length>28?s.slice(0,28)+'…':s;}
   function labelFor(label,url){
@@ -273,52 +264,163 @@ footer{font-size:11.5px;color:#7F766D;padding:18px 0 calc(28px + env(safe-area-i
     .then(render)
     .catch(function(){ fail('진단표를 찾을 수 없어요. 링크를 다시 확인해 주세요.'); });
 
-  // v5(2026-12-21): 결론 카드 → 챗GPT 대화 카드(탭 2개) → 접이식(원문·고치는 법) → 상담. 문구는 응답 값으로만.
-  function rankRows(name,q1){
-    var comps=(q1.competitors||[]).slice(0,3), rows=comps.map(function(c){return {name:c,us:false};});
-    var asTxt=q1.listed_as? '<small>답변에는 “'+esc(q1.listed_as)+'”</small>':'';
-    if(q1.mentioned){
-      var us={name:name,us:true,rank:q1.rank||0};
-      if(q1.rank && q1.rank<=rows.length+1) rows.splice(q1.rank-1,0,us); else rows.push(us);
+  // ---------------------------------------------------------------- 모델 (질문 4개 × AI별 3단계 노출 표)
+  function lookupCellOf(row){
+    if(!row) return {};
+    if(row.questions && row.questions.length){
+      for(var i=0;i<row.questions.length;i++){ var c=row.questions[i]; if(c && c.kind==='lookup') return c; }
     }
-    var html=rows.map(function(r,i){
-      if(r.us) return '<div class="rk us"><span class="n">'+(r.rank? r.rank:'✓')+'</span><span class="nm">'+(r.rank? r.rank+'위 ':'')+esc(name)+asTxt+'</span><span class="tg">우리 가게</span></div>';
-      return '<div class="rk"><span class="n">'+(i+1)+'</span><span class="nm">'+esc(r.name)+'</span><span class="tg">소개됨</span></div>';
-    }).join('');
-    if(!q1.mentioned) html+='<div class="rk out"><span class="n">✕</span><span class="nm">'+esc(name)+' · 추천에서 빠짐</span></div>';
-    return html;
+    if(row.q4 && ('recognized' in row.q4)) return row.q4;
+    if(row.q2 && ('recognized' in row.q2)) return row.q2;  // 옛 질문 2개 레코드: q2 가 상호조회
+    return {};
   }
-  function chatCard(a,row){
-    var q1=row.q1||{}, q2=row.q2||{}, name=a.name, comps=q1.competitors||[], label=row.label||'ChatGPT';
-    var chance = q1.mentioned ? '지금보다 더 자세한 정보를 붙이면 더 앞에, 더 자주 소개될 수 있어요.'
-      : comps.length ? '같은 동네 다른 곳들도 AI가 읽을 공식 정보가 아직 충분하지 않을 수 있어요. 먼저 정리해 두면 추천 앞자리를 노려 볼 수 있어요.'
-      : '지금 이 동네는 AI가 읽을 공식 정보가 많지 않아요. 먼저 정리해 두면 유리해요.';
-    var p1='<div class="bub me">'+esc((a.queries||[])[0]||'')+'</div>'+
-      '<div class="bub ai"><span class="lb">지금 '+esc(label)+' 답변</span>'+rankRows(name,q1)+'</div>'+
-      '<div class="chance">'+chance+'</div>';
-    var p2='<div class="bub me">'+esc((a.queries||[])[1]||'')+'</div><div class="bub ai"><span class="lb">지금 '+esc(label)+' 답변</span>'+
-      (q2.recognized
-        ? '<span class="okbadge">✓ AI가 '+esc(name)+josa(name,'을','를')+' 알고 있음</span>'+(q2.summary?'<div>'+esc(q2.summary)+'</div>':'')
-        : '<div class="nobox">AI가 '+esc(name)+' 정보를 찾지 못했어요</div>')+
-      (q2.errors||[]).map(function(e){return '<div class="warn">⚠ '+esc(e)+'</div>';}).join('')+'</div>';
-    return '<section class="chatcard"><div class="tabs" role="tablist">'+
-      '<button type="button" role="tab" id="tb1" aria-controls="pn1" aria-selected="true">동네 추천 물어보면</button>'+
-      '<button type="button" role="tab" id="tb2" aria-controls="pn2" aria-selected="false">우리 이름 물어보면</button></div>'+
-      '<div class="panel" id="pn1" role="tabpanel" aria-labelledby="tb1">'+p1+'</div>'+
-      '<div class="panel" id="pn2" role="tabpanel" aria-labelledby="tb2" hidden>'+p2+'</div></section>';
-  }
-  function rawFold(a,per,engines){
-    var h='';
+  function statusText(st,kind){ return kind==='lookup' ? (LOOKUP_LABEL[st]||'미인식') : (STATUS_LABEL[st]||'미노출'); }
+  function buildModel(a){
+    var per=a.per_engine||{};
+    var engines=(a.engines||[]).filter(function(k){return per[k];});
+    Object.keys(per).forEach(function(k){ if(engines.indexOf(k)<0) engines.push(k); });
+    engines=engines.slice().sort(function(x,y){var i=ORDER.indexOf(x),j=ORDER.indexOf(y);return (i<0?9:i)-(j<0?9:j);});
+    var labels={}; engines.forEach(function(k){ labels[k]=(per[k]&&per[k].label)||k; });
+    var queries=(a.queries||[]).filter(Boolean);
+    var rows=[];
+    function cellFrom(c,kind){
+      var st=(c&&c.status)||'none';
+      return {status:st,label:(c&&c.label)||statusText(st,kind),rank:Number(c&&c.rank)||0,
+        listedAs:(c&&c.listed_as)||'',recognized:(c&&('recognized' in c))?!!c.recognized:(st!=='none')};
+    }
+    if(a.matrix && a.matrix.length){
+      a.matrix.forEach(function(r){
+        if(!r||!r.cells) return;
+        var kind=r.kind==='lookup'?'lookup':'discover';
+        var row={key:r.key||'',kind:kind,question:r.question||'',cells:{},competitors:[]};
+        engines.forEach(function(k){ if(r.cells[k]) row.cells[k]=cellFrom(r.cells[k],kind); });
+        if(kind==='discover'){
+          var comps=(r.competitors||[]).slice();
+          if(!comps.length){
+            engines.forEach(function(k){
+              var src=null, qs=((per[k]||{}).questions)||[];
+              for(var i=0;i<qs.length;i++) if(qs[i] && qs[i].key===row.key) src=qs[i];
+              if(!src && per[k] && per[k][row.key]) src=per[k][row.key];
+              if(src) comps=comps.concat(src.competitors||[]);
+            });
+          }
+          row.competitors=uniq(comps.map(function(x){return String(x||'').trim();})).slice(0,4);
+        }
+        rows.push(row);
+      });
+    }else{
+      // 옛 질문 2개 레코드(방어): q1 발견형 + q2 상호조회
+      var disc={key:'q1',kind:'discover',question:queries[0]||'',cells:{},competitors:[]};
+      var look={key:'q4',kind:'lookup',question:queries[1]||'',cells:{}};
+      engines.forEach(function(k){
+        var row=per[k]||{}, q1=row.q1||{}, q2=row.q2||{};
+        if('mentioned' in q1){
+          var rk=Number(q1.rank)||0, st=!q1.mentioned?'none':((rk>0&&rk<=2)?'top':'mentioned');
+          disc.cells[k]={status:st,label:statusText(st,'discover'),rank:rk,listedAs:q1.listed_as||'',recognized:false};
+          disc.competitors=uniq(disc.competitors.concat(q1.competitors||[]));
+        }
+        if('recognized' in q2){
+          var st2=!q2.recognized?'none':((((q2.gaps||[]).length+(q2.errors||[]).length)>0)?'partial':'exact');
+          look.cells[k]={status:st2,label:statusText(st2,'lookup'),rank:0,listedAs:'',recognized:!!q2.recognized};
+        }
+      });
+      if(Object.keys(disc.cells).length) rows.push(disc);
+      if(Object.keys(look.cells).length) rows.push(look);
+    }
+    // 3단계 집계 — 서버 overall 값이 있으면 그걸 쓴다
+    var top=0,men=0,none=0,total=0;
+    rows.forEach(function(r){ if(r.kind!=='discover') return; engines.forEach(function(k){ var c=r.cells[k]; if(!c) return; total++; if(c.status==='top') top++; else if(c.status==='mentioned') men++; else none++; }); });
+    var ov=a.overall||{};
+    if(typeof ov.top_count==='number' && typeof ov.total_cells==='number' && typeof ov.none_count==='number'){
+      top=ov.top_count; men=Number(ov.mentioned_count)||0; none=ov.none_count; total=ov.total_cells;
+    }
+    // 상호조회: AI가 아는 소개 / 아직 모르는 정보(gaps)
+    var gaps=[], lookupSummary='', recognizedAny=false, lookupRow=null;
+    rows.forEach(function(r){ if(r.kind==='lookup') lookupRow=r; });
     engines.forEach(function(k){
-      var row=per[k]; if(!row) return;
-      var q1=row.q1||{}, q2=row.q2||{}, label=row.label||k;
-      var src=(q2.sources||[]).map(function(s){var h=host(s.url);return (!h||/vertexaisearch|googleusercontent/.test(h))? (s.title||h):h;}).filter(Boolean);
-      src=src.filter(function(v,i){return src.indexOf(v)===i;});
-      if(engines.length>1) h+='<h3>'+esc(label)+(k!==engines[0]?' · 동네 추천 '+(q1.mentioned?'나옴':'안 나옴')+' · 이름 '+(q2.recognized?'알고 있음':'못 찾음'):'')+'</h3>';
-      if(q1.answer) h+='<h3>“'+esc((a.queries||[])[0]||'')+'”</h3><div class="raw">'+fmtRaw(q1.answer)+'</div>';
-      if(q2.answer) h+='<h3>“'+esc((a.queries||[])[1]||'')+'”</h3><div class="raw">'+fmtRaw(q2.answer)+'</div>';
-      if(src.length) h+='<h3>AI가 참고한 곳</h3><ul class="src">'+src.slice(0,5).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
-      if((q2.gaps||[]).length) h+='<h3>AI가 모르는 정보</h3><div class="chips">'+q2.gaps.map(function(g){return '<span class="chip">'+esc(g)+'</span>';}).join('')+'</div>';
+      var c=lookupCellOf(per[k]), rec=!!c.recognized;
+      if(lookupRow && lookupRow.cells[k]) rec=!!lookupRow.cells[k].recognized;
+      if(rec) recognizedAny=true;
+      (c.gaps||[]).concat(c.errors||[]).forEach(function(g){ if(g && gaps.indexOf(g)<0) gaps.push(g); });
+      if(!lookupSummary && rec && c.summary) lookupSummary=c.summary;
+    });
+    if(typeof ov.recognized_any==='boolean') recognizedAny=ov.recognized_any;
+    if(!gaps.length && Array.isArray(ov.gaps)) gaps=uniq(ov.gaps).slice(0,6);
+    var competitors=[];
+    rows.forEach(function(r){ if(r.kind==='discover') r.competitors.forEach(function(c){ if(competitors.indexOf(c)<0) competitors.push(c); }); });
+    if(!competitors.length && Array.isArray(ov.competitors)) competitors=uniq(ov.competitors).slice(0,8);
+    return {name:a.name||'', neighborhood:a.neighborhood||'', category:a.category||'', date:a.measured_at||'',
+      engines:engines, labels:labels, queries:queries, rows:rows, topCount:top, mentionedCount:men, noneCount:none, totalCells:total,
+      hit:top+men, recognizedAny:recognizedAny, officialMissing:('official_missing' in ov)?!!ov.official_missing:((top+men)>0 && !recognizedAny),
+      gaps:gaps.slice(0,6), lookupSummary:lookupSummary, competitors:competitors, improve:a.improve_points||[]};
+  }
+
+  // ---------------------------------------------------------------- 그리기(표·칩)
+  function headline(m){
+    var nm=m.name;
+    if(m.totalCells && m.hit<=0) return 'AI 추천 '+m.totalCells+'칸 어디에도 '+nm+josa(nm,'이','가')+' 아직 없어요.';
+    if(m.totalCells && m.hit>=m.totalCells) return 'AI 추천 '+m.totalCells+'칸 모두에서 '+nm+josa(nm,'이','가')+' 나와요.';
+    return 'AI 추천 '+m.totalCells+'칸 중 '+m.hit+'칸에서 '+nm+josa(nm,'이','가')+' 나와요.';
+  }
+  function matrixHtml(m){
+    if(!m.rows.length || !m.engines.length) return '';
+    var h='<div class="sech">질문 × AI 결과<small>'+esc(m.engines.map(function(k){return m.labels[k];}).join(' · '))+'</small></div>';
+    h+='<table class="mat"><thead><tr><th>질문</th>';
+    m.engines.forEach(function(k){ h+='<th>'+esc(m.labels[k])+'</th>'; });
+    h+='</tr></thead><tbody>';
+    m.rows.forEach(function(r,i){
+      var isLookup=r.kind==='lookup';
+      h+='<tr class="'+(isLookup?'lookup':'disc')+'"><td class="qcell"><span class="qn">'+(i+1)+'</span>'+esc(r.question)+'</td>';
+      m.engines.forEach(function(k){
+        var c=r.cells[k]||{status:'none',label:statusText('none',r.kind)};
+        h+='<td><span class="bdg '+esc(c.status)+'">'+esc(c.label||statusText(c.status,r.kind))+'</span>';
+        if(!isLookup && c.rank>0 && (c.status==='top'||c.status==='mentioned')) h+='<span class="rk">'+c.rank+'위</span>';
+        h+='</td>';
+      });
+      h+='</tr>';
+    });
+    h+='</tbody></table>';
+    h+='<p class="legend"><b>우선추천</b> 추천 1~2위(먼저·적극 추천) · <b>언급</b> 3위 이하·보조 언급 · <b>미노출</b> 답변에 없음<br>상호조회(4번): <b>정확</b> · <b>부분</b> · <b>미인식</b></p>';
+    return '<section class="card">'+h+'</section>';
+  }
+  function competitorsHtml(m){
+    var rows=m.rows.filter(function(r){return r.kind==='discover' && r.competitors && r.competitors.length;});
+    if(!rows.length) return '';
+    var h='<div class="sech">질문별로 대신 추천된 곳</div>';
+    rows.forEach(function(r){
+      var idx=1; m.rows.forEach(function(x,j){ if(x.key===r.key) idx=j+1; });
+      h+='<div class="qcomp"><span class="qk">Q'+idx+'</span><div style="flex:1;min-width:0"><span class="qtext">'+esc(r.question)+'</span>'+
+        '<div class="chips">'+r.competitors.map(function(c){return '<span class="chip comp">'+esc(c)+'</span>';}).join('')+'</div></div></div>';
+    });
+    return '<section class="card">'+h+'</section>';
+  }
+  function lookupHtml(m){
+    if(!m.gaps.length && !m.lookupSummary) return '';
+    var h='<div class="sech">상호로 물으면 AI가 아는 것</div><div class="lookupbox" style="border-top:0;padding-top:0">';
+    if(m.lookupSummary) h+='<div class="intro">AI 소개 “'+esc(m.lookupSummary)+'”</div>';
+    if(m.gaps.length) h+='<div class="lk">아직 모르는 정보</div><div class="chips">'+m.gaps.map(function(g){return '<span class="chip gap">'+esc(g)+'</span>';}).join('')+'</div>';
+    h+='</div>';
+    return '<section class="card">'+h+'</section>';
+  }
+  function rawFold(a, m){
+    var per=a.per_engine||{}, h='';
+    m.engines.forEach(function(k){
+      var row=per[k]||{}, cells=[];
+      if(Array.isArray(row.questions) && row.questions.length) cells=row.questions.slice();
+      else { ['q1','q2','q3','q4'].forEach(function(slot){ if(row[slot] && (('answer' in row[slot])||('text' in row[slot]))) cells.push(row[slot]); }); }
+      if(!cells.length) return;
+      var look=lookupCellOf(row), lookTxt = look.recognized ? '상호 조회 알고 있음' : '상호 조회 못 찾음';
+      h+='<h3>'+esc(m.labels[k]||k)+'</h3>';
+      var srcs=[];
+      cells.forEach(function(c,i){
+        var q=c.question||c.display_question||m.queries[i]||m.queries[m.queries.length-1]||'';
+        var ans=c.answer||c.text||'';
+        if(ans) h+='<h3>“'+esc(q)+'”</h3><div class="raw">'+fmtRaw(ans)+'</div>';
+        (c.sources||[]).forEach(function(s){ srcs.push(s); });
+      });
+      var hosts=uniq(srcs.map(function(s){var hh=host(s&&s.url);return (!hh||/vertexaisearch|googleusercontent/.test(hh))? ((s&&s.title)||hh):hh;}).filter(Boolean)).slice(0,6);
+      if(hosts.length) h+='<h3>AI가 참고한 곳</h3><ul class="src">'+hosts.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';
+      h+='<h3>'+esc(lookTxt)+'</h3>';
     });
     return h? '<details class="fold"><summary>AI 답변 원문 보기</summary><div class="in">'+h+'</div></details>':'';
   }
@@ -332,35 +434,6 @@ footer{font-size:11.5px;color:#7F766D;padding:18px 0 calc(28px + env(safe-area-i
       '<p class="case">세상을 바꾸는 음악학원 · 세팅 후 매일 AI 노출 측정 중</p>'+
       (pts.length>1?'<ul>'+pts.slice(1).map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>':'')+
       '</div></details>';
-  }
-  var TAB=1;
-  function wireTabs(){
-    var t1=document.getElementById('tb1'), t2=document.getElementById('tb2');
-    if(!t1) return;
-    function pick(n){
-      TAB=n;
-      [[t1,'pn1'],[t2,'pn2']].forEach(function(x,i){ var on=(i+1)===n; x[0].setAttribute('aria-selected',on?'true':'false'); document.getElementById(x[1]).hidden=!on; });
-    }
-    t1.onclick=function(){pick(1);}; t2.onclick=function(){pick(2);};
-    pick(TAB);
-  }
-  // AI 전환 칩: 응답에 들어온 엔진만(ChatGPT·Gemini·Perplexity 순서). 하나뿐이면 칩 없이.
-  var ORDER=['chatgpt','gemini','perplexity'];
-  function orderedEngines(a){
-    var per=a.per_engine||{}, list=(a.engines||[]).filter(function(k){return per[k];});
-    Object.keys(per).forEach(function(k){ if(list.indexOf(k)<0) list.push(k); });
-    return list.sort(function(x,y){ var i=ORDER.indexOf(x), j=ORDER.indexOf(y); return (i<0?9:i)-(j<0?9:j); });
-  }
-  function renderChat(a,key){
-    var per=a.per_engine||{}, list=orderedEngines(a), box=document.getElementById('chatWrap');
-    if(!box||!per[key]) return;
-    var chips=list.length>1? '<div class="echips" role="group" aria-label="AI 고르기">'+list.map(function(k){
-      var r=per[k], on=k===key;
-      return '<button type="button" data-eng="'+esc(k)+'" aria-pressed="'+(on?'true':'false')+'"><i class="'+(r.q1&&r.q1.mentioned?'y':'')+'"></i>'+esc(r.label||k)+'</button>';
-    }).join('')+'</div>':'';
-    box.innerHTML=chips+chatCard(a,per[key]);
-    [].forEach.call(box.querySelectorAll('.echips button'),function(b){ b.onclick=function(){ renderChat(a,b.dataset.eng); }; });
-    wireTabs();
   }
 
   // OX 자가 진단 퀴즈(2026-12-21) — API 데이터와 상관없이 동작, 상담 폼 바로 위
@@ -429,54 +502,36 @@ footer{font-size:11.5px;color:#7F766D;padding:18px 0 calc(28px + env(safe-area-i
 
   function render(a){
     document.title=a.name+' AI 검색 진단표 | 에오메이트';
-    var per=a.per_engine||{}, engines=orderedEngines(a);
-    var labels=engines.map(function(k){return (per[k]&&per[k].label)||k;});
-    var key=per.chatgpt?'chatgpt':engines[0];
-    var chat=per[key]||{}, q1=chat.q1||{}, q2=chat.q2||{};
-    var comps=q1.competitors||[];
-    var title, sub;
-    var seenN=engines.filter(function(k){return per[k].q1&&per[k].q1.mentioned;}).length;
-    if(engines.length>1){
-      // AI 여러 곳을 잰 경우: 몇 곳에 나왔는지로 말한다(한 곳뿐이면 아래 예전 문구 그대로)
-      var allComps=[]; engines.forEach(function(k){ ((per[k].q1||{}).competitors||[]).forEach(function(c){ if(allComps.indexOf(c)<0) allComps.push(c); }); });
-      if(seenN===0){
-        title='AI '+engines.length+'곳 모두 우리 가게를 아직 못 읽고 있어요';
-        sub=allComps.length? '대신 '+esc(allComps.slice(0,2).join('·'))+josa(allComps[Math.min(1,allComps.length-1)],'이','가')+' 먼저 소개되고 있어요.'
-          : '같은 질문을 하는 손님에게 다른 곳이 먼저 보이고 있어요.';
-      }else if(seenN<engines.length){
-        title='AI '+engines.length+'곳 중 '+seenN+'곳만 우리 가게를 소개해요';
-        sub='나머지 AI에서는 같은 질문에 다른 곳이 먼저 보이고 있어요.';
-      }else{
-        title='AI '+engines.length+'곳 모두 우리 가게를 소개해요';
-        sub='지금 정보보다 내용이 더 채워지면 더 앞에 소개될 수 있어요.';
-      }
-    }else if(!q1.mentioned){
-      title='챗GPT가 우리 가게를 아직 못 읽고 있어요';
-      sub=comps.length? '대신 '+esc(comps.slice(0,2).join('·'))+josa(comps[Math.min(1,comps.length-1)],'이','가')+' 먼저 소개되고 있어요.'
-        : '같은 질문을 하는 손님에게 다른 곳이 먼저 보이고 있어요.';
-    }else if(!q2.recognized){
-      // 추천엔 나왔지만 이름으로 물으면 공식 정보를 못 찾음 — '알고 있다'고 하지 않는다
-      title='추천엔 나오지만, 챗GPT가 우리 가게를 정확히는 몰라요';
-      sub='이름으로 물으면 공식 정보를 찾지 못해 다른 곳과 헷갈릴 수 있어요.';
-    }else{
-      title='챗GPT가 우리 가게를 알고 있어요';
-      sub='지금 정보보다 내용이 더 채워지면 더 앞에 소개될 수 있어요.';
-    }
-    var html='<section class="concl '+((engines.length>1? seenN>0 : q1.mentioned)?'yes':'no')+'">'+
-      '<div class="m">'+esc([a.neighborhood,a.category].filter(Boolean).join(' · '))+'</div>'+
-      '<h1>'+title+'</h1><p>'+sub+'</p>'+
-      (engines.length>1? '<div class="ebadges">'+engines.map(function(k){ var y=per[k].q1&&per[k].q1.mentioned;
-        return '<span class="ebadge '+(y?'y':'n')+'">'+esc(per[k].label||k)+' '+(y?'소개됨':'빠짐')+'</span>'; }).join('')+'</div>':'')+
+    var m=buildModel(a);
+    var dateTxt=day(a.measured_at||'');
+    var html='<section class="hero">'+
+      '<div class="eyebrow">무료 AI 진단표'+(dateTxt?' · '+esc(dateTxt)+' 측정':'')+'</div>'+
+      '<h1>'+esc(m.name)+' AI 검색 진단</h1>'+
+      '<div class="meta">'+esc([m.neighborhood,m.category].filter(Boolean).join(' · '))+
+        (m.engines.length?' · AI '+m.engines.length+'곳('+esc(m.engines.map(function(k){return m.labels[k];}).join('·'))+')':'')+'</div>'+
       '</section>';
-    if(per[key]) html+='<div id="chatWrap"></div>';
-    html+=rawFold(a,per,[key].concat(engines.filter(function(k){return k!==key;})));
+    if(m.rows.length){
+      html+='<section class="sumcard" aria-label="AI 추천 결과 요약">'+
+        '<div class="top">발견형 질문 3개 × AI '+m.engines.length+'곳 = 총 '+m.totalCells+'칸</div>'+
+        '<div class="sumstats">'+
+          '<div class="s"><b>'+m.topCount+'</b><span>우선추천</span></div>'+
+          '<div class="s"><b>'+m.mentionedCount+'</b><span>언급</span></div>'+
+          '<div class="s"><b>'+m.noneCount+'</b><span>미노출</span></div>'+
+        '</div>'+
+        '<p class="line">'+esc(headline(m))+'</p>'+
+      '</section>';
+    }
+    html+=matrixHtml(m);
+    html+=competitorsHtml(m);
+    html+=lookupHtml(m);
     html+=fixFold(a);
+    html+=rawFold(a,m);
     html+=quizHtml();
     html+=ctaHtml(a)+
-      '<p class="note">이 진단표는 '+esc(day(a.measured_at))+'에 '+esc(labels.join('·'))+'(웹 검색)에 위 두 질문을 직접 물어본 결과를 그대로 정리했어요. '+
-      'AI 답변은 묻는 시간·사람에 따라 조금씩 달라질 수 있어요.</p>';
+      '<p class="note">이 진단표는 '+esc(dateTxt||'측정일')+'에 '+esc(m.engines.map(function(k){return m.labels[k];}).join('·')||'AI')+
+      '(웹 검색)에 질문 '+esc(String(m.queries.length||4))+'개를 직접 물어본 결과를 그대로 정리했어요. '+
+      '같은 질문에도 AI 답은 매번 달라질 수 있으며, 측정 시점 기준 결과입니다.</p>';
     root.innerHTML=html;
-    renderChat(a,key);
     renderQuiz();
     wireForm(a);
   }

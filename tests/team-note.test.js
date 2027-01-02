@@ -127,9 +127,26 @@ test('동네(지역+메모) 합치기: 서버 crm_audit.neighborhood_from() 과 
   for (const [region, note, want] of cases) assert.equal(N.neighborhoodFrom(region, note), want, JSON.stringify([region, note]));
 });
 
+test('동네(지역+메모+주소) 세부 상권: 주소의 동·메모의 랜드마크(대청호) — 서버 crm_audit.neighborhood_from(region, note, address) 과 같은 결과', () => {
+  const cases = [
+    ['대전 동구', '대청호 뷰 브런치 카페', '', '대전 동구 대청호'],
+    ['대전 동구', '', '대청호수로 100', '대전 동구 대청호'],
+    ['대전 동구', '리뷰 2,000개 대형 카페', '대전 동구 신촌동 123-4', '대전 동구 신촌동'],
+    ['대전 동구', '(신촌동) 대청호 근처', '대전 동구 회남로275번길 227', '대전 동구 신촌동'],
+    ['대전 동구', '리뷰 2,099개 대형 카페', '대전 동구 회남로275번길 227', '대전 동구'],   // 동도 랜드마크도 없으면 시·구만
+    ['대전광역시 동구 천동', '대청호 뷰', '대전 동구 신촌동 1', '대전 천동'],           // 지역의 동이 가장 구체적
+    ['', '', '대전 동구 신촌동 1', '신촌동'],
+    ['', '대청호 근처', '', '대청호'],
+  ];
+  for (const [region, note, address, want] of cases) {
+    assert.equal(N.neighborhoodFrom(region, note, address), want, JSON.stringify([region, note, address]));
+  }
+  assert.equal(N.landmarkFrom('대청호 근처'), '대청호');
+});
+
 test('/team 화면은 동네 추출을 team/note.js 에 맡긴다 (인라인 정규식 제거)', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'team/index.html'), 'utf8');
   assert.ok(html.includes('return TN.dongFromNote(note);'));
-  assert.ok(html.includes('return TN.neighborhoodFrom(region,note);'));
+  assert.ok(html.includes('return TN.neighborhoodFrom(region,note,address);'));
   assert.ok(!html.includes('(?:^|[^가-힣])([가-힣]{1,6}(?:동|읍|면))'), '옛 인라인 정규식이 남아 있으면 안 된다');
 });

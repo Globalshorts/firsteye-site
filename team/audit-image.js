@@ -1,19 +1,25 @@
-// /team AI 무료 진단표 — 친근한 카톡 멘트 + 진단표 이미지(Canvas PNG) 저장(2027-01-03) — 화면(team/index.html)과 테스트가 같이 쓴다.
-// - buildFriendlyKakaoCopy(a): 서버 crm_audit 이 내려준 a(team_view)로 '3초 만에 읽히는' 카톡 멘트를 조립한다(서버 변경 없음).
-// - renderAuditCard(a): 순수 Canvas 2D 로 1000px 폭 모바일 세로 PNG 카드(번트 오렌지 #C84323 · 아이보리 #F7F3EA · 먹색 #1C1917 · Pretendard)를 그린다.
+// /team AI 무료 진단표 v2(2027-01-03) — 업종별 4질문 × AI 3곳 매트릭스(우선추천·언급·미노출) · 친근한 카톡 멘트 · Canvas PNG 저장.
+// - questionSet(name, neighborhood, category): 서버 crm_audit.question_set() 과 같은 규칙의 4질문 미리보기(발견형 3 + 상호조회 1).
+// - buildCardModel(a): 서버 team_view/public 응답(새 matrix 스키마, 옛 질문 2개 레코드도 방어) → 화면·카톡·이미지가 함께 쓰는 모델.
+// - buildFriendlyKakaoCopy(a): 서버 crm_audit.kakao_copy() 와 같은 문장의 친근한 카톡 멘트(3~5줄).
+// - renderAuditCard(a): 순수 Canvas 2D, 1000px 폭 모바일 세로 PNG(번트 오렌지 #C84323 · 아이보리 #F7F3EA · 먹색 #1C1917 · Pretendard).
+//   질문 4개 × AI 3곳 표(우선추천=채운 번트 오렌지 / 언급=연한 피치 / 미노출=연한 스톤), 상단 요약(우선추천·언급·미노출),
+//   질문별 대신 추천된 곳 칩, 상호조회에서 AI가 아직 모르는 정보(gaps) 칩. 연락처·메모·주소 등 개인 정보는 쓰지 않는다.
 // - saveAuditImage(a, toast): toBlob → 공유 시트(navigator.canShare) 우선 → 다운로드 → iOS/실패 시 <img> 미리보기('길게 눌러 사진에 저장').
-// 담는 것: 상호·동네·업종·측정일·질문·AI별 노출 여부·대신 추천된 곳·AI가 모르는 정보·한 줄 요약. 연락처·메모·주소 같은 개인 정보는 쓰지 않는다.
 (function (root) {
   'use strict';
 
   var FONT = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
   var W = 1000;
   var COL = {
-    bg: '#F7F3EA', card: '#FFFFFF', ink: '#1C1917', navy: '#2B1812', sub: '#63574F', muted: '#8A7A6E',
+    bg: '#F7F3EA', card: '#FFFFFF', ink: '#1C1917', navy: '#2B1812', sub: '#63574F', muted: '#8A7A6E', light: '#A8A29E',
     brand: '#C84323', brandDeep: '#A9351A', brandSoft: '#FFF9F0', brandLine: '#E3B49E',
-    line: '#E9E2D6', chip: '#FAF6EE', green: '#2B6A4C', red: '#9A3B34', redBg: '#FCEBEA', compBg: '#FBEDE4'
+    line: '#E9E2D6', chip: '#FAF6EE', rowSoft: '#FBF8F3', green: '#2B6A4C', greenBg: '#E7F4ED', red: '#9A3B34', redBg: '#FCEBEA',
+    peach: '#FBE9E3', peachInk: '#9A3412', stone: '#F1EFEA', stoneInk: '#78716C', compBg: '#FBEDE4'
   };
   var ENGINE_DEFAULT = { chatgpt: 'ChatGPT', gemini: 'Gemini', perplexity: 'Perplexity' };
+  var STATUS_LABEL = { top: '우선추천', mentioned: '언급', none: '미노출' };
+  var LOOKUP_LABEL = { exact: '정확', partial: '부분', none: '미인식' };
 
   function font(weight, size) { return weight + ' ' + size + 'px ' + FONT; }
   function textOr(v) { return v == null ? '' : String(v).trim(); }
@@ -27,7 +33,7 @@
   function josa(word, withBatchim, withoutBatchim) {
     var s = textOr(word);
     // 끝에 닫는 괄호·따옴표가 붙으면 그 안의 마지막 글자로 받침을 본다: 'LYD(주)' → '주' → 가
-    s = s.replace(/[\s)\]}’”"'」』】]+$/, '');
+    s = s.replace(/[\s)\]}"'”’」』】]+$/, '');
     if (!s) return withoutBatchim;
     var ch = s.charAt(s.length - 1);
     var code = ch.charCodeAt(0);
@@ -42,30 +48,188 @@
     return m ? (m[1] + '.' + m[2] + '.' + m[3]) : '';
   }
 
-  // a(team_view 응답) → 화면·카톡·이미지가 함께 쓰는 깔끔한 모델. 없는 항목은 빈 값으로 두고 지어내지 않는다.
+  // ---------------------------------------------------------------- 업종별 4질문(서버 crm_audit.question_set 미러)
+  var SINGLE_RULES = [
+    [/수학/, '수학학원'], [/영어회화/, '영어회화학원'], [/영어/, '영어학원'], [/국어/, '국어학원'], [/과학/, '과학학원'],
+    [/피아노|드럼|기타|바이올린|첼로|보컬|작곡|음악/, '음악학원'], [/미술|드로잉/, '미술학원'],
+    [/코딩|프로그래밍|컴퓨터|IT/i, '코딩학원'], [/조리|요리|제과|제빵|바리스타/, '요리학원'], [/디자인/, '디자인학원'], [/전기/, '전기학원'],
+    [/태권도|무술|유도|검도/, '태권도'], [/헬스|피트니스/, '헬스장'], [/필라테스/, '필라테스'], [/요가/, '요가원'], [/PT|퍼스널트레이닝/i, 'PT'],
+    [/피부과/, '피부과'], [/성형외과/, '성형외과'], [/정형외과/, '정형외과'], [/소아과/, '소아과'], [/안과/, '안과'], [/한의원/, '한의원'], [/치과/, '치과'],
+    [/인테리어|리모델링/, '인테리어'], [/미용실|헤어/, '미용실'], [/네일/, '네일'], [/카페/, '카페'], [/베이커리|빵집/, '베이커리'], [/공방/, '공방'], [/키즈카페/, '키즈카페'],
+    [/보습/, '보습학원'], [/입시/, '입시학원'], [/직업훈련/, '직업훈련학원'], [/어학/, '어학원'], [/종합/, '종합학원'], [/전문/, '전문학원']
+  ];
+  var GENERIC_BASE = /(입시|보습|직업훈련|어학원|성인|종합|전문)/;
+  function singleKeyword(tokens, suffix) {
+    var cands = [];
+    (tokens || []).forEach(function (raw) {
+      var tok = String(raw || '').replace(/\s+/g, ' ').trim();
+      if (!tok) return;
+      var core = tok.replace(/\s*(학원|교습소|의원|센터|업체|전문점)$/, '').trim() || tok;
+      if (cands.indexOf(core) < 0) cands.push(core);
+    });
+    if (!cands.length) return '';
+    for (var r = 0; r < SINGLE_RULES.length; r++) {
+      for (var c = 0; c < cands.length; c++) if (SINGLE_RULES[r][0].test(cands[c])) return SINGLE_RULES[r][1];
+    }
+    var first = cands[0];
+    if (/(학원|교습소|의원|과|원|장|점|실|업체)$/.test(first)) return first;
+    return first + (suffix || '학원');
+  }
+  function naturalCategory(cat) {
+    var t = String(cat || '').trim();
+    if (!t) return '';
+    var m = t.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+    if (m) {
+      var base = m[1].trim(), inner = m[2].trim();
+      var baseTokens = base.split(/[·,\/]/).map(function (s) { return s.trim(); }).filter(Boolean);
+      var tokens = inner.split(/[·,\/]/).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (tokens.length && (baseTokens.length > 1 || GENERIC_BASE.test(base))) {
+        var single = singleKeyword(tokens, '학원');
+        if (single) return single;
+      }
+      return base || t;
+    }
+    var parts = t.split(/[·,\/]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (parts.length > 1) {
+      var one = singleKeyword(parts, '학원');
+      if (one) return one;
+    }
+    if (/과\s*의원$/.test(t)) return t.replace(/\s*의원$/, '').trim();
+    return t;
+  }
+  var SECTOR_RULES = [
+    ['beauty', /미용실|헤어|네일|뷰티|피부관리|에스테틱|왁싱|속눈썹|반영구|메이크업|바버샵|이발/],
+    ['fitness', /필라테스|요가|퍼스널트레이닝|(^|[^A-Za-z])PT([^A-Za-z]|$)|헬스|피트니스|크로스핏|복싱|주짓수|수영|클라이밍/i],
+    ['stay', /펜션|숙소|풀빌라|호텔|모텔|게스트하우스|리조트|민박|글램핑|캠핑장/],
+    ['cafe', /브런치|베이커리|빵집|디저트|(^|[^키즈])카페/],
+    ['food', /식당|맛집|음식점|한식|중식|일식|양식|분식|고기|구이|치킨|횟집|초밥|국밥|호프|주점|술집|포차|레스토랑|뷔페|샤브|떡볶이|돈까스|피자|버거/],
+    ['academy', /학원|교습소|공부방|과외/]
+  ];
+  function questionProfile(category) {
+    var cat = naturalCategory(category) || textOr(category);
+    for (var i = 0; i < SECTOR_RULES.length; i++) {
+      var sector = SECTOR_RULES[i][0];
+      if (!SECTOR_RULES[i][1].test(cat)) continue;
+      if (sector === 'academy') {
+        var subject = cat.replace(/(학원|교습소|공부방|과외)$/, '').trim() || '입시';
+        return { sector: sector, detail: subject };
+      }
+      if (sector === 'beauty') {
+        var bd = '미용실';
+        if (cat.indexOf('네일') >= 0) bd = '네일';
+        else if (/헤어|미용|바버|이발/.test(cat)) bd = '미용실';
+        else if (/피부|에스테틱/.test(cat)) bd = '피부관리';
+        else bd = cat || '미용실';
+        return { sector: sector, detail: bd };
+      }
+      if (sector === 'fitness') {
+        var fd = '헬스장';
+        if (cat.indexOf('필라테스') >= 0) fd = '필라테스';
+        else if (cat.indexOf('요가') >= 0) fd = '요가원';
+        else if (/(^|[^A-Za-z])PT([^A-Za-z]|$)|퍼스널트레이닝/i.test(cat)) fd = 'PT';
+        else if (/헬스|피트니스/.test(cat)) fd = '헬스장';
+        else fd = cat || '헬스장';
+        return { sector: sector, detail: fd };
+      }
+      if (sector === 'stay') {
+        var sm = cat.match(/펜션|숙소|풀빌라|호텔|모텔|게스트하우스|리조트|민박|글램핑|캠핑장/);
+        return { sector: sector, detail: sm ? sm[0] : (cat || '숙소') };
+      }
+      return { sector: sector, detail: cat };
+    }
+    return { sector: 'general', detail: cat || '업체' };
+  }
+  // 서버 crm_audit.question_set() 과 같은 4질문 — 실제 손님이 AI에 치는 자연스러운 문장.
+  function questionSet(name, neighborhood, category) {
+    name = textOr(name) || '상호';
+    var nb = textOr(neighborhood) || '동네';
+    var prof = questionProfile(category);
+    var d = prof.detail, s = prof.sector;
+    if (s === 'cafe') {
+      return [nb + ' 카페 추천해줘', nb + ' 브런치 주차 좋은 카페 추천해줘',
+        nb + ' 분위기 좋은 데이트 카페 추천해줘', name + ' 영업시간 주차 어떤 곳이야?'];
+    }
+    if (s === 'food') {
+      return [nb + ' 맛집 추천해줘', nb + ' 가족외식 모임 식당 추천해줘',
+        nb + ' 대표메뉴 유명한 곳 추천해줘', name + ' 메뉴 영업시간 어떤 곳이야?'];
+    }
+    if (s === 'beauty') {
+      return [nb + ' ' + d + ' 추천해줘', nb + ' 잘하는 ' + d + ' 예약 쉬운 곳 추천해줘',
+        nb + ' 첫방문 가격 후기 좋은 ' + d, name + ' 가격 예약 어떤 곳이야?'];
+    }
+    if (s === 'fitness') {
+      return [nb + ' ' + d + ' 추천해줘', nb + ' 초보 1:1 체형교정 ' + d + ' 추천해줘',
+        nb + ' 수강료 주차 편한 ' + d, name + ' 수강료 운영시간 어떤 곳이야?'];
+    }
+    if (s === 'academy') {
+      return [nb + ' ' + d + '학원 추천해줘', nb + ' 초등 중등 ' + d + '학원 추천해줘',
+        nb + ' 소수정예 상담 좋은 ' + d + '학원', name + ' 원비 시간 어떤 곳이야?'];
+    }
+    if (s === 'stay') {
+      var first = (d === '숙소' || d === '펜션') ? (nb + ' ' + d + ' 숙소 추천해줘') : (nb + ' ' + d + ' 추천해줘');
+      return [first, nb + ' 가족 커플 ' + d + ' 추천해줘', nb + ' 주차 뷰 좋은 ' + d, name + ' 가격 체크인 어떤 곳이야?'];
+    }
+    return [nb + ' ' + d + ' 추천해줘', nb + ' 잘하는 ' + d + ' 추천해줘',
+      nb + ' 후기 좋은 ' + d + ' 어디야?', name + ' 어떤 곳이야?'];
+  }
+
+  // ---------------------------------------------------------------- 모델 만들기
+  function badgeStyle(status, kind) {
+    if (status === 'top') return { bg: COL.brand, fg: '#FFFFFF' };
+    if (status === 'mentioned') return { bg: COL.peach, fg: COL.peachInk };
+    if (status === 'partial') return { bg: COL.peach, fg: COL.peachInk };
+    if (status === 'exact') return { bg: COL.greenBg, fg: COL.green };
+    return { bg: COL.stone, fg: COL.stoneInk };  // none: 미노출 / 미인식
+  }
+  function statusLabel(status, kind) {
+    if (kind === 'lookup') return LOOKUP_LABEL[status] || LOOKUP_LABEL.none;
+    return STATUS_LABEL[status] || STATUS_LABEL.none;
+  }
+  function lookupOfEngine(row) {
+    if (!row) return {};
+    if (Array.isArray(row.questions)) {
+      for (var i = 0; i < row.questions.length; i++) if (row.questions[i] && row.questions[i].kind === 'lookup') return row.questions[i];
+    }
+    if (row.q4 && ('recognized' in row.q4)) return row.q4;
+    if (row.q2 && ('recognized' in row.q2)) return row.q2;   // 옛 2질문 레코드: q2 가 상호조회
+    return {};
+  }
+  function legacyMatrix(per, engines, queries) {
+    var disc = { key: 'q1', kind: 'discover', question: queries[0] || '', cells: {}, competitors: [] };
+    var look = { key: 'q4', kind: 'lookup', question: queries[1] || '', cells: {} };
+    engines.forEach(function (k) {
+      var row = per[k] || {};
+      var q1 = row.q1 || {};
+      if ('mentioned' in q1) {
+        var rank = Number(q1.rank) || 0;
+        var st = !q1.mentioned ? 'none' : ((rank > 0 && rank <= 2) ? 'top' : 'mentioned');
+        disc.cells[k] = { status: st, label: STATUS_LABEL[st], rank: rank || null, listed_as: q1.listed_as || '' };
+        (q1.competitors || []).forEach(function (c) { if (c && disc.competitors.indexOf(c) < 0) disc.competitors.push(c); });
+      }
+      var q2 = row.q2 || {};
+      if ('recognized' in q2) {
+        var st2 = !q2.recognized ? 'none' : (((q2.gaps && q2.gaps.length) || (q2.errors && q2.errors.length)) ? 'partial' : 'exact');
+        look.cells[k] = { status: st2, label: LOOKUP_LABEL[st2], info_status: st2, recognized: !!q2.recognized };
+      }
+    });
+    var rows = [];
+    if (Object.keys(disc.cells).length) rows.push(disc);
+    if (Object.keys(look.cells).length) rows.push(look);
+    return rows;
+  }
+
+  // a(team_view/public 응답) → 화면·카톡·이미지가 함께 쓰는 깔끔한 모델. 없는 항목은 빈 값으로 두고 지어내지 않는다.
   function buildCardModel(a) {
     a = a || {};
     var sm = a.summary || {};
-    var per = sm.per_engine || {};
-    var order = (sm.engines && sm.engines.length) ? sm.engines.slice() : Object.keys(per);
+    var per = sm.per_engine || a.per_engine || {};
+    var order = (sm.engines && sm.engines.length) ? sm.engines.slice() : ((a.engines && a.engines.length) ? a.engines.slice() : Object.keys(per));
     var engines = [];
     for (var i = 0; i < order.length; i++) {
       var key = order[i], row = per[key];
-      if (!row) continue;
-      var q1 = row.q1 || {}, q2 = row.q2 || {};
-      engines.push({
-        key: key,
-        label: textOr(row.label) || ENGINE_DEFAULT[key] || key,
-        mentioned: !!q1.mentioned,
-        rank: Number(q1.rank) || 0,
-        listedAs: textOr(q1.listed_as),
-        competitors: (q1.competitors || []).map(textOr).filter(Boolean),
-        recognized: !!q2.recognized,
-        summary: textOr(q2.summary),
-        gaps: (q2.gaps || []).map(textOr).filter(Boolean)
-      });
+      if (!row && !(a.matrix || sm.matrix)) continue;
+      engines.push({ key: key, label: textOr((row || {}).label) || ENGINE_DEFAULT[key] || key });
     }
-    var ov = sm.overall || {};
     var name = textOr(a.name);
     var hood = textOr(a.neighborhood);
     var category = textOr(a.category);
@@ -74,33 +238,111 @@
       if (hood && category) queries.push(hood + ' ' + category + ' 추천해줘');
       if (name) queries.push(name + ' 어떤 곳이야?');
     }
-    var mentionedCount = (typeof ov.mentioned_count === 'number') ? ov.mentioned_count : engines.filter(function (e) { return e.mentioned; }).length;
-    var engineCount = (typeof ov.engine_count === 'number') ? ov.engine_count : engines.length;
-    if (!engineCount) engineCount = engines.length;
-    var anyMentioned = (typeof ov.mentioned_any === 'boolean') ? ov.mentioned_any : mentionedCount > 0;
-    var recognizedAny = (typeof ov.recognized_any === 'boolean') ? ov.recognized_any : engines.some(function (e) { return e.recognized; });
+    var rawMatrix = (a.matrix && a.matrix.length) ? a.matrix : ((sm.matrix && sm.matrix.length) ? sm.matrix : null);
+    if (!rawMatrix) rawMatrix = legacyMatrix(per, order, queries);
+    var rows = [];
+    var perQuestion = [];
+    var competitors = [];
+    rawMatrix.forEach(function (r) {
+      if (!r || !r.cells) return;
+      var row = { key: textOr(r.key) || ('q' + (rows.length + 1)), kind: r.kind === 'lookup' ? 'lookup' : 'discover',
+        question: textOr(r.question), cells: {}, competitors: [] };
+      engines.forEach(function (e) {
+        var c = r.cells[e.key];
+        if (!c) return;
+        var st = textOr(c.status) || (row.kind === 'lookup' ? 'none' : 'none');
+        var rank = Number(c.rank) || 0;
+        var cell = { status: st, label: textOr(c.label) || statusLabel(st, row.kind) };
+        if (row.kind === 'discover') { cell.rank = rank || 0; cell.listedAs = textOr(c.listed_as); }
+        else { cell.recognized = ('recognized' in c) ? !!c.recognized : (st !== 'none'); }
+        row.cells[e.key] = cell;
+      });
+      if (row.kind === 'discover') {
+        var comps = (r.competitors && r.competitors.length) ? r.competitors.slice() : [];
+        if (!comps.length) {
+          engines.forEach(function (e) {
+            var cellSrc = (per[e.key] || {}).questions;
+            var found = null;
+            if (Array.isArray(cellSrc)) {
+              for (var qi = 0; qi < cellSrc.length; qi++) if (cellSrc[qi] && cellSrc[qi].key === row.key) found = cellSrc[qi];
+            } else if (per[e.key] && per[e.key][row.key]) found = per[e.key][row.key];
+            if (found) comps = comps.concat(found.competitors || []);
+          });
+        }
+        row.competitors = unique(comps.map(textOr)).slice(0, 4);
+        row.competitors.forEach(function (c) { if (competitors.indexOf(c) < 0) competitors.push(c); });
+        perQuestion.push({ key: row.key, question: row.question, competitors: row.competitors.slice() });
+      }
+      rows.push(row);
+    });
+    competitors = unique(competitors).slice(0, 12);
+
+    var topCount = 0, mentionedCount = 0, noneCount = 0, totalCells = 0;
+    rows.forEach(function (r) {
+      if (r.kind !== 'discover') return;
+      engines.forEach(function (e) {
+        var c = r.cells[e.key];
+        if (!c) return;
+        totalCells += 1;
+        if (c.status === 'top') topCount += 1;
+        else if (c.status === 'mentioned') mentionedCount += 1;
+        else noneCount += 1;
+      });
+    });
+    var ov = sm.overall || a.overall || {};
+    if (typeof ov.top_count === 'number' && typeof ov.total_cells === 'number' && typeof ov.none_count === 'number') {
+      topCount = ov.top_count; mentionedCount = Number(ov.mentioned_count) || 0; noneCount = ov.none_count; totalCells = ov.total_cells;
+    }
+
+    var lookupByEngine = [];
+    var gaps = [];
+    var lookupSummary = '';
+    var recognizedAny = false;
+    engines.forEach(function (e) {
+      var cell = lookupOfEngine(per[e.key]);
+      var row = null;
+      for (var ri = 0; ri < rows.length; ri++) if (rows[ri].kind === 'lookup') row = rows[ri];
+      var mcell = (row && row.cells[e.key]) || null;
+      var st = mcell ? mcell.status : '';
+      var rec = mcell ? !!mcell.recognized : !!cell.recognized;
+      if (!st) st = !rec ? 'none' : (((cell.gaps && cell.gaps.length) || (cell.errors && cell.errors.length)) ? 'partial' : 'exact');
+      if (rec) recognizedAny = true;
+      var gs = (cell.gaps || []).map(textOr).filter(Boolean);
+      var errs = (cell.errors || []).map(textOr).filter(Boolean);
+      gs.concat(errs).forEach(function (g) { if (gaps.indexOf(g) < 0) gaps.push(g); });
+      var sum = rec ? textOr(cell.summary) : '';
+      if (sum && !lookupSummary) lookupSummary = sum;
+      lookupByEngine.push({ key: e.key, label: e.label, status: st, labelText: statusLabel(st, 'lookup'), recognized: rec,
+        summary: sum, gaps: gs, errors: errs });
+    });
+    if (typeof ov.recognized_any === 'boolean') recognizedAny = ov.recognized_any;
+    var lookupExact = 0, lookupPartial = 0, lookupNone = 0;
+    lookupByEngine.forEach(function (l) { if (l.status === 'exact') lookupExact++; else if (l.status === 'partial') lookupPartial++; else lookupNone++; });
+    if (gaps.length < 0) gaps = [];
+    if (!gaps.length && Array.isArray(ov.gaps)) gaps = unique(ov.gaps.map(textOr).filter(Boolean)).slice(0, 5);
+    gaps = gaps.slice(0, 6);
+
+    var hit = topCount + mentionedCount;
+    var anyMentioned = hit > 0;
+    var allHit = totalCells > 0 && hit >= totalCells;
     var officialMissing = (typeof ov.official_missing === 'boolean') ? ov.official_missing : (anyMentioned && !recognizedAny);
-    var competitors = (ov.competitors && ov.competitors.length) ? ov.competitors.slice() : [];
-    engines.forEach(function (e) { competitors = competitors.concat(e.competitors); });
-    competitors = unique(competitors.map(textOr)).slice(0, 3);
-    var gaps = (ov.gaps || []).slice();
-    engines.forEach(function (e) { gaps = gaps.concat(e.gaps); });
-    gaps = unique(gaps.map(textOr)).slice(0, 5);
+    var engineLabels = engines.map(function (e) { return e.label; });
     return {
       name: name, neighborhood: hood, category: category,
-      date: fmtDate(a.created_at || sm.measured_at || a.finished_at || ''),
-      queries: queries,
-      engines: engines,
-      engineLabels: engines.map(function (e) { return e.label; }),
-      mentionedCount: mentionedCount, engineCount: engineCount,
-      anyMentioned: anyMentioned, allMentioned: engineCount > 0 && mentionedCount >= engineCount,
-      recognizedAny: recognizedAny, officialMissing: officialMissing,
-      competitors: competitors, gaps: gaps,
-      shareUrl: textOr(a.share_url)
+      date: fmtDate(a.created_at || sm.measured_at || a.measured_at || a.finished_at || ''),
+      queries: queries, engines: engines, engineLabels: engineLabels, engineCount: engines.length,
+      rows: rows, perQuestion: perQuestion, competitors: competitors, gaps: gaps,
+      lookupByEngine: lookupByEngine, lookupSummary: lookupSummary,
+      topCount: topCount, mentionedCount: mentionedCount, noneCount: noneCount, totalCells: totalCells,
+      lookupExact: lookupExact, lookupPartial: lookupPartial, lookupNone: lookupNone,
+      anyMentioned: anyMentioned, allHit: allHit, hitCount: hit, recognizedAny: recognizedAny, officialMissing: officialMissing,
+      // 옛 이름 호환(카드 그리기·테스트)
+      allMentioned: allHit,
+      shareUrl: textOr(a.share_url || a.shareUrl)
     };
   }
 
-  // 카톡 멘트 — 사장님이 3초 만에 읽고 거부감 없이 누를 수 있게: 인사 + 한 줄 사실 + (선택) 아까운 한 줄 + 링크. 5줄 이하.
+  // 카톡 멘트 — 서버 crm_audit.kakao_copy() 와 같은 문장(3~5줄): 인사 + 3단계 수치(또는 아직 미노출) + 아까운 한 줄 + 링크.
   // 영업/과장 문구·가격·복잡한 설명 금지. 링크(share_url)가 없으면 서버가 만든 기존 kakao_copy 로 폴백한다.
   function buildFriendlyKakaoCopy(a) {
     a = a || {};
@@ -109,21 +351,26 @@
     var link = m.shareUrl;
     if (!link) return textOr(a.kakao_copy);
     var name = m.name;
-    var q1 = m.queries[0] || '';
-    var q2 = m.queries[1] || '';
+    var qFirst = m.queries[0] || '';
+    var qLookup = m.queries.length > 1 ? m.queries[m.queries.length - 1] : qFirst;
     var comps = m.competitors.slice(0, 2).join('·');
     var subject = name + josa(name, '이', '가');
+    var hit = m.topCount + m.mentionedCount, total = m.totalCells;
     var lines = ['안녕하세요, ' + name + ' 사장님!'];
-    if (!m.anyMentioned) {
-      lines.push('방금 AI(챗GPT 등)에 \'' + q1 + '\' 물어봤는데 ' + subject + ' 아직 안 잡히고 있더라고요 😅');
-      if (comps) lines.push('(' + comps + ' 같은 곳만 먼저 뜨길래 아까워서 정리해 봤어요!)');
-    } else if (m.allMentioned) {
-      lines.push('방금 AI(챗GPT 등)에 \'' + q1 + '\' 물어봤는데 ' + subject + ' 잘 나오고 있더라고요 👍');
-      if (!m.recognizedAny) lines.push('(그런데 \'' + q2 + '\'라고 물으면 AI가 아직 정보를 잘 못 찾더라고요)');
-      else lines.push('(AI에 더 자주, 먼저 나오게 다듬을 포인트를 정리해 봤어요!)');
+    if (hit <= 0) {
+      lines.push('방금 AI(챗GPT 등)에 \'' + qFirst + '\' 물어봤는데 ' + subject + ' 아직 안 잡히고 있더라고요 😅');
     } else {
-      lines.push('방금 AI(챗GPT 등)에 \'' + q1 + '\' 물어봤는데 ' + subject + ' 나오는 AI도 있고 아직 빠지는 AI도 있더라고요');
-      if (comps) lines.push('(' + comps + ' 같은 곳만 먼저 뜨길래 아까워서 정리해 봤어요!)');
+      lines.push('방금 AI(챗GPT 등)에 \'' + qFirst + '\' 물어봤는데 우선추천 ' + m.topCount + ' · 언급 ' + m.mentionedCount
+        + ' · 미노출 ' + m.noneCount + ', 총 ' + total + '칸이더라고요');
+    }
+    if (comps && hit < total) {
+      lines.push('(' + comps + ' 같은 곳만 먼저 뜨길래 아까워서 정리해 봤어요!)');
+    } else if (hit > 0 && !m.recognizedAny) {
+      lines.push('(그런데 \'' + qLookup + '\'라고 물으면 AI가 아직 정보를 잘 못 찾더라고요)');
+    } else if (total > 0 && hit >= total) {
+      lines.push('(AI에 더 자주, 먼저 나오게 다듬을 포인트를 정리해 봤어요!)');
+    } else if (comps) {
+      lines.push('(' + comps + ' 같은 곳이 먼저 뜨길래 아까워서 정리해 봤어요!)');
     }
     lines.push('무료로 보실 수 있게 진단표 링크 남겨 드릴게요 👇');
     lines.push(link);
@@ -214,16 +461,35 @@
     // 둥근 꼬리표를 줄마다 흘려 그린다. 반환: 높이
     function chipsFlow(items, startY, o) {
       scratch.font = font(o.weight, o.size);
-      var cx = X, cy = startY, chipH = o.size + o.padY * 2, gap = o.gap || 10;
+      var left = (o.x != null ? o.x : X), width = (o.width != null ? o.width : CW);
+      var cx = left, cy = startY, chipH = o.size + o.padY * 2, gap = o.gap || 10;
       for (var i = 0; i < items.length; i++) {
         var tw = scratch.measureText(items[i]).width;
-        var w = Math.min(CW, tw + o.padX * 2);
-        if (cx > X && cx + w > X + CW) { cx = X; cy += chipH + gap; }
+        var w = Math.min(width, tw + o.padX * 2);
+        if (cx > left && cx + w > left + width) { cx = left; cy += chipH + gap; }
         rect(cx, cy, w, chipH, chipH / 2, o.bg);
         text(items[i], cx + o.padX, cy + chipH / 2 + o.size * 0.34, o.size, o.weight, o.color, 'left', w - o.padX * 2);
         cx += w + gap;
       }
       return (cy - startY) + chipH;
+    }
+    // 상태 배지(둥근 채움). cx 가운데, cy 가운데.
+    function badge(cx, cy, label, style, opts) {
+      var size = opts.size || 23, h = opts.h || 44, padX = opts.padX || 14;
+      var maxW = opts.maxW || 130;
+      scratch.font = font(800, size);
+      var tw = scratch.measureText(label).width;
+      var w = Math.min(maxW, Math.max(h, tw + padX * 2));
+      var x = cx - w / 2;
+      push(function (ctx) {
+        roundRectPath(ctx, x, cy - h / 2, w, h, h / 2);
+        ctx.fillStyle = style.bg; ctx.fill();
+        if (style.stroke) { ctx.save(); ctx.strokeStyle = style.stroke; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); }
+        ctx.font = font(800, size); ctx.fillStyle = style.fg;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(label, cx, cy + 1, maxW - 10);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      });
     }
     function sectionHeader(title, right, titleSize) {
       rect(X, y + 10, 26, 5, 2, COL.brand);
@@ -231,7 +497,7 @@
       scratch.font = font(800, size);
       while (size > 25 && scratch.measureText(title).width > CW - 44) { size -= 2; scratch.font = font(800, size); }
       text(title, X + 40, y + 32, size, 800, COL.navy);
-      if (right) text(right, X + CW, y + 30, 23, 600, COL.muted, 'right');
+      if (right) text(right, X + CW, y + 30, 22, 600, COL.muted, 'right');
       y += 54;
     }
 
@@ -263,103 +529,105 @@
     if (meta) { var mb = block(meta, X, y, CW, 29, 600, COL.sub, 40); y += mb.height + 26; }
     else y += 16;
 
-    // ── 질문·측정 요약(점선 박스)
-    var infoX = X, infoW = CW, infoPad = 26, innerW = infoW - infoPad * 2;
-    var infoY = y;
-    var qline = m.queries.length ? ('질문 ' + m.queries.length + '개 · ' + m.queries.join(' / ')) : '';
-    var mline = m.engineLabels.length ? ('측정 ' + m.engineLabels.join(' · ') + ' · AI ' + m.engineCount + '곳에 각 2개 질문') : '';
-    scratch.font = font(700, 27);
-    var qLines = qline ? wrapLines(scratch, qline, innerW) : [];
-    var mLines = mline ? wrapLines(scratch, mline, innerW) : [];
-    var infoContent = qLines.length * 40 + (qLines.length && mLines.length ? 6 : 0) + mLines.length * 40;
-    var infoH = infoContent + infoPad * 2 - 8;
-    if (infoContent > 0) {
-      rect(infoX, infoY, infoW, infoH, 24, COL.brandSoft, COL.brandLine, 2, [10, 7]);
-      var iy = infoY + infoPad - 4;
-      for (var qi = 0; qi < qLines.length; qi++) text(qLines[qi], infoX + infoPad, iy + 23 + qi * 40, 27, 700, COL.navy);
-      iy += qLines.length * 40 + (qLines.length && mLines.length ? 6 : 0);
-      for (var mi = 0; mi < mLines.length; mi++) text(mLines[mi], infoX + infoPad, iy + 23 + mi * 40, 27, 700, COL.brandDeep);
-      y = infoY + infoH + 40;
-    } else y += 8;
-
-    // ── ① AI 답변에 나온 횟수(번트 오렌지 히어로)
-    sectionHeader('AI 답변에 ' + (m.name || '') + josa(m.name, '이', '가') + ' 나온 횟수', '');
-    var rows = m.engines.length;
-    var heroH = Math.max(190, 54 + Math.max(1, rows) * 46);
+    // ── ① 3단계 요약 히어로(번트 오렌지): 우선추천 · 언급 · 미노출
+    var heroH = 182;
     var heroY = y;
     rect(X, heroY, CW, heroH, 28, COL.brand);
-    text('AI ' + m.engineCount + '곳 중', X + 36, heroY + 54, 27, 700, 'rgba(255,255,255,0.88)');
-    text(m.engineCount ? (m.mentionedCount + '/' + m.engineCount) : '–', X + 34, heroY + 156, 100, 800, '#FFFFFF');
-    if (rows) {
-      var rx1 = X + 340, rx2 = X + CW - 34;
-      var rowStart = heroY + (heroH - rows * 46) / 2 + 34;
-      for (var ei = 0; ei < rows; ei++) {
-        var en = m.engines[ei], eb = rowStart + ei * 46;
-        text(en.label, rx1, eb, 29, 700, '#FFFFFF');
-        var st = en.mentioned ? (en.rank ? en.rank + '번째로 나옴' : '나옴') : '안 나옴';
-        text(st, rx2, eb, 27, 600, en.mentioned ? '#FFFFFF' : 'rgba(255,255,255,0.80)', 'right');
-      }
+    text('발견형 질문 3개 × AI ' + m.engineCount + '곳 = 총 ' + m.totalCells + '칸', X + 36, heroY + 46, 25, 700, 'rgba(255,255,255,0.90)');
+    var statCols = [{ n: m.topCount, label: '우선추천' }, { n: m.mentionedCount, label: '언급' }, { n: m.noneCount, label: '미노출' }];
+    for (var hi = 0; hi < 3; hi++) {
+      var scx = X + CW * ((hi + 0.5) / 3);
+      text(String(statCols[hi].n), scx, heroY + 122, 66, 800, '#FFFFFF', 'center');
+      text(statCols[hi].label, scx, heroY + 158, 27, 700, 'rgba(255,255,255,0.92)', 'center');
     }
     y = heroY + heroH + 44;
 
-    // ── ② 물어본 질문 + AI별 결과
-    sectionHeader('물어본 질문', m.engineLabels.join(' · '));
-    var listed = unique(m.engines.map(function (e) { return e.listedAs; }));
-    for (var q = 0; q < m.queries.length && q < 2; q++) {
-      circle(X + 20, y + 22, 20, COL.brand);
-      text(String(q + 1), X + 20, y + 31, 24, 800, '#FFFFFF', 'center');
-      var qb = block('“' + m.queries[q] + '”', X + 56, y, CW - 56, 32, 700, COL.ink, 44);
-      y += qb.height + 16;
-
-      if (rows) {
-        var cols = Math.min(rows, 3), gap = 12;
-        var chipW = (CW - gap * (cols - 1)) / cols, chipH = 88;
-        for (var ci = 0; ci < rows; ci++) {
-          var eng = m.engines[ci];
-          var col = ci % cols, row = Math.floor(ci / cols);
-          var cx = X + col * (chipW + gap), cy = y + row * (chipH + gap);
-          var ok = q === 0 ? eng.mentioned : eng.recognized;
-          var okText = q === 0
-            ? (eng.mentioned ? (eng.rank ? 'O · ' + eng.rank + '번째' : 'O · 나옴') : 'X · 안 나옴')
-            : (eng.recognized ? 'O · 알고 있음' : 'X · 못 찾음');
-          rect(cx, cy, chipW, chipH, 18, COL.chip, COL.line, 1.5);
-          text(eng.label, cx + 18, cy + 32, 22, 600, COL.muted, 'left', chipW - 36);
-          text(okText, cx + 18, cy + 68, 27, 800, ok ? COL.green : COL.red, 'left', chipW - 36);
-        }
-        var usedRows = Math.ceil(rows / cols);
-        y += usedRows * chipH + (usedRows - 1) * gap;
+    // ── ② 질문 × AI 매트릭스 표
+    sectionHeader('질문 × AI 추천 결과', m.engineLabels.join(' · '), 34);
+    var engines = m.engines;
+    var n = engines.length;
+    var aiColW = n >= 3 ? 150 : (n === 2 ? 200 : 240);
+    var qColW = CW - aiColW * n;
+    if (m.rows.length && n) {
+      var headH = 52;
+      rect(X, y, CW, headH, 16, COL.chip, COL.line, 1.5);
+      text('질문', X + 20, y + 34, 23, 800, COL.navy);
+      for (var he = 0; he < n; he++) {
+        text(engines[he].label, X + qColW + aiColW * he + aiColW / 2, y + 34, 22, 700, COL.muted, 'center', aiColW - 10);
       }
-
-      if (q === 0) {
-        if (listed.length) {
-          y += 14;
-          var lb = block('AI가 ‘' + listed.join(' · ') + '’ 이름으로 소개했어요', X, y, CW, 25, 600, COL.sub, 34);
-          y += lb.height;
+      y += headH + 6;
+      for (var ri = 0; ri < m.rows.length; ri++) {
+        var r = m.rows[ri];
+        var isLookup = r.kind === 'lookup';
+        var qSize = 24, qLH = 34;
+        scratch.font = font(700, qSize);
+        var qLines = wrapLines(scratch, (isLookup ? 'Q4 · ' : '') + (r.question || ''), qColW - 62);
+        var maxQLines = Math.max(qLines.length, 1);
+        var cellH = Math.max(78, maxQLines * qLH + 28);
+        if (isLookup) rect(X, y, CW, cellH, 0, COL.rowSoft);
+        var dotColor = isLookup ? COL.navy : COL.brand;
+        circle(X + 24, y + 26, 17, dotColor);
+        text(String(ri + 1), X + 24, y + 34, 21, 800, '#FFFFFF', 'center');
+        var qBase = y + 26 + Math.round(qSize * 0.36);
+        if (qLines.length) {
+          for (var ql = 0; ql < qLines.length; ql++) text(qLines[ql], X + 52, qBase + ql * qLH, qSize, 700, COL.ink);
+        } else {
+          text('—', X + 52, qBase, qSize, 700, COL.light);
         }
-        if (m.competitors.length) {
-          y += 16;
-          text('대신 추천된 곳', X, y + 22, 25, 700, COL.brandDeep);
-          y += 36;
-          y += chipsFlow(m.competitors, y, { size: 26, weight: 800, color: COL.brandDeep, bg: COL.compBg, padX: 18, padY: 11, gap: 10 });
+        // AI 칸 배지 — 발견형: 우선추천/언급/미노출(+순위), 상호조회: 정확/부분/미인식
+        for (var ci = 0; ci < n; ci++) {
+          var eng = engines[ci];
+          var cell = r.cells[eng.key] || { status: 'none', label: statusLabel('none', r.kind) };
+          var style = badgeStyle(cell.status, r.kind);
+          var bx = X + qColW + aiColW * ci + aiColW / 2;
+          var label = cell.label || statusLabel(cell.status, r.kind);
+          var hasRank = !isLookup && cell.rank > 0 && (cell.status === 'top' || cell.status === 'mentioned');
+          if (hasRank) {
+            badge(bx, y + cellH / 2 - 10, label, style, { size: 22, h: 42, maxW: aiColW - 16 });
+            text(cell.rank + '위', bx, y + cellH / 2 + 30, 19, 700, COL.muted, 'center');
+          } else {
+            badge(bx, y + cellH / 2, label, style, { size: 23, h: 44, maxW: aiColW - 16 });
+          }
         }
-      } else {
-        var intro = '';
-        for (var si = 0; si < m.engines.length; si++) {
-          if (m.engines[si].recognized && m.engines[si].summary) { intro = m.engines[si].summary; break; }
-        }
-        if (intro) {
-          y += 14;
-          var ib = block('AI 소개  “' + intro + '”', X, y, CW, 25, 600, COL.sub, 35);
-          y += ib.height;
-        }
-        if (m.gaps.length) {
-          y += 16;
-          text('AI가 아직 모르는 정보', X, y + 22, 25, 700, COL.red);
-          y += 36;
-          y += chipsFlow(m.gaps, y, { size: 26, weight: 700, color: COL.red, bg: COL.redBg, padX: 18, padY: 11, gap: 10 });
-        }
+        hline(X, y + cellH, X + CW, COL.line, 1.5);
+        y += cellH;
       }
-      y += 30;
+      y += 14;
+      var legend = block('우선추천 = 추천 1~2위(먼저·적극 추천) · 언급 = 3위 이하·보조 언급 · 미노출 = 답변에 없음 · 상호조회: 정확·부분·미인식',
+        X, y, CW, 20, 500, COL.muted, 30);
+      y += legend.height + 26;
+    } else {
+      y += 8;
+    }
+
+    // ── ③ 질문별 대신 추천된 곳(경쟁처 칩)
+    var qWithComps = m.perQuestion.filter(function (q) { return q.competitors && q.competitors.length; });
+    if (qWithComps.length) {
+      sectionHeader('질문별 대신 추천된 곳', '', 32);
+      for (var qi = 0; qi < qWithComps.length; qi++) {
+        var item = qWithComps[qi];
+        var qIdx = 1;
+        for (var k = 0; k < m.rows.length; k++) if (m.rows[k].key === item.key) qIdx = k + 1;
+        text('Q' + qIdx, X, y + 24, 24, 800, COL.brandDeep);
+        var flowH = chipsFlow(item.competitors, y, { x: X + 50, width: CW - 50, size: 24, weight: 800, color: COL.brandDeep, bg: COL.compBg, padX: 16, padY: 10, gap: 8 });
+        y += flowH + 14;
+      }
+      y += 14;
+    }
+
+    // ── ④ 상호조회: AI가 아는 소개 / 아직 모르는 정보(gaps 칩)
+    if (m.lookupSummary || m.gaps.length) {
+      if (m.lookupSummary) {
+        var ib = block('AI 소개  “' + m.lookupSummary + '”', X, y, CW, 25, 600, COL.sub, 35);
+        y += ib.height + 12;
+      }
+      if (m.gaps.length) {
+        text('AI가 아직 모르는 정보 (상호 조회)', X, y + 22, 25, 700, COL.red);
+        y += 36;
+        y += chipsFlow(m.gaps, y, { size: 24, weight: 700, color: COL.red, bg: COL.redBg, padX: 16, padY: 10, gap: 8 });
+        y += 14;
+      }
+      y += 16;
     }
 
     // ── 한 줄 요약
@@ -371,11 +639,11 @@
     if (!m.anyMentioned) {
       vline = 'AI에 ‘' + (short || '우리 동네') + '’' + josa(short || '우리 동네', '을', '를') + ' 물으면 — 아직 ' + m.name + josa(m.name, '이', '가') + ' 안 나옴';
     } else if (m.officialMissing) {
-      vline = 'AI 추천엔 나오지만 — 공식 정보는 아직 못 찾음';
-    } else if (m.allMentioned) {
+      vline = 'AI 추천엔 나오지만 — 상호로 물으면 AI가 정보를 못 찾음';
+    } else if (m.allHit) {
       vline = 'AI 추천에도 나오고 — AI가 ' + m.name + josa(m.name, '을', '를') + ' 알고 있음';
     } else {
-      vline = 'AI에 따라 나오기도, 빠지기도 — 아직 다듬을 여지가 있음';
+      vline = 'AI에 따라 나오기도, 빠지기도 — 우선추천 ' + m.topCount + ' · 언급 ' + m.mentionedCount + ' · 미노출 ' + m.noneCount;
     }
     var vb = block(vline, X, y, CW, 36, 800, COL.ink, 50);
     y += vb.height + 26;
@@ -387,7 +655,7 @@
     text('aeomate.kr', X + CW, y + 25, 25, 600, COL.muted, 'right');
     y += 46;
     var notes = [];
-    notes.push('※ ' + (m.date ? m.date + ' 측정 · ' : '') + '같은 질문에도 AI 답은 매번 달라질 수 있음');
+    notes.push('※ ' + (m.date ? m.date + ' 측정 · ' : '') + '같은 질문에도 AI 답은 매번 달라질 수 있으며, 측정 시점 기준 결과입니다');
     if (m.engineLabels.length) notes.push('※ ' + m.engineLabels.join(' · ') + '에 실제로 물어본 결과');
     for (var ni = 0; ni < notes.length; ni++) {
       var nb = block(notes[ni], X, y, CW, 22, 500, COL.muted, 32);
@@ -408,7 +676,7 @@
     if (!doc) throw new Error('document 없음');
     var scratch = doc.createElement('canvas').getContext('2d');
     var m = buildCardModel(a);
-    var built = layout(scratch, a, m);
+    var built = layout(scratch, a || {}, m);
     var el = doc.createElement('canvas');
     el.width = W; el.height = built.height;
     var ctx = el.getContext('2d');
@@ -427,7 +695,7 @@
     if (!doc || !doc.fonts || !doc.fonts.ready) return Promise.resolve();
     var jobs = [doc.fonts.ready && doc.fonts.ready.catch ? doc.fonts.ready.catch(function () {}) : Promise.resolve()];
     if (doc.fonts.load) {
-      var specs = ['800 58px "Pretendard Variable"', '700 32px "Pretendard Variable"', '600 26px "Pretendard Variable"', '500 24px "Pretendard Variable"'];
+      var specs = ['800 58px "Pretendard Variable"', '800 36px "Pretendard Variable"', '700 32px "Pretendard Variable"', '600 26px "Pretendard Variable"', '500 24px "Pretendard Variable"'];
       for (var i = 0; i < specs.length; i++) {
         try { jobs.push(doc.fonts.load(specs[i], sample).catch(function () {})); } catch (e) {}
       }
@@ -518,7 +786,7 @@
     if (!a) return Promise.resolve();
     if (saveAuditImage._busy) return Promise.resolve();
     saveAuditImage._busy = true;
-    var sample = [a.name, a.neighborhood, a.category, a.queries && a.queries.join(' '), '무료 AI 진단 에오메이트 0123456789'].join(' ');
+    var sample = [a.name, a.neighborhood, a.category, a.queries && a.queries.join(' '), '우선추천 언급 미노출 정확 부분 미인식 무료 AI 진단 에오메이트 0123456789'].join(' ');
     return waitFonts(sample).then(function () {
       var canvas = renderAuditCard(a);
       return new Promise(function (resolve, reject) {
@@ -535,12 +803,16 @@
 
   var api = {
     WIDTH: W,
+    questionSet: questionSet,
+    questionProfile: questionProfile,
+    badgeStyle: badgeStyle,
     buildCardModel: buildCardModel,
     buildFriendlyKakaoCopy: buildFriendlyKakaoCopy,
     renderAuditCard: renderAuditCard,
     saveAuditImage: saveAuditImage,
     _josa: josa,
-    _wrap: wrapLines
+    _wrap: wrapLines,
+    _labels: { top: STATUS_LABEL, lookup: LOOKUP_LABEL }
   };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.TeamAuditImage = api;

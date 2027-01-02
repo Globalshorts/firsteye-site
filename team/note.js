@@ -127,11 +127,22 @@
     var s = String(note || '');
     return areaFromContext(s) || firstArea(s.replace(AREA_QUOTED, ' ')) || firstArea(s);
   }
+  // 지역이 '대전 동구'처럼 넓을 때 메모·주소의 세부 상권(랜드마크) — 서버 crm_audit._AREA_LANDMARKS 와 같은 목록.
+  var AREA_LANDMARKS = ['대청호', '신탄진', '유성온천', '대전역', '은행동', '으능정이', '엑스포', '오월드', '한밭수목원',
+    '보문산', '식장산', '장태산', '계룡산', '대둔산', '속리산', '성심당', '테미공원', '정부청사', '둔산', '세종호수공원', '조치원'];
+  function landmarkFrom(text) {
+    var s = String(text || '');
+    for (var i = 0; i < AREA_LANDMARKS.length; i++) if (s.indexOf(AREA_LANDMARKS[i]) >= 0) return AREA_LANDMARKS[i];
+    return '';
+  }
   // '대전광역시 서구 둔산동' → '대전 둔산동' · '세종특별자치시' + 메모 '도움동' → '세종 도움동'
-  // 지역에 동·읍·면이 없으면 메모의 동네를 붙이고('대전 서구' + '(갈마동)' → '대전 서구 갈마동'), 지역도 비면 메모 값만.
-  function neighborhoodFrom(region, note) {
+  // 지역에 동·읍·면이 없으면 메모 → 주소 순으로 동네를 붙이고('대전 서구' + '(갈마동)' → '대전 서구 갈마동'),
+  // 동도 없으면 메모·주소의 상권 랜드마크를 붙인다('대전 동구' + '대청호' → '대전 동구 대청호'). 지역도 비면 그 값만.
+  // 서버 crm_audit.neighborhood_from(region, note, address) 과 같은 결과.
+  function neighborhoodFrom(region, note, address) {
     var w = String(region || '').trim().split(/\s+/).filter(Boolean);
-    if (!w.length) return dongFromNote(note);
+    var extra = String(note || '') + ' ' + String(address || '');
+    if (!w.length) return dongFromNote(note) || dongFromNote(address) || landmarkFrom(extra);
     var city = w[0].replace(/(특별자치시|특별자치도|광역시|특별시|시)$/, '') || w[0];
     for (var i = w.length - 1; i >= 1; i--) {
       var word = w[i];
@@ -142,11 +153,13 @@
       }
     }
     var base = [city].concat(w.slice(1, 2)).join(' ');
-    var nd = dongFromNote(note);
-    return nd ? base + ' ' + nd : base;
+    var nd = dongFromNote(note) || dongFromNote(address);
+    if (nd) return base + ' ' + nd;
+    var lm = landmarkFrom(extra);
+    return lm ? base + ' ' + lm : base;
   }
 
-  var api = { parseNote: parseNote, badgeTone: tone, areaName: areaName, dongFromNote: dongFromNote, neighborhoodFrom: neighborhoodFrom };
+  var api = { parseNote: parseNote, badgeTone: tone, areaName: areaName, dongFromNote: dongFromNote, neighborhoodFrom: neighborhoodFrom, landmarkFrom: landmarkFrom };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.TeamNote = api;
 })(typeof window !== 'undefined' ? window : this);
