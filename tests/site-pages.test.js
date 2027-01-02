@@ -18,7 +18,7 @@ test('6개 독립 페이지: 고유 제목·설명·canonical·OG·구조화 데
     assert.ok(h.includes(`<meta property="og:url" content="https://aeomate.kr/${s}">`), s);
     assert.equal((h.match(/<h1[ >]/g) || []).length, 1, s + ' h1');
     assert.ok(ld(h).some((x) => x['@type'] === 'BreadcrumbList'), s);
-    assert.ok(h.includes('/assets/site.20270102b.css') && h.includes('/assets/site.20270102b.js'), s);
+    assert.ok(h.includes('/assets/site.20270102c.css') && h.includes('/assets/site.20270102b.js'), s);
     // 2026-12-31: 상단 메뉴의 중복 '무료 진단' 링크를 '결제'(/checkout)로 바꿔 /inquiry 메뉴에는 현재 표시가 없다(본문 breadcrumb에 유지)
     if (s === 'inquiry') assert.ok(h.includes('<li aria-current="page">무료 진단</li>'), s + ' 현재 위치');
     else assert.ok(h.includes(`<a href="/${s}" aria-current="page">`), s + ' 현재 메뉴');
@@ -87,7 +87,7 @@ test('/checkout: 독립 결제 페이지 (3요금제 선택기·토스 결제 �
   }
   assert.ok(c.includes('value="light" data-name="라이트"') && /value="light"[^>]* checked>/.test(c));
   assert.ok(c.includes('297,000원 결제하기'));
-  assert.ok(c.includes('/assets/site.20270102b.css') && c.includes('/assets/checkout.20261231b.css') && c.includes('/assets/site.20270102b.js') && c.includes('/assets/pay.20261231b.js'));
+  assert.ok(c.includes('/assets/site.20270102c.css') && c.includes('/assets/checkout.20261231b.css') && c.includes('/assets/site.20270102b.js') && c.includes('/assets/pay.20261231b.js'));
   const js = read('assets/pay.20261231b.js');
   assert.ok(js.includes("new URLSearchParams(location.search).get('plan')"), '?plan= 읽기');
   assert.ok(js.includes("form.setAttribute('data-product',r.value)"), 'data-product 갱신');
@@ -112,7 +112,8 @@ test('번트 오렌지 테마(2026-12-31): 공용 페이지는 새 CSS·로고·
   for (const f of pages) {
     const h = read(f);
     assert.ok(!h.includes('/assets/site.20261231.css'), `${f} 옛 CSS`);
-    assert.ok(h.includes('/assets/site.20270102b.css') && h.includes('/assets/site.20270102b.js'), `${f} 새 CSS·JS`);
+    assert.ok(h.includes('/assets/site.20270102c.css') && h.includes('/assets/site.20270102b.js'), `${f} 새 CSS·JS`);
+    assert.ok(!h.includes('/assets/site.20270102b.css'), `${f} 옛 b CSS`);
     assert.ok(!h.includes('/assets/site.20261231d.css') && !h.includes('/assets/site.20261231d.js'), `${f} 옛 d 자산`);
     assert.ok(!h.includes('/assets/site.20261231c.css') && !h.includes('/assets/site.20261231c.js'), `${f} 옛 c 자산`);
     assert.ok(h.includes('/assets/aeomate-logo-burnt.svg') && h.includes('/assets/aeomate-logo-ivory.svg'), `${f} 로고`);
@@ -128,7 +129,7 @@ test('번트 오렌지 테마(2026-12-31): 공용 페이지는 새 CSS·로고·
   assert.ok(css.includes('--navy:#2B1812') && css.includes('--gold:#C84323') && css.includes('--ivory:#F7F3EA'));
   assert.ok(read('assets/checkout.20261231b.css').includes('.pick input:checked + .pick-card{border-color:var(--brand)'));
   // 캐시 호환: 옛 c 파일은 지우지 않고 남겨 둔다
-  for (const f of ['assets/site.20261231c.css', 'assets/site.20261231c.js', 'assets/site.20261231d.css', 'assets/site.20261231d.js', 'assets/site.20270102a.css', 'assets/site.20270102a.js', 'assets/site.20270102b.css', 'assets/site.20270102b.js']) assert.ok(fs.existsSync(path.join(root, f)), f);
+  for (const f of ['assets/site.20261231c.css', 'assets/site.20261231c.js', 'assets/site.20261231d.css', 'assets/site.20261231d.js', 'assets/site.20270102a.css', 'assets/site.20270102a.js', 'assets/site.20270102b.css', 'assets/site.20270102b.js', 'assets/site.20270102c.css']) assert.ok(fs.existsSync(path.join(root, f)), f);
 });
 
 test('결제 페이지는 검색에서 빠진다', () => {
@@ -194,7 +195,7 @@ test('카운트업 제거(2026-12-31d): 홈의 가격·작은 숫자는 정적 �
 
 test('홈 섹션 스태킹 시트(2027-01-02b): 모바일은 sticky 없이 정적 겹침만 + 푸터 스태킹 제외 + 데스크톱 짧은 시트만 sticky — iOS 떨림 요인 0', () => {
   const h = read('index.html');
-  const css = read('assets/site.20270102b.css');
+  const css = read('assets/site.20270102c.css');
   const js = read('assets/site.20270102b.js');
   // 1) 마크업: 홈의 주요 세로 섹션 7장만 sheet — 바탕색 교차 배치. footer 는 sheet 아님(보통 문서 흐름)
   const secs = [...h.matchAll(/<section class="([^"]*\bsheet\b[^"]*)"/g)].map((m) => m[1].split(/\s+/));
@@ -272,4 +273,33 @@ test('업종 예시(2027-01-02): 병원·의료·노무·세무·회계·법무 
   // 법적 문서(이용약관·개인정보처리방침)의 법률 문구는 보존한다
   assert.ok(read('terms.html').includes('「의료법」'));
   assert.ok(read('privacy.html').includes('세무 관련 기록'));
+});
+
+test('제목 Paperlogy · 본문/숫자 Pretendard (2027-01-02c): 명조(Noto Serif KR) 완전 제거, 제목만 페이퍼로지', () => {
+  const css = read('assets/site.20270102c.css');
+  // 페이퍼로지 웹폰트 2굵기(600·700)만 + font-display:swap
+  assert.ok(css.includes("@font-face{font-family:'Paperlogy';font-weight:600;font-style:normal;font-display:swap;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2')}"));
+  assert.ok(css.includes("@font-face{font-family:'Paperlogy';font-weight:700;font-style:normal;font-display:swap;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2')}"));
+  assert.equal((css.match(/@font-face/g) || []).length, 2, '페이퍼로지 2굵기만');
+  assert.ok(css.includes("--display:'Paperlogy','Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,sans-serif"));
+  assert.ok(css.includes("--sans:'Pretendard Variable',Pretendard"));
+  // 명조 잔재 0
+  assert.ok(!/Noto Serif|Nanum Myeongjo/.test(css));
+  // 큰 제목은 페이퍼로지(var(--display)) + 700
+  for (const rule of ['h1.hero-h{font-family:var(--display);font-weight:700', '.sec h2{font-family:var(--display);font-weight:700', '.sec h1{font-family:var(--display);font-weight:700', '.inq-copy h1{margin-bottom:16px;font-family:var(--display);font-weight:700', '.pay-card h1{font-family:var(--display);font-weight:700', '.plan h3{font-family:var(--display);font-size:26px;font-weight:700', '.report h3{font-family:var(--display);font-weight:700', '.live-panel h3{font-family:var(--display);font-weight:700', '.brand .b2{display:block;font-family:var(--display);font-weight:700']) assert.ok(css.includes(rule), rule);
+  // 작은 숫자·칩·가격은 Pretendard(var(--sans)) + tabular-nums
+  for (const rule of ['.ai-row .r{font-family:var(--sans)', '.card .no{display:block;font-family:var(--sans)', '.step .no{font-family:var(--sans)', '.inq-list li .n{font-family:var(--sans)', '.price{font-family:var(--sans);font-variant-numeric:tabular-nums', '.kpi strong{display:block;font-family:var(--sans);font-variant-numeric:tabular-nums', '.sum3 strong{display:block;font-family:var(--sans);font-variant-numeric:tabular-nums', '.contact-box a{display:inline-block;font-family:var(--sans);font-weight:700;font-variant-numeric:tabular-nums']) assert.ok(css.includes(rule), rule);
+  // 공용 11개 페이지: c CSS 만 참조, Google Fonts·명조 없음
+  const pages = ['index.html', ...SLUGS.map((x) => `${x}/index.html`), 'checkout/index.html', 'pay/index.html', 'pay/success/index.html', 'pay/fail/index.html'];
+  for (const f of pages) {
+    const h = read(f);
+    assert.ok(h.includes('/assets/site.20270102c.css') && !h.includes('/assets/site.20270102b.css'), `${f} c CSS`);
+    assert.ok(!/fonts\.(googleapis|gstatic)\.com|Noto\+Serif|Noto Serif KR/.test(h), `${f} Google Fonts/명조 제거`);
+  }
+  // 자체 CSS 페이지도 Paperlogy + Pretendard 로 통일, 명조·Google Fonts 없음
+  for (const f of ['aeo-daejeon/index.html', 'guide/aeo-agency/index.html', 'onboarding/index.html', 'r/index.html', 'privacy.html', 'refund.html', 'terms.html', 'team/index.html']) {
+    const h = read(f);
+    assert.ok(h.includes("@font-face{font-family:'Paperlogy'") && h.includes('Paperlogy-7Bold.woff2'), `${f} Paperlogy`);
+    assert.ok(!/Noto Serif|Nanum Myeongjo|Noto\+Serif|fonts\.(googleapis|gstatic)\.com/.test(h), `${f} 옛 글꼴 제거`);
+  }
 });

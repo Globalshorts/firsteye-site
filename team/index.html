@@ -11,17 +11,20 @@
 <link rel="manifest" href="/team/manifest.webmanifest">
 <link rel="icon" href="/favicon-burnt.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/team/apple-touch-icon-burnt.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="에오메이트 DB">
 <style>
+@font-face{font-family:'Paperlogy';font-weight:600;font-style:normal;font-display:swap;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:700;font-style:normal;font-display:swap;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2')}
 :root{
   --navy:#2B1812; --navy-d:#23130E; --ivory:#F7F3EA; --gold:#C84323; --gold-l:#F3D8C9;
   --ink:#182033; --gray:#5B6476; --line:#e7e2d8; --soft:#f5f1e9;
   --green:#2f6b4f; --red:#9a3b34;
   --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
-  --serif:'Nanum Myeongjo','Apple SD Gothic Neo','Malgun Gothic',serif;
+  --serif:'Paperlogy','Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --r:14px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -167,7 +170,7 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
 @media(min-width:760px){.modal{align-items:center;padding:24px}}
 .modal .card-box{background:var(--ivory);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:92dvh;overflow-y:auto}
 @media(min-width:760px){.modal .card-box{border-radius:18px}}
-.modal h2{font-family:var(--serif);font-size:19px;color:var(--navy);margin-bottom:14px}
+.modal h2{font-family:var(--serif);font-weight:700;font-size:19px;color:var(--navy);margin-bottom:14px;letter-spacing:-.02em}
 .dup{background:#fbf3e2;border:1px solid #f0e2c0;border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
 .dup b{color:var(--navy)}
 .member-row{display:block;padding:11px 0;border-top:1px solid var(--line)}
