@@ -17,6 +17,36 @@
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
+  // ------------------------------------------------------------------ 읽기 유지(2027-01-02)
+  // 읽는 중인 카드는 새 추천이 덮지 않는다 — 새 추천은 카드 아래 [다음 추천 보기] 칩 하나로 기다린다.
+  //  · 잠금: 내 말 자막이 오면(내가 말하기 시작) 지금 카드를 잠근다. 상대 말이 막 끝나 답을 기다리는 동안(DUE_MS)은 잠그지 않는다.
+  //  · 해제: 내 말이 멈춘 뒤 상대 말이 끝났을 때 — 상대 말이 4글자 이상이거나, 내가 카드를 거의 다 읽었으면(READ_DONE). 또는 칩을 눌렀을 때.
+  //  · 같은 추천의 이어지는 조각·완성본은 잠겨 있어도 그대로 채운다(새 버전만 기다린다).
+  // 화면을 건드리지 않는 판단만 모았다(tests/team-callmate-hold.test.js).
+  var DUE_MS = 6000, READ_DONE = 0.6;
+  function letters(t) { return String(t == null ? '' : t).replace(/[\s.,!?~…·"'()\-]+/g, '').length; }
+  var Hold = {
+    create: function (len) { return { on: false, shown: 0, full: true, len: len || 0, read: 0, meLive: false, dueAt: 0 }; },
+    me: function (h, text, final, now) {            // 내 말 자막
+      if (!text) return;
+      h.meLive = !final;
+      if (final) h.read += letters(text);
+      if (!(h.dueAt && now - h.dueAt < DUE_MS)) h.on = true;
+    },
+    them: function (h, text, final, now) {          // 상대 말 자막 — 잠금을 풀었으면 true
+      if (!final || h.meLive) return false;
+      if (letters(text) < 4 && h.read < h.len * READ_DONE) return false;   // 읽는 도중의 짧은 맞장구
+      h.on = false; h.dueAt = now;
+      return true;
+    },
+    waits: function (h, rv) { return h.on && rv > h.shown; },                // 이 추천은 칩으로 기다려야 하는가
+    show: function (h, rv, partial, len) {          // 카드에 그렸다
+      if (rv > h.shown) h.read = 0;
+      h.shown = rv; h.full = !partial; h.len = len; h.dueAt = 0;
+    },
+    tap: function (h) { h.on = false; }
+  };
+
   var CSS = '' +
     '.cm{position:fixed;inset:0;z-index:80;background:rgba(24,32,51,.55);display:flex;align-items:flex-end;justify-content:center}' +
     '.cm[hidden]{display:none}' +
@@ -50,6 +80,8 @@
     '.cm-qwrap{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}' +
     '.cm-qwrap[hidden]{display:none}' +
     '.cm-qwrap .cm-pill{font-size:11.5px;padding:2px 9px;margin-bottom:6px}' +
+    '.cm-next{align-self:flex-start;margin-top:12px;border:0;border-radius:999px;padding:9px 16px;font:inherit;font-size:14.5px;font-weight:800;color:#1E305E;background:#f3e6c6;cursor:pointer}' +
+    '.cm-next[hidden]{display:none}' +
     '.cm-q{font-size:17px;line-height:1.5;font-weight:700;color:#f3e6c6;overflow-wrap:anywhere;margin:0}' +
     '.cm-card.end{background:#7c2f29}' +
     '.cm-cap{display:flex;flex-direction:column;gap:6px;min-height:64px;min-width:0}' +
@@ -158,7 +190,8 @@
         '<div class="cm-ops" id="cmOps">오프닝 ·' + C.openers.map(function (o) { return '<button type="button" data-op="' + o.id + '" aria-pressed="' + (o.id === C.openerId) + '">' + o.label + '</button>'; }).join('') + '</div></div>' +
       '<div class="cm-card" id="cmCard"><div class="cm-row1"><span class="cm-pill" id="cmSrc">① 지금 읽을 말</span><span class="cm-ov" id="cmOv" hidden>말 겹침 · 먼저 듣기</span><span class="cm-speed" id="cmMs"></span></div>' +
         '<p class="cm-ans" id="cmAns">' + esc(C.greet) + '</p>' +
-        '<div class="cm-qwrap" id="cmQWrap"><span class="cm-pill">② 이어서 질문</span><p class="cm-q" id="cmQ">' + esc(C.opener) + '</p></div></div>' +
+        '<div class="cm-qwrap" id="cmQWrap"><span class="cm-pill">② 이어서 질문</span><p class="cm-q" id="cmQ">' + esc(C.opener) + '</p></div>' +
+        '<button type="button" class="cm-next" id="cmNext" hidden>다음 추천 보기</button></div>' +
       '<div class="cm-cap" id="cmCap"></div>' +
       '<div class="cm-foot">' +
       '<div class="cm-note" id="cmNote"></div>' +
@@ -168,6 +201,7 @@
         '<button type="button" class="cm-btn hang" id="cmHang">끊기</button></div>' +
       '</div></div>';
     [].forEach.call(document.querySelectorAll('#cmOps button'), function (b) { b.onclick = function () { pickOpener(b.dataset.op); }; });
+    $('cmNext').onclick = showNext;
     $('cmMute').onclick = toggleMute;
     $('cmHang').onclick = function () { hangup('내가 끊음'); };
     $('cmQuick').onchange = function () {
@@ -187,10 +221,17 @@
   function setText(id, text) { var el = $(id); if (el && el.textContent !== text) el.textContent = text; }   // 같은 글자면 건드리지 않는다(깜빡임 방지)
   function sec(ms) { return (ms / 1000).toFixed(1) + '초'; }
   // 추천 카드 — 글자가 오는 대로(suggest_part) 채우고, 완성본(suggest)으로 마무리한다. 지난 추천의 조각은 버린다.
-  function showSuggest(m, partial) {
+  function showSuggest(m, partial, tapped) {
     if (!$('cmAns')) return;
     var rv = Number(m.req_version != null ? m.req_version : m.seq) || 0;
     if (rv && rv < C.seq) return;                       // 지난 버전 메시지는 최신 화면을 덮지 않는다
+    if (!tapped && Hold.waits(C.hold, rv)) {            // 읽는 중 — 카드는 그대로 두고 칩으로만 기다린다
+      if (!C.next || rv >= C.next.rv) C.next = { rv: rv, m: m, partial: partial };
+      $('cmNext').hidden = false;
+      return;
+    }
+    C.next = null; $('cmNext').hidden = true;
+    Hold.show(C.hold, rv, partial, letters(m.answer) + letters(m.question));
     if (rv) { C.seq = rv; C.ans = rv; }
     if (!C.suggested) { C.suggested = true; var ops = $('cmOps'); if (ops) ops.className = 'cm-ops fixed'; }   // 첫 추천이 뜨면 오프닝 선택은 접는다
     var ansEl = $('cmAns'); if (ansEl && ansEl.className !== 'cm-ans') ansEl.className = 'cm-ans';   // 브리지 배지 즉시 교체
@@ -209,12 +250,25 @@
     var cls = 'cm-card' + (m.end ? ' end' : '');
     if ($('cmCard').className !== cls) $('cmCard').className = cls;
   }
+  // 기다리던 추천을 카드에 올린다 — 칩을 눌렀을 때, 또는 상대 말이 끝나 잠금이 풀렸을 때
+  function showNext() {
+    if (!C || !C.next) return;
+    var n = C.next;
+    Hold.tap(C.hold);
+    showSuggest(n.m, n.partial, true);
+  }
+  // 자막이 올 때마다 읽기 유지 상태를 맞춘다
+  function onTalk(m) {
+    if (m.who === 'me') Hold.me(C.hold, m.text, !!m.final, Date.now());
+    else if (Hold.them(C.hold, m.text, !!m.final, Date.now())) showNext();
+  }
   // v6.1: 본 답변이 늦을 때 서버가 먼저 보내는 0.3초 리액션(bridge) — 화면에만 흐린 회색으로 먼저 띄운다(말풍선·say 아님)
   function showBridge(m) {
     if (!$('cmAns')) return;
     var rv = Number(m.req_version != null ? m.req_version : m.seq) || 0;
     if (rv && rv < C.seq) return;                       // 구버전 브리지 무시
     if (rv && C.ans >= rv) return;                      // 이미 본 답변이 온 버전이면 브리지로 덮지 않는다
+    if (C.hold.full) return;                            // 완성된 문장이 떠 있으면 임시 문구로 덮지 않는다
     var t = String(m.text == null ? '' : m.text).trim();
     if (!t) return;
     if (rv) C.seq = rv;
@@ -275,7 +329,8 @@
     var custom = String(ctx.opener || '').trim();
     if (!custom && lead.note && root.TeamNote) { try { custom = root.TeamNote.parseNote(lead.note).opener || ''; } catch (e) { custom = ''; } }
     var ops = openers(lead, custom), opId = defaultOpener(ops);
-    C = { lead: lead, ctx: ctx, quick: quick, openers: ops, openerId: opId, greet: greeting(lead), opener: ops.filter(function (o) { return o.id === opId; })[0].text, suggested: false, caps: [], live: { me: '', them: '' }, seq: 0, ans: 0, muted: false, ended: false, nodes: [], gate: {} };
+    C = { lead: lead, ctx: ctx, quick: quick, openers: ops, openerId: opId, greet: greeting(lead), opener: ops.filter(function (o) { return o.id === opId; })[0].text, suggested: false, caps: [], live: { me: '', them: '' }, seq: 0, ans: 0, muted: false, ended: false, nodes: [], gate: {}, hold: null, next: null };
+    C.hold = Hold.create(letters(C.greet) + letters(C.opener));
     drawCall();
     $('cmModal').hidden = false;
     // 아이폰은 '누른 순간'에만 소리 장치를 켤 수 있어서 가장 먼저 한다
@@ -366,7 +421,7 @@
       if (!C) return;
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.type === 'ready') { C.wsReady = true; if (!m.stt) note('받아쓰기를 쓸 수 없어 추천이 나오지 않아요. 통화는 그대로 하세요.'); }
-      else if (m.type === 'transcript') showCaption(m);
+      else if (m.type === 'transcript') { showCaption(m); onTalk(m); }
       else if (m.type === 'overlap') { var ov = $('cmOv'); if (ov) ov.hidden = !m.on; }      // 배지만 켜고 끈다 — 카드 문장은 그대로
       else if (m.type === 'bridge') showBridge(m);
       else if (m.type === 'suggest_part') showSuggest(m, true);
@@ -834,5 +889,5 @@
     simConnect();
   }
 
-  root.Callmate = { enabled: enabled, open: open, openSim: openSim, busy: function () { return !!C || !!SIM; } };
+  root.Callmate = { enabled: enabled, open: open, openSim: openSim, busy: function () { return !!C || !!SIM; }, _hold: Hold };
 })(window);
