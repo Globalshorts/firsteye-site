@@ -59,11 +59,6 @@ test('업종 통합', () => {
     '미술학원(입시미술)': '예체능·취미학원',
     '직업훈련학원': '직업훈련학원',
     '성인 직업훈련': '직업훈련학원',
-    '치과': '병원·의원',
-    '한의원': '병원·의원',
-    '피부과': '병원·의원',
-    '이비인후과': '병원·의원',
-    '정형외과': '병원·의원',
     '헬스·PT': '운동·피트니스',
     'PT': '운동·피트니스',
     'PT·피트니스': '운동·피트니스',
@@ -72,13 +67,7 @@ test('업종 통합', () => {
     '요가·필라테스': '운동·피트니스',
     '필라테스·바레': '운동·피트니스',
     '헬스·필라테스': '운동·피트니스',
-    '노무사': '전문직(노무·세무·법무)',
-    '공인노무사': '전문직(노무·세무·법무)',
-    '노무법인(공인노무사)': '전문직(노무·세무·법무)',
-    '세무사': '전문직(노무·세무·법무)',
-    '세무·회계': '전문직(노무·세무·법무)',
-    '법무사': '전문직(노무·세무·법무)',
-    '변호사·법무': '전문직(노무·세무·법무)',
+    '요가·필라테스·재활': '운동·피트니스',   // 재활 필라테스는 병원이 아니다
     '인테리어': '인테리어·시공',
     '인테리어·실내건축': '인테리어·시공',
     '인테리어·리모델링': '인테리어·시공',
@@ -91,16 +80,41 @@ test('업종 통합', () => {
 });
 
 test('업종 세부(2단계)와 판정', () => {
-  assert.equal(F.categorySub('치과'), '치과');
-  assert.equal(F.categorySub('한방병원'), '한의원');
-  assert.equal(F.categorySub('피부과·성형외과'), '피부·성형외과');
-  assert.equal(F.categorySub('안과'), '안과·이비인후과');
-  assert.equal(F.categorySub('정형외과'), '내과·정형·재활');
-  assert.equal(F.categorySub('필라테스·바레'), '필라테스·바레');  // 병원 외에는 원본 그대로
-  assert.ok(F.matchCategory('노무법인(공인노무사)', { catGroup: '전문직(노무·세무·법무)', catSub: '' }));
-  assert.ok(F.matchCategory('치과', { catGroup: '병원·의원', catSub: '치과' }));
-  assert.ok(!F.matchCategory('한의원', { catGroup: '병원·의원', catSub: '치과' }));
+  assert.equal(F.categorySub('필라테스·바레'), '필라테스·바레');  // 원본 업종 그대로
+  assert.equal(F.categorySub('미용실'), '미용실');
+  assert.equal(F.categorySub(''), '(업종 없음)');
   assert.ok(F.matchCategory('아무거나', { catGroup: '', catSub: '' }));
+  assert.ok(F.matchCategory('미용실', { catGroup: '기타', catSub: '미용실' }));
+  assert.ok(!F.matchCategory('미용실', { catGroup: '기타', catSub: '카페' }));
   assert.equal(F.categoryLabel({ catGroup: '' }), '업종 전체');
-  assert.equal(F.categoryLabel({ catGroup: '병원·의원', catSub: '치과' }), '치과');
+  assert.equal(F.categoryLabel({ catGroup: '기타', catSub: '미용실' }), '미용실');
+});
+
+test('병원·의료·노무·세무·회계·법무 업종은 필터에서 뺀다 (2027-01-02)', () => {
+  // 1) 묶음 버튼 목록에 병원·의원 / 전문직 묶음이 없다
+  assert.ok(!F.CATEGORY_ORDER.includes('병원·의원'));
+  assert.ok(!F.CATEGORY_ORDER.some((g) => /병원|전문직|노무|세무|법무/.test(g)));
+  assert.equal(F.MEDICAL_ORDER, undefined);
+  assert.deepEqual(F.EXCLUDED_KINDS, ['병원·의료', '노무·세무·회계·법무']);
+
+  // 2) 제외 업종은 어느 묶음에도 안 들어간다 → 필터 버튼에 다시 뜨지 않는다
+  const excluded = ['치과', '한의원', '피부과', '피부과 의원', '성형외과', '피부과·성형외과', '이비인후과', '정형외과',
+    '정형외과(의원)', '안과', '내과', '내과·가정의학과', '외과·내과 의원', '소아과', '산부인과', '비뇨기과',
+    '비뇨의학과·피부과 의원', '정신건강의학과', '재활의학과', '재활의학과(의원)', '동물병원', '약국', '한방병원',
+    '노무사', '공인노무사', '노무법인(공인노무사)', '세무사', '세무·회계', '법무사', '변호사·법무', '변리사', '행정사',
+    '세무법인 서평 대전지점'];
+  for (const raw of excluded) {
+    assert.equal(F.categoryGroup(raw), '', raw);
+    assert.equal(F.categorySub(raw), '', raw);
+    assert.equal(F.isExcluded(raw), true, raw);
+    for (const g of F.CATEGORY_ORDER) assert.ok(!F.matchCategory(raw, { catGroup: g, catSub: '' }), raw + ' → ' + g);
+  }
+  assert.equal(F.isExcluded('미용실'), false);
+  assert.equal(F.isExcluded('피부관리·에스테틱'), false);   // 미용(에스테틱)은 의료가 아니다
+  assert.equal(F.isExcluded('재활·체형교정 PT'), false);
+  assert.equal(F.isExcluded('반려동물 미용'), false);
+  assert.equal(F.isExcluded('애견카페'), false);
+  assert.equal(F.categoryGroup('피부관리·에스테틱'), '기타');
+  // 3) 묶음에 안 들어가도 리드 자체는 '업종 전체'·지역·검색에선 그대로 보인다(숨기는 건 업종 묶음뿐)
+  assert.ok(F.matchCategory('치과', { catGroup: '', catSub: '' }));
 });

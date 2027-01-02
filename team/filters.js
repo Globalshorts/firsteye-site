@@ -104,13 +104,16 @@
   }
 
   // ---------------------------------------------------------------- 업종: 원본 문자열 → 통합 업종(+세부)
-  // 순서가 중요: 'PT·재활'은 병원보다 먼저, '성인 어학원(중국어)'는 '국어'(입시) 보다 어학원을, '미술학원(입시미술)'은 입시보다 예체능을 먼저 본다.
-  var MEDICAL_SUBS = [
-    ['치과', /치과/],
-    ['한의원', /한의|한방/],
-    ['피부·성형외과', /피부|성형/],
-    ['안과·이비인후과', /안과|이비인후/],
-    ['내과·정형·재활', /.*/]
+  // 순서가 중요: '성인 어학원(중국어)'는 '국어'(입시) 보다 어학원을, '미술학원(입시미술)'은 입시보다 예체능을 먼저 본다.
+  //
+  // [2027-01-02 승호 지시] 병원·의료(치과·한의원·약국·동물병원 포함)와 노무·세무·회계·법무는 영업 대상에서 뺀다.
+  //   DB(stores)에서 지우고, 화면 업종 필터의 묶음 목록에서도 뺐다('병원·의원'·'전문직(노무·세무·법무)' 없음).
+  //   EXCLUDED_RULES 는 그 뒤에도 DB에 남은 리드(접촉 이력이 있어 일단 보류한 것)가 업종 필터에 다시 뜨지 않게 하는 방어다:
+  //   categoryGroup()·categorySub() 가 제외 업종에 ''를 돌려주므로 어떤 묶음 버튼에도, 세부 업종 버튼에도 안 잡힌다.
+  //   리드 자체는 목록(전체 보기)·지역 필터·검색에는 그대로 보인다 — 숨기는 것은 '업종 묶음'뿐이다.
+  var EXCLUDED_RULES = [
+    ['병원·의료', /병원|의원|치과|한의원|한의|한방|약국|동물병원|수의|성형외과|피부과|안과|이비인후과|이비인후|정형외과|소아과|소아청소년과|내과|외과|산부인과|비뇨기과|비뇨의학과|신경과|정신건강의학과|정신건강|가정의학|재활의학과/],
+    ['노무·세무·회계·법무', /노무|세무|회계|법무|변호사|변리사|행정사|법무사|관세사|감정평가/]
   ];
   var CATEGORY_RULES = [
     ['운동·피트니스', /PT|피티|필라테스|요가|헬스|피트니스|바레|크로스핏|체형\s*교정|GYM/i],
@@ -118,33 +121,39 @@
     ['예체능·취미학원', /음악|피아노|실용음악|보컬|드럼|기타학원|미술|입시미술|댄스|발레|웹툰|태권도|무술|주짓수|복싱|수영|바둑|서예/],
     ['입시·보습학원', /입시|보습|공부방|교습소|수학학원|국어|논술|과학학원|관리형\s*독서실/],
     ['직업훈련학원', /직업|자격증|컴퓨터학원|IT\s*학원|코딩|요리학원|제과제빵|미용학원|평생교육/],
-    ['병원·의원', /치과|한의|한방|피부과|성형외과|안과|이비인후|내과|외과|정형|재활|통증|의원|병원|클리닉|소아|산부인과|비뇨|신경과|가정의학|정신건강/],
-    ['전문직(노무·세무·법무)', /노무|세무|회계|법무|변호|행정사|변리|감정평가|관세사/],
     ['인테리어·시공', /인테리어|실내\s*건축|리모델링|시공|도배|타일|욕실|창호|목공/],
     ['음식점·카페·주점', /음식|식당|카페|커피|주점|술집|포차|호프|이자카야|베이커리|빵집|레스토랑|맛집|치킨|고기|분식|한식|일식|중식|양식|횟집|bar$/i]
   ];
   // 화면 버튼 순서(판정 순서와 따로)
-  var CATEGORY_ORDER = ['입시·보습학원', '어학원', '예체능·취미학원', '직업훈련학원', '병원·의원', '운동·피트니스',
-    '전문직(노무·세무·법무)', '인테리어·시공', '음식점·카페·주점', '기타'];
-  var MEDICAL_ORDER = MEDICAL_SUBS.map(function (r) { return r[0]; });
+  var CATEGORY_ORDER = ['입시·보습학원', '어학원', '예체능·취미학원', '직업훈련학원', '운동·피트니스',
+    '인테리어·시공', '음식점·카페·주점', '기타'];
+  var EXCLUDED_KINDS = EXCLUDED_RULES.map(function (r) { return r[0]; });
+
+  // 제외 업종이면 그 종류('병원·의료' / '노무·세무·회계·법무'), 아니면 ''
+  function excludedKind(raw) {
+    var text = String(raw || '').trim();
+    if (!text) return '';
+    for (var i = 0; i < EXCLUDED_RULES.length; i++) {
+      if (EXCLUDED_RULES[i][1].test(text)) return EXCLUDED_RULES[i][0];
+    }
+    return '';
+  }
+  function isExcluded(raw) { return !!excludedKind(raw); }
 
   function categoryGroup(raw) {
     var text = String(raw || '').trim();
     if (!text) return '기타';
+    if (isExcluded(text)) return '';  // 제외 업종 — 어느 묶음에도 넣지 않는다(필터에 병원·전문직 묶음이 다시 생기지 않게)
     for (var i = 0; i < CATEGORY_RULES.length; i++) {
       if (CATEGORY_RULES[i][1].test(text)) return CATEGORY_RULES[i][0];
     }
     return '기타';
   }
 
-  // 2단계 세부: 병원·의원은 진료과로 묶고, 나머지는 원본 업종 문자열 그대로
+  // 2단계 세부: 원본 업종 문자열 그대로(제외 업종은 '' — 세부 버튼에도 안 나온다)
   function categorySub(raw) {
     var text = String(raw || '').trim();
-    if (categoryGroup(text) === '병원·의원') {
-      for (var i = 0; i < MEDICAL_SUBS.length; i++) {
-        if (MEDICAL_SUBS[i][1].test(text)) return MEDICAL_SUBS[i][0];
-      }
-    }
+    if (isExcluded(text)) return '';
     return text || '(업종 없음)';
   }
 
@@ -173,7 +182,8 @@
   }
 
   var api = {
-    SIDO_ORDER: SIDO_ORDER, SIGUNGU: SIGUNGU, CATEGORY_ORDER: CATEGORY_ORDER, MEDICAL_ORDER: MEDICAL_ORDER,
+    SIDO_ORDER: SIDO_ORDER, SIGUNGU: SIGUNGU, CATEGORY_ORDER: CATEGORY_ORDER,
+    EXCLUDED_KINDS: EXCLUDED_KINDS, excludedKind: excludedKind, isExcluded: isExcluded,
     parseRegion: parseRegion, categoryGroup: categoryGroup, categorySub: categorySub,
     matchRegion: matchRegion, matchCategory: matchCategory, regionLabel: regionLabel, categoryLabel: categoryLabel
   };
