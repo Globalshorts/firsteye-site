@@ -309,7 +309,8 @@
       if (rec) recognizedAny = true;
       var gs = (cell.gaps || []).map(textOr).filter(Boolean);
       var errs = (cell.errors || []).map(textOr).filter(Boolean);
-      gs.concat(errs).forEach(function (g) { if (gaps.indexOf(g) < 0) gaps.push(g); });
+      // gaps 칩에는 '모르는 정보'(gaps)만 — '영문표기 혼용' 같은 오류 메모(errors)는 섞지 않는다.
+      gs.forEach(function (g) { if (gaps.indexOf(g) < 0) gaps.push(g); });
       var sum = rec ? textOr(cell.summary) : '';
       if (sum && !lookupSummary) lookupSummary = sum;
       lookupByEngine.push({ key: e.key, label: e.label, status: st, labelText: statusLabel(st, 'lookup'), recognized: rec,
@@ -561,7 +562,7 @@
         var isLookup = r.kind === 'lookup';
         var qSize = 24, qLH = 34;
         scratch.font = font(700, qSize);
-        var qLines = wrapLines(scratch, (isLookup ? 'Q4 · ' : '') + (r.question || ''), qColW - 62);
+        var qLines = wrapLines(scratch, r.question || '', qColW - 62);
         var maxQLines = Math.max(qLines.length, 1);
         var cellH = Math.max(78, maxQLines * qLH + 28);
         if (isLookup) rect(X, y, CW, cellH, 0, COL.rowSoft);

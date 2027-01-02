@@ -341,7 +341,7 @@ footer{font-size:11.5px;color:#7F766D;padding:18px 0 calc(28px + env(safe-area-i
       var c=lookupCellOf(per[k]), rec=!!c.recognized;
       if(lookupRow && lookupRow.cells[k]) rec=!!lookupRow.cells[k].recognized;
       if(rec) recognizedAny=true;
-      (c.gaps||[]).concat(c.errors||[]).forEach(function(g){ if(g && gaps.indexOf(g)<0) gaps.push(g); });
+      (c.gaps||[]).forEach(function(g){ if(g && gaps.indexOf(g)<0) gaps.push(g); });
       if(!lookupSummary && rec && c.summary) lookupSummary=c.summary;
     });
     if(typeof ov.recognized_any==='boolean') recognizedAny=ov.recognized_any;
